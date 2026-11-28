@@ -206,14 +206,68 @@ fn a_setup_goes_with_its_chart_and_starts_over_on_another_market() {
     assert!(workspace.script_setups.queue.is_empty());
 }
 
+/// One frame of `ctx` that draws `ui`.
+fn frame(ctx: &egui::Context, mut ui: impl FnMut(&egui::Context)) {
+    let mut output = ctx.run_ui(Default::default(), |root| ui(root.ctx()));
+    output.textures_delta.clear();
+}
+
 #[test]
 fn esc_gives_up_the_setup_only_after_what_lies_on_top() {
     let (mut workspace, chart, ctx) = workspace();
     add(&mut workspace, chart, ASKS);
-    workspace.indicator_picker.open();
+    let asking = |workspace: &ChartWorkspace| workspace.script_setups.asking_chart();
+
+    // Any sheet or dialog.
+    frame(&ctx, |ctx| {
+        crate::ui::kit::sheet::show(ctx, egui::Id::new("some sheet"), 200.0, |_| {});
+    });
     workspace.escape_over_charts(&ctx);
-    assert_eq!(workspace.script_setups.asking_chart(), Some(chart));
-    workspace.indicator_picker.close();
+    assert_eq!(asking(&workspace), Some(chart));
+
+    // Any popover.
+    frame(&ctx, |_| {});
+    frame(&ctx, |ctx| {
+        let anchor = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::Vec2::splat(10.0));
+        let id = egui::Id::new("some popover");
+        crate::ui::kit::popover::show(ctx, id, anchor, 200.0, 8, false, |_| {});
+    });
     workspace.escape_over_charts(&ctx);
-    assert_eq!(workspace.script_setups.asking_chart(), None);
+    assert_eq!(asking(&workspace), Some(chart));
+
+    // Once nothing lies on the chart.
+    frame(&ctx, |_| {});
+    frame(&ctx, |_| {});
+    workspace.escape_over_charts(&ctx);
+    assert_eq!(asking(&workspace), None);
+}
+
+#[test]
+fn reset_points_brings_the_scripts_pane_back_on_screen() {
+    const PANE: &str = "//@version=6
+indicator(\"Level\")
+level = input.price(30, \"Level\")
+plot(close)";
+    let (mut workspace, chart, _) = workspace();
+    let id = workspace
+        .insert_script(chart, NewScript::new(None, "Level", PANE))
+        .expect("a market chart");
+    workspace.toggle_script(chart, id);
+    let mut folded = scripts(&workspace).to_vec();
+    folded[0].pane.collapsed = true;
+    workspace.charts[0].chart.set_pine_instances(folded);
+    let steps = workspace.history.steps();
+
+    workspace.reset_points(chart, id);
+    assert!(scripts(&workspace)[0].visible);
+    assert!(!scripts(&workspace)[0].pane.collapsed);
+    assert_eq!(
+        workspace.history.steps(),
+        steps + 1,
+        "showing it is undoable"
+    );
+    assert_eq!(
+        workspace.script_setups.view(chart).pick.unwrap().pane,
+        Some(id)
+    );
 }

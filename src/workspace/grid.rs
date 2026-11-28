@@ -1017,6 +1017,21 @@ impl ChartWorkspace {
         }
     }
 
+    /// Whether something lies over the charts that a press of Esc is for: any sheet or dialog,
+    /// menu or popover, a text field, or the drawing properties window.
+    fn covered_for_escape(&self, ctx: &egui::Context) -> bool {
+        ctx.memory(|memory| memory.top_modal_layer().is_some())
+            || egui::Popup::is_any_open(ctx)
+            || ui::kit::popover::is_open(ctx)
+            || self.tools.properties_open()
+            || ui::kit::focus::was_typing(ctx, self.typing_id())
+    }
+
+    /// Where the workspace notes whether a field is being typed into.
+    pub(in crate::workspace) fn typing_id(&self) -> egui::Id {
+        egui::Id::new(("typing-over-charts", self.id))
+    }
+
     /// One press of Esc that no drawing or menu took lets go of one thing, the one taken up last:
     /// a pick of bars, a tool in hand, a script's setup, then the cursor mode or the selection.
     pub(in crate::workspace) fn escape_over_charts(&mut self, ctx: &egui::Context) {
@@ -1027,12 +1042,7 @@ impl ChartWorkspace {
         } else if !self.tools.put_down() {
             // A setup is given up for good, so an Esc meant for something on top of the chart
             // must not reach it.
-            let covered = self.indicator_picker.is_open()
-                || self.symbol_picker.is_open()
-                || self.script_popover.is_some()
-                || self.settings_chart.is_some()
-                || ctx.egui_wants_keyboard_input()
-                || egui::Popup::is_any_open(ctx);
+            let covered = self.covered_for_escape(ctx);
             if covered || !self.cancel_setup() {
                 self.tools.escape();
             }

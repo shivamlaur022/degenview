@@ -299,3 +299,19 @@ fn a_waiting_pane_script_has_an_empty_pane_that_takes_no_clicks() {
     click(&mut harness, plot.center());
     assert_eq!(picked(&mut harness).len(), 1);
 }
+
+#[test]
+fn a_pane_that_is_not_on_screen_takes_no_click_on_another_scale() {
+    // Asked on the pane of a script that is hidden: nothing draws it.
+    let mut harness = Harness::new(ChartCanvas::default());
+    harness.card.set_setup_view(asking(Some(7)));
+    harness.draw();
+    let at = harness.card.probe.expect("a plot").plot.center();
+    click(&mut harness, at);
+    assert_eq!(picked(&mut harness), []);
+    let (drawn, _) = harness.draw();
+    assert!(
+        drawn.texts.iter().any(|(_, text, _)| text == "Pick"),
+        "the prompt stays"
+    );
+}

@@ -244,6 +244,12 @@ impl ChartWorkspace {
             setup,
             prompt_hidden: false,
         };
+        // A point is clicked where its script draws, so the script has to be on screen: shown
+        // (an undo step of its own, if it was hidden) with its pane open.
+        self.edit_script(chart_id, &ScriptCommand::show(instance_id, true));
+        if let Some(chart) = self.charts.iter_mut().find(|chart| chart.id == chart_id) {
+            chart.chart.unfold_pane(instance_id);
+        }
         self.begin_setup(session);
     }
 

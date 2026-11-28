@@ -52,24 +52,21 @@ impl PointInput {
     /// Where the point is while the inputs hold `values` (an input with no entry holds its
     /// default).
     pub fn value(&self, schema: &InputSchema, values: &InputValues) -> PointValue {
-        let held = |id: &str| {
-            values.get(id).or_else(|| {
-                schema
-                    .inputs
-                    .iter()
-                    .find(|input| input.id == id)
-                    .map(|input| &input.default_value)
-            })
-        };
         PointValue {
-            time_ms: self.axes.time().and_then(|id| match held(id)? {
-                InputValue::Int(time) => Some(*time),
-                _ => None,
-            }),
-            price: self.axes.price().and_then(|id| match held(id)? {
-                InputValue::Float(price) => Some(*price),
-                _ => None,
-            }),
+            time_ms: self
+                .axes
+                .time()
+                .and_then(|id| match schema.held(id, values)? {
+                    InputValue::Int(time) => Some(time),
+                    _ => None,
+                }),
+            price: self
+                .axes
+                .price()
+                .and_then(|id| match schema.held(id, values)? {
+                    InputValue::Float(price) => Some(price),
+                    _ => None,
+                }),
         }
     }
 
@@ -216,6 +213,16 @@ mod tests {
             }
         );
         assert_eq!(found[1].axes, PointAxes::Price("x".into()));
+    }
+
+    #[test]
+    fn a_price_kept_as_a_whole_number_is_still_where_the_point_is() {
+        let source = "//@version=6\nindicator(\"T\")\n\
+                      level = input.price(100, \"Level\")\nplot(1)";
+        let program = compiler::compile(source, Limits::default(), &NoLibraries);
+        let schema = &program.input_schema;
+        let kept = InputValues::from([("level".to_owned(), InputValue::Int(120))]);
+        assert_eq!(points(schema)[0].value(schema, &kept).price, Some(120.0));
     }
 
     #[test]
