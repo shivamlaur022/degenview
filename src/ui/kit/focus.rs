@@ -51,6 +51,20 @@ pub fn keys_reach(ui: &egui::Ui) -> bool {
         && ui.memory(|memory| memory.allows_interaction(ui.layer_id()))
 }
 
+/// Remembers whether a text field has the focus, for [`was_typing`] on the next frame. Call it
+/// every frame, after drawing what may hold one.
+pub fn note_typing(ctx: &egui::Context, id: Id) {
+    let noted = (ctx.cumulative_frame_nr(), ctx.text_edit_focused());
+    ctx.data_mut(|data| data.insert_temp(id.with("typing"), noted));
+}
+
+/// Whether a text field had the focus on the previous frame. egui takes the focus off a field on
+/// the very press of Esc, before anything is drawn, so only this says the press ended typing.
+pub fn was_typing(ctx: &egui::Context, id: Id) -> bool {
+    let noted: Option<(u64, bool)> = ctx.data(|data| data.get_temp(id.with("typing")));
+    noted.is_some_and(|(frame, typing)| typing && ctx.cumulative_frame_nr() <= frame + 1)
+}
+
 /// The ring around a focused button of corner `radius` in `rect`. Never blue: it is the ink
 /// colour.
 pub fn paint_ring(painter: &Painter, rect: Rect, radius: f32) {

@@ -64,30 +64,33 @@ impl ChartCard {
         self.setup.pick.is_some() && tool == crate::model::Tool::Cursor && !pointer_taken
     }
 
-    /// Where the asked point is read: a script pane's own scale, else the price chart's.
+    /// Where the asked point is read: the scale of the script's own pane, or of the price chart.
+    /// `None` while that is not on screen (hidden or folded): nothing else may stand in for it,
+    /// since a level read on another scale is another number.
     fn pick_surface(
         &self,
         layout: &frame::FrameLayout,
         view: &View,
         shown: usize,
     ) -> Option<Surface> {
-        let pick = self.setup.pick.as_ref()?;
-        let pane = pick.pane.and_then(|id| {
-            let index = layout
-                .pane_outputs
-                .iter()
-                .position(|(pane, _)| *pane == id)?;
-            let rect = *layout.pane_rects.get(index)?;
-            let plot = scripts::pane_plot(layout.plot, rect);
-            let scale = scripts::pane_scale(layout.pane_outputs[index].1, shown, plot);
-            Some(Surface { rect: plot, scale })
-        });
-        pane.or_else(|| {
-            layout.main_visible.then(|| Surface {
+        match self.setup.pick.as_ref()?.pane {
+            Some(id) => {
+                let index = layout
+                    .pane_outputs
+                    .iter()
+                    .position(|(pane, _)| *pane == id)?;
+                if layout.pane_specs.get(index)?.collapsed {
+                    return None;
+                }
+                let plot = scripts::pane_plot(layout.plot, *layout.pane_rects.get(index)?);
+                let scale = scripts::pane_scale(layout.pane_outputs[index].1, shown, plot);
+                Some(Surface { rect: plot, scale })
+            }
+            None => layout.main_visible.then(|| Surface {
                 rect: self.below_header(layout.plot),
                 scale: view.scale.clone(),
-            })
-        })
+            }),
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -102,17 +105,9 @@ impl ChartCard {
         magnet: MagnetMode,
         chart_id: u64,
     ) {
-        let shown = view.end.saturating_sub(view.start);
-        let Some(surface) = self.pick_surface(layout, view, shown) else {
-            return;
-        };
         let Some(pick) = self.setup.pick.clone() else {
             return;
         };
-        for point in &pick.picked {
-            // A point is drawn where it was read: a price from the price chart stays there.
-            self.paint_point(painter, &surface, projection, layout, *point);
-        }
         // The prompt stands at the bottom of the whole chart, under the last script pane.
         let bottom = layout
             .pane_rects
@@ -126,6 +121,14 @@ impl ChartCard {
         }
         if pick.pane.is_none() {
             paint_pane_hint(painter, layout, &pick);
+        }
+        let shown = view.end.saturating_sub(view.start);
+        let Some(surface) = self.pick_surface(layout, view, shown) else {
+            return;
+        };
+        for point in &pick.picked {
+            // A point is drawn where it was read: a price from the price chart stays there.
+            self.paint_point(painter, &surface, projection, layout, *point);
         }
         let Some(at) = response
             .hover_pos()

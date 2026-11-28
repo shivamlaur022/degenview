@@ -60,6 +60,16 @@ pub fn show(
     )
 }
 
+fn shown_key(ctx: &Context) -> Id {
+    Id::new(("popover-shown", ctx.viewport_id()))
+}
+
+/// Whether a popover of this window was up on this frame or the previous one, so an Esc is its own.
+pub fn is_open(ctx: &Context) -> bool {
+    let shown: Option<u64> = ctx.data(|data| data.get_temp(shown_key(ctx)));
+    shown.is_some_and(|frame| ctx.cumulative_frame_nr() <= frame + 1)
+}
+
 /// [`show`], with the panel placed along its anchor as `placement` says.
 #[allow(clippy::too_many_arguments)]
 pub fn show_placed(
@@ -72,6 +82,9 @@ pub fn show_placed(
     consume_escape: bool,
     body: impl FnOnce(&mut Ui),
 ) -> bool {
+    let frame = ctx.cumulative_frame_nr();
+    let key = shown_key(ctx);
+    ctx.data_mut(|data| data.insert_temp(key, frame));
     let window = ctx.content_rect();
     let last_height = ctx
         .data(|data| data.get_temp::<f32>(id.with("height")))

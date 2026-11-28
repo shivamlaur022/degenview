@@ -66,12 +66,11 @@ impl ChartCard {
         // of what the click sets, for as long as the pointer is on it. Everywhere else the
         // crosshair is the ordinary one.
         let answering = asked.and_then(|pick| {
-            let pane = pick
-                .pane
-                .and_then(|id| self.pane_ids.iter().position(|pane| *pane == id))
-                .filter(|index| *index < pane_rects.len());
-            let (area, bounds) = match pane {
-                Some(index) => (Area::Pane(index), pane_rects[index]),
+            let (area, bounds) = match pick.pane {
+                Some(id) => {
+                    let index = self.pane_ids.iter().position(|pane| *pane == id)?;
+                    (Area::Pane(index), *pane_rects.get(index)?)
+                }
                 None => (Area::Plot, plot),
             };
             let pointer = painter.ctx().input(|input| input.pointer.hover_pos())?;

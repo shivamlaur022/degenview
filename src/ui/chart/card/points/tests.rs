@@ -373,3 +373,19 @@ fn an_unmarked_scripts_line_is_not_there_to_drag() {
         "it panned"
     );
 }
+
+#[test]
+fn a_pane_that_is_not_on_screen_takes_no_click_on_another_scale() {
+    // Asked on the pane of a script that is hidden: nothing draws it.
+    let mut harness = Harness::new(ChartCanvas::default());
+    harness.card.set_setup_view(asking(Some(7)));
+    harness.draw();
+    let at = harness.card.probe.expect("a plot").plot.center();
+    click(&mut harness, at);
+    assert_eq!(picked(&mut harness), []);
+    let (drawn, _) = harness.draw();
+    assert!(
+        drawn.texts.iter().any(|(_, text, _)| text == "Pick"),
+        "the prompt stays"
+    );
+}

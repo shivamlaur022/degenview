@@ -8,7 +8,7 @@ use crate::pine_studio::inputs;
 use crate::ui::kit::dialog::close_button;
 use crate::ui::kit::{self, sheet};
 use crate::ui::theme;
-use eframe::egui::{self, Id, Key, ScrollArea};
+use eframe::egui::{self, Id, ScrollArea};
 
 const WIDTH: f32 = 440.0;
 const MAX_LIST_HEIGHT: f32 = 360.0;
@@ -38,7 +38,7 @@ pub fn show(
 ) -> Outcome {
     let mut outcome = Outcome::default();
     let id = Id::new(("confirm-inputs", chart_id));
-    sheet::show(ctx, id, WIDTH, |ui| {
+    let ((), escaped) = sheet::show_escapable(ctx, id, WIDTH, |ui| {
         sheet::inset(ui, |ui| {
             ui.add_space(20.0);
             ui.horizontal(|ui| {
@@ -74,7 +74,7 @@ pub fn show(
             }
         });
     });
-    if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, Key::Escape)) {
+    if escaped {
         outcome.answer = Some(Answer::Cancel);
     }
     outcome

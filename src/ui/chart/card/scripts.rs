@@ -28,6 +28,13 @@ impl ChartCard {
         self.maximized_pane = None;
     }
 
+    /// Opens a script's own pane if it is folded to its title strip.
+    pub fn unfold_pane(&mut self, id: u64) {
+        if let Some(instance) = self.instances.iter_mut().find(|i| i.id == id) {
+            instance.pane.collapsed = false;
+        }
+    }
+
     /// Replaces every instance (restoring a saved chart).
     pub fn set_pine_instances(&mut self, instances: Vec<PineInstance>) {
         self.instances = instances;

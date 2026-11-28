@@ -727,6 +727,7 @@ impl ChartWorkspace {
         actions.extend(self.show_context_ui(&ctx, &mut lock(paper)));
         actions.extend(self.take_logs_actions());
         self.show_replay_date_sheet(&ctx);
+        ui::kit::focus::note_typing(&ctx, self.typing_id());
         actions
     }
 }
