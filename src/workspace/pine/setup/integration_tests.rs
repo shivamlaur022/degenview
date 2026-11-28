@@ -61,6 +61,8 @@ impl Window {
         let mut workspace = empty_workspace(21);
         let btc = InstrumentId::new(DataSource::Binance, "BTCUSDT");
         let chart = workspace.add_chart_for(&btc, &screen.ctx).chart_id;
+        // These candles are the market: what the new chart set out to fetch is never taken in.
+        workspace.charts[0].inbox = None;
         workspace.charts[0].candles = candles();
         workspace.charts[0].loading = false;
         let store: SharedStore = Arc::new(Mutex::new(Store::open_in_memory().expect("store")));
@@ -198,6 +200,11 @@ fn escape_takes_a_script_off_before_it_was_added() {
 fn a_pane_script_is_read_from_the_price_chart_and_confirmed_in_the_sheet() {
     let mut window = Window::new();
     window.add(PANE);
+    // Over the empty pane the column follows the pointer, though a click there answers nothing.
+    window.hover(Pos2::new(PLOT.x, 640.0));
+    window.picture("pick-3-over-empty-pane");
+    window.click(Pos2::new(PLOT.x, 640.0));
+    assert!(!window.shows("Confirm Inputs"));
     window.hover(PLOT - vec2(0.0, 120.0));
     window.picture("pick-3-pane-price");
     window.click(PLOT - vec2(0.0, 120.0));
