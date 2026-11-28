@@ -1,7 +1,8 @@
-use super::super::canvas_tests::Harness;
+use super::super::canvas_tests::{Drawn, Harness};
 use super::super::*;
 use super::{PendingScript, PickView, SetupEvent, SetupView};
 use crate::model::chart::canvas::ChartCanvas;
+use crate::model::chart::kind::LineDash;
 use crate::pine::inputs::points::PointAxes;
 
 fn asking(pane: Option<u64>) -> SetupView {
@@ -24,6 +25,112 @@ fn picking() -> Harness {
     harness.card.set_setup_view(asking(None));
     harness.draw();
     harness
+}
+
+/// A chart asking `axes` of a separate-pane script still waiting for its inputs.
+fn waiting_on_a_pane(axes: PointAxes) -> (Harness, Rect) {
+    let mut harness = Harness::new(ChartCanvas::default());
+    let canvas = &mut harness.card.appearance_mut().canvas;
+    canvas.crosshair.color = Some(CROSSHAIR);
+    canvas.crosshair.dash = LineDash::Solid;
+    let mut view = asking(None);
+    view.pick.as_mut().expect("a pick").axes = axes;
+    view.pending.push(PendingScript {
+        id: 7,
+        name: "Waiting".into(),
+        overlay: false,
+    });
+    harness.card.set_setup_view(view);
+    harness.draw();
+    let plot = harness.card.probe.expect("a plot").plot;
+    (harness, plot)
+}
+
+const CROSSHAIR: [u8; 4] = [255, 128, 0, 200];
+
+/// A point in the pane under `plot`, past its time axis.
+fn in_the_pane(plot: Rect) -> Pos2 {
+    Pos2::new(plot.center().x, plot.bottom() + 60.0)
+}
+
+/// Hovers `at` and hands the chart the crosshair it reported, as the workspace does.
+fn hover(harness: &mut Harness, at: Pos2) -> (Drawn, ChartPointer) {
+    harness.pointer = Some(at);
+    let (_, pointer) = harness.draw();
+    harness.crosshair = pointer.hover_x_fraction.map(|x_fraction| CrosshairInfo {
+        frozen: false,
+        owner_id: 1,
+        x_fraction,
+        time: pointer.hover_time,
+        price: pointer.hover_price,
+    });
+    harness.draw()
+}
+
+/// The crosshair's vertical and horizontal segments, each as (start, end).
+fn crosshair_lines(drawn: &Drawn) -> (Vec<[Pos2; 2]>, Vec<[Pos2; 2]>) {
+    let [r, g, b, a] = CROSSHAIR;
+    let colour = Color32::from_rgba_unmultiplied(r, g, b, a);
+    drawn
+        .segments
+        .iter()
+        .filter(|(_, stroke)| stroke.color == colour)
+        .map(|(points, _)| *points)
+        .partition(|points| points[0].x == points[1].x)
+}
+
+#[test]
+fn a_script_pane_gives_the_crosshair_its_column_but_no_price() {
+    let (mut harness, plot) = waiting_on_a_pane(PointAxes::Time("t".into()));
+    harness.pointer = Some(in_the_pane(plot));
+    let (_, pointer) = harness.draw();
+    assert!(pointer.hover_x_fraction.is_some());
+    assert!(pointer.hover_time.is_some());
+    assert_eq!(pointer.hover_price, None);
+    assert_eq!(pointer.hover_anchor, None);
+}
+
+#[test]
+fn over_the_empty_pane_the_column_runs_through_both() {
+    for axes in [PointAxes::Time("t".into()), PointAxes::Price("p".into())] {
+        let (mut harness, plot) = waiting_on_a_pane(axes.clone());
+        let (drawn, _) = hover(&mut harness, in_the_pane(plot));
+        let (vertical, horizontal) = crosshair_lines(&drawn);
+        assert_eq!(vertical.len(), 2, "{axes:?}: plot and pane");
+        assert!(horizontal.is_empty(), "{axes:?}: no price in an empty pane");
+    }
+}
+
+#[test]
+fn on_the_plot_a_price_pick_drops_only_the_plots_own_vertical_line() {
+    let (mut harness, plot) = waiting_on_a_pane(PointAxes::Price("p".into()));
+    let (drawn, _) = hover(&mut harness, plot.center());
+    let (vertical, horizontal) = crosshair_lines(&drawn);
+    assert_eq!(horizontal.len(), 1);
+    assert_eq!(vertical.len(), 1, "{vertical:?}");
+    assert!(vertical[0][0].y.min(vertical[0][1].y) > plot.bottom());
+}
+
+#[test]
+fn the_pointer_is_a_hand_wherever_the_chart_is_asking() {
+    let (mut harness, plot) = waiting_on_a_pane(PointAxes::Time("t".into()));
+    for at in [plot.center(), in_the_pane(plot)] {
+        harness.pointer = Some(at);
+        harness.draw();
+        assert_eq!(harness.cursor, egui::CursorIcon::PointingHand, "{at:?}");
+    }
+}
+
+#[test]
+fn the_prompt_stands_at_the_bottom_of_the_chart_under_the_panes() {
+    let (mut harness, plot) = waiting_on_a_pane(PointAxes::Time("t".into()));
+    let (drawn, _) = harness.draw();
+    let (at, ..) = drawn
+        .texts
+        .iter()
+        .find(|(_, text, _)| text == "Pick")
+        .expect("the prompt");
+    assert!(at.y > harness.size.y - 60.0, "{at:?} in {plot:?}");
 }
 
 /// A press and release at `at`.

@@ -11,10 +11,13 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
   `group`, and no other time or price there, are one click, in either order (manual).
 - **Adding** asks only the points marked `confirm`, in declaration order. The script shows as
   loading and does not run. A separate-pane script gets an empty pane at once.
-- The **prompt** is a pill at the bottom of the plot: `Set the "<inline>" time and price for
+- The **prompt** is a pill at the bottom of the whole chart, under any panes: `Set the "<inline>" time and price for
   "<script>"`, or `Set the "<title>" time for …` / `price for …`. Its X hides only the pill.
-- The **crosshair** shows what the click sets: both lines, only the vertical one (time) or only the
-  horizontal one (price). Points already clicked stay drawn.
+- The **crosshair** on the area a click answers shows what the click sets: both lines, only the
+  vertical one (time) or only the horizontal one (price). Points already clicked stay drawn.
+  Everywhere else it stays ordinary: during a price pick the vertical line still runs through the
+  other pane, and over that pane through the price chart too, with no time tag.
+- The **pointer** is a hand over the chart and its panes while a point is asked.
 - A drag pans; the magnet snaps to open/high/low/close; bars past the newest can be picked (the
   future bar's open time); the price is not rounded to the tick (TradingView keeps two places past
   it, which `PriceFormat::picked` does too).

@@ -31,7 +31,7 @@ pub struct PickView {
     pub pane: Option<u64>,
     /// The points already clicked.
     pub picked: Vec<PointValue>,
-    /// What the pill at the bottom of the plot asks; `None` once the user put it away.
+    /// What the pill at the bottom of the chart asks; `None` once the user put it away.
     pub prompt: Option<String>,
 }
 

@@ -126,7 +126,9 @@ pub struct CrosshairInfo {
     /// The time (ms) under the pointer, when the owner's slots have one. A price-based chart's
     /// do not, and then no other chart has a column to draw.
     pub time: Option<f64>,
-    pub price: f64,
+    /// The price under the pointer on the owner's plot; `None` over a script pane, which shares
+    /// the time axis but not the price scale.
+    pub price: Option<f64>,
 }
 
 pub use context::ContextRequest;
@@ -149,11 +151,13 @@ pub struct ChartPointer {
     /// A right-click the chart's menu should answer (a drawing's own menu answers its clicks).
     pub context: Option<ContextRequest>,
     pub clicked: bool,
+    /// Where the pointer is across the plot's width: on the price plot or a script pane under it.
     pub hover_x_fraction: Option<f64>,
     /// The time (ms) under the pointer, on a chart whose slots are time.
     pub hover_time: Option<f64>,
+    /// The price under the pointer, on the price plot only.
     pub hover_price: Option<f64>,
-    /// The time and price under the pointer, through the chart's own projection.
+    /// The time and price under the pointer on the price plot, through the chart's own projection.
     pub hover_anchor: Option<Anchor>,
     /// The chart's plot area, once allocated.
     pub rect: Option<Rect>,
