@@ -204,6 +204,7 @@ fn a_pane_script_is_read_from_the_price_chart_and_confirmed_in_the_sheet() {
     // Over the empty pane the column follows the pointer, though a click there answers nothing.
     window.hover(Pos2::new(PLOT.x, 640.0));
     window.picture("pick-3-over-empty-pane");
+    assert!(window.shows("Click the price chart above"));
     window.click(Pos2::new(PLOT.x, 640.0));
     assert!(!window.shows("Confirm Inputs"));
     window.hover(PLOT - vec2(0.0, 120.0));
