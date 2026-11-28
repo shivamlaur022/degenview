@@ -1,0 +1,72 @@
+//! What views read fundamentals through: one handle shared by every window. Asking is cheap, so a
+//! view asks each frame it shows something; nothing is fetched for what no view shows. A change
+//! repaints the windows that asked since the last one.
+
+use crate::lock::lock;
+use crate::model::{DataSource, InstrumentId};
+use degenview_fundamentals::{Fundamentals, Priority, Snapshot, Symbol};
+use eframe::egui;
+use std::collections::HashSet;
+use std::sync::{Arc, Mutex};
+
+type Viewers = Arc<Mutex<HashSet<egui::ViewportId>>>;
+
+/// A cheap handle: clones share one service.
+#[derive(Clone)]
+pub struct FundamentalsHost {
+    service: Fundamentals,
+    viewers: Viewers,
+}
+
+impl FundamentalsHost {
+    /// Starts the app's service, or nothing when there is no folder to cache in.
+    pub fn start(ctx: &egui::Context) -> Option<Self> {
+        let directory = crate::service::cache::disk::global()
+            .directory(crate::service::cache::disk::Kind::Fundamentals)?;
+        let viewers = Viewers::default();
+        let (waiting, ctx) = (viewers.clone(), ctx.clone());
+        let on_change = Arc::new(move || {
+            for viewport in lock(&waiting).drain() {
+                ctx.request_repaint_of(viewport);
+            }
+        });
+        Some(Self {
+            service: crate::service::fundamentals::start(directory, on_change),
+            viewers,
+        })
+    }
+
+    /// What is known about `instrument`, asking for it to be refreshed if stale. `None` for a
+    /// market that has no corporate actions.
+    pub fn view(
+        &self,
+        ctx: &egui::Context,
+        instrument: &InstrumentId,
+        priority: Priority,
+    ) -> Option<Snapshot> {
+        let symbol = security(instrument)?;
+        lock(&self.viewers).insert(ctx.viewport_id());
+        self.service.request(&symbol, priority);
+        Some(self.service.snapshot(&symbol))
+    }
+}
+
+/// The security behind a market, if it is one: only Alpaca's markets are securities.
+pub fn security(instrument: &InstrumentId) -> Option<Symbol> {
+    (instrument.source == DataSource::Alpaca)
+        .then(|| Symbol::new(&instrument.symbol))
+        .flatten()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_us_stock_has_a_security_behind_it() {
+        let stock = InstrumentId::new(DataSource::Alpaca, "brk.b");
+        assert_eq!(security(&stock).expect("security").as_str(), "BRK.B");
+        let crypto = InstrumentId::new(DataSource::Binance, "BTCUSDT");
+        assert_eq!(security(&crypto), None);
+    }
+}

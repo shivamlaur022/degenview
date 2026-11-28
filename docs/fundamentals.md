@@ -1,0 +1,49 @@
+# Fundamentals and corporate events
+
+Company data comes from the providers themselves and is cached on this computer. Everything that
+does not draw lives in the `degenview-fundamentals` crate (repository `degenview/fundamentals`,
+pinned exactly like `degenview-brokers`); its `docs/providers.md` states what each endpoint was
+verified to return.
+
+## Today
+
+Dividends and splits of US stocks (Alpaca's corporate actions, with the saved Alpaca keys).
+
+## Parts in the app
+
+| Where | What |
+| --- | --- |
+| `service/fundamentals/` | The one running service: its transport over `service::net` (so the proxy setting applies), the saved keys, clearing |
+| `host/fundamentals/` | `FundamentalsHost`, shared by every window: `view` asks for a security and returns what is known now |
+| `model/chart/events/` | Which bar an event belongs to, and how close markers share a place. Pure |
+| `workspace/events.rs` | Hands each stock chart's card its actions every frame |
+| `ui/chart/card/events.rs` | The markers: placed and painted with the frame |
+| `ui/chart/settings/events.rs` | The Events page; the choice is `ChartCanvas::events` |
+
+## Rules
+
+- **Asking is the only trigger.** A view calls `FundamentalsHost::view` each frame it shows
+  something. Nothing is scheduled, so a hidden tab downloads nothing.
+- **Only Alpaca markets are securities** (`host::fundamentals::security`). Never match another
+  source's symbol to a company.
+- **Markers never touch prices or the scale.** Candles are already adjusted
+  (`adjustment=all`); showing a split or dividend changes no data.
+- **Dates are New York calendar dates.** A bar of a day or less takes the first bar trading on or
+  after the date; a longer bar takes the one whose period holds it. Past the newest bar, the slot
+  comes from `model::market::bucket::Calendar` (weekends skipped, holidays not known).
+- **A replay shows nothing past its newest bar**: Alpaca states no announcement date, so an
+  upcoming action cannot be shown as known then.
+- Price-based chart types place a marker on the constructed bar its candle went into.
+- The cache is the crate's own SQLite file under the cache folder (`disk::Kind::Fundamentals`),
+  never the app's store, never synced. Settings ▸ Storage counts and clears it.
+
+## What the provider does not give
+
+- No declaration or announcement dates.
+- Amounts are as paid then, not restated for later splits.
+- Alpaca makes no promise how soon an announced action appears.
+
+## Not verified yet
+
+- Marker shapes, placement, grouping of close events and default visibility against TradingView.
+- The markers in a real window and against Alpaca's live answers.

@@ -1,6 +1,7 @@
 //! What the live chart adds to a frame on top of what a snapshot shows: everything the user can
 //! point at.
 
+use super::events::{self, Placed as PlacedEvent};
 use super::frame::{FrameData, FrameLayout, Overlays, PaneSlot, paint_pane_title};
 use super::overlays::OverlayFrame;
 use super::*;
@@ -127,6 +128,7 @@ impl Overlays for LiveOverlays<'_> {
         layout: &FrameLayout,
         view: &View,
         overlays: &OverlayFrame,
+        events: &[PlacedEvent],
     ) {
         let (plot, scale) = (layout.plot, &view.scale);
         let alerts = lines::show(
@@ -156,7 +158,8 @@ impl Overlays for LiveOverlays<'_> {
             && let Some(action) = buttons::navigation(
                 self.ui,
                 egui::Id::new(("nav-buttons", self.chart_id)),
-                plot,
+                // Above the event markers, so neither covers the other.
+                plot.with_max_y(plot.bottom() - events::strip_height(events)),
                 &layout.style,
                 self.chart_hovered,
             )

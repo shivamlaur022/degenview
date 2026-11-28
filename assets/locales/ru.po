@@ -22721,3 +22721,60 @@ msgstr "Будет сохранён как «{name}»."
 
 msgid "The script’s file would land outside the library."
 msgstr "Файл скрипта оказался бы вне библиотеки."
+
+#: src/ui/chart/settings/events.rs
+msgid "A D on each day the shares first trade without a dividend."
+msgstr "Буква D в каждый день, когда акции впервые торгуются без дивиденда."
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your {provider} keys in Settings to load dividends and splits."
+msgstr "Добавьте ключи {provider} в настройках, чтобы загружать дивиденды и сплиты."
+
+#: src/ui/chart/settings/events.rs
+msgid "An S on each day the shares first trade split."
+msgstr "Буква S в каждый день, когда акции впервые торгуются после сплита."
+
+#: src/ui/fundamentals/message.rs
+msgid "Could not use the local cache: {detail}"
+msgstr "Не удалось использовать локальный кэш: {detail}"
+
+#: src/ui/chart/settings/events.rs
+msgid "Dividends"
+msgstr "Дивиденды"
+
+#: src/ui/chart/settings/events.rs
+#: src/ui/chart/settings/mod.rs
+msgid "Events"
+msgstr "События"
+
+#: src/ui/chart/settings/events.rs
+msgid "Mark corporate events along the bottom of the chart. Prices are not changed."
+msgstr "Отмечать корпоративные события внизу графика. Цены не меняются."
+
+#: src/ui/chart/settings/events.rs
+msgid "Splits"
+msgstr "Сплиты"
+
+#: src/ui/fundamentals/message.rs
+msgid "Your {provider} plan does not include this data."
+msgstr "Ваш тариф {provider} не включает эти данные."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} answered with an error ({status}). Trying again shortly."
+msgstr "{provider} вернул ошибку ({status}). Скоро будет повторная попытка."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} could not be reached. Trying again shortly."
+msgstr "Не удалось связаться с {provider}. Скоро будет повторная попытка."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} did not accept the saved keys."
+msgstr "{provider} не принял сохранённые ключи."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} is limiting requests. Trying again shortly."
+msgstr "{provider} ограничивает запросы. Скоро будет повторная попытка."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} sent an answer DegenView cannot read."
+msgstr "{provider} прислал ответ, который DegenView не может прочитать."

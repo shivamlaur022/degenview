@@ -20783,3 +20783,60 @@ msgstr "此 Flatpak 无法自行查找 TradingView 的数据。"
 
 msgid "Choose TradingView’s data folder: usually snap/tradingview/current/.config/TradingView or .config/TradingView in your home folder. Press Ctrl+H to see hidden folders."
 msgstr "请选择 TradingView 的数据文件夹：通常是主文件夹中的 snap/tradingview/current/.config/TradingView 或 .config/TradingView。按 Ctrl+H 可显示隐藏文件夹。"
+
+#: src/ui/chart/settings/events.rs
+msgid "A D on each day the shares first trade without a dividend."
+msgstr "在股票首个除息交易日标注 D。"
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your {provider} keys in Settings to load dividends and splits."
+msgstr "请在设置中添加 {provider} 密钥以加载股息和拆股信息。"
+
+#: src/ui/chart/settings/events.rs
+msgid "An S on each day the shares first trade split."
+msgstr "在拆股后的首个交易日标注 S。"
+
+#: src/ui/fundamentals/message.rs
+msgid "Could not use the local cache: {detail}"
+msgstr "无法使用本地缓存：{detail}"
+
+#: src/ui/chart/settings/events.rs
+msgid "Dividends"
+msgstr "股息"
+
+#: src/ui/chart/settings/events.rs
+#: src/ui/chart/settings/mod.rs
+msgid "Events"
+msgstr "事件"
+
+#: src/ui/chart/settings/events.rs
+msgid "Mark corporate events along the bottom of the chart. Prices are not changed."
+msgstr "在图表底部标记公司事件。价格不会改变。"
+
+#: src/ui/chart/settings/events.rs
+msgid "Splits"
+msgstr "拆股"
+
+#: src/ui/fundamentals/message.rs
+msgid "Your {provider} plan does not include this data."
+msgstr "您的 {provider} 套餐不包含此数据。"
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} answered with an error ({status}). Trying again shortly."
+msgstr "{provider} 返回错误（{status}）。稍后重试。"
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} could not be reached. Trying again shortly."
+msgstr "无法连接 {provider}。稍后重试。"
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} did not accept the saved keys."
+msgstr "{provider} 不接受已保存的密钥。"
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} is limiting requests. Trying again shortly."
+msgstr "{provider} 正在限制请求频率。稍后重试。"
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} sent an answer DegenView cannot read."
+msgstr "{provider} 返回了 DegenView 无法读取的内容。"

@@ -21039,3 +21039,60 @@ msgstr "Dieses Flatpak kann die Daten von TradingView nicht selbst suchen."
 
 msgid "Choose TradingView’s data folder: usually snap/tradingview/current/.config/TradingView or .config/TradingView in your home folder. Press Ctrl+H to see hidden folders."
 msgstr "Wähle den Datenordner von TradingView: meist snap/tradingview/current/.config/TradingView oder .config/TradingView in deinem persönlichen Ordner. Drücke Strg+H, um versteckte Ordner zu sehen."
+
+#: src/ui/chart/settings/events.rs
+msgid "A D on each day the shares first trade without a dividend."
+msgstr "Ein D an jedem Tag, an dem die Aktie erstmals ohne Dividende gehandelt wird."
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your {provider} keys in Settings to load dividends and splits."
+msgstr "Hinterlegen Sie Ihre {provider}-Schlüssel in den Einstellungen, um Dividenden und Splits zu laden."
+
+#: src/ui/chart/settings/events.rs
+msgid "An S on each day the shares first trade split."
+msgstr "Ein S an jedem Tag, an dem die Aktie erstmals nach dem Split gehandelt wird."
+
+#: src/ui/fundamentals/message.rs
+msgid "Could not use the local cache: {detail}"
+msgstr "Der lokale Zwischenspeicher konnte nicht verwendet werden: {detail}"
+
+#: src/ui/chart/settings/events.rs
+msgid "Dividends"
+msgstr "Dividenden"
+
+#: src/ui/chart/settings/events.rs
+#: src/ui/chart/settings/mod.rs
+msgid "Events"
+msgstr "Ereignisse"
+
+#: src/ui/chart/settings/events.rs
+msgid "Mark corporate events along the bottom of the chart. Prices are not changed."
+msgstr "Unternehmensereignisse am unteren Chartrand markieren. Kurse werden nicht verändert."
+
+#: src/ui/chart/settings/events.rs
+msgid "Splits"
+msgstr "Aktiensplits"
+
+#: src/ui/fundamentals/message.rs
+msgid "Your {provider} plan does not include this data."
+msgstr "Ihr {provider}-Tarif enthält diese Daten nicht."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} answered with an error ({status}). Trying again shortly."
+msgstr "{provider} hat mit einem Fehler geantwortet ({status}). Neuer Versuch in Kürze."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} could not be reached. Trying again shortly."
+msgstr "{provider} ist nicht erreichbar. Neuer Versuch in Kürze."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} did not accept the saved keys."
+msgstr "{provider} hat die gespeicherten Schlüssel nicht akzeptiert."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} is limiting requests. Trying again shortly."
+msgstr "{provider} begrenzt die Anfragen. Neuer Versuch in Kürze."
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} sent an answer DegenView cannot read."
+msgstr "{provider} hat eine Antwort gesendet, die DegenView nicht lesen kann."

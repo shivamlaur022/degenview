@@ -284,6 +284,8 @@ pub struct ChartCard {
     series: Vec<SeriesLine>,
     /// During replay, the last time the lines may reach.
     series_cutoff: Option<i64>,
+    /// The dividends and splits of the stock shown, handed in by the workspace.
+    actions: Option<Arc<degenview_fundamentals::CorporateActions>>,
     /// The markets compared on this chart: their configuration and candles, handed in by the
     /// workspace. Drawn under the main series on the chart's own time axis.
     overlay: overlays::OverlayState,
@@ -430,6 +432,7 @@ impl Default for ChartCard {
             title: None,
             series: Vec::new(),
             series_cutoff: None,
+            actions: None,
             overlay: overlays::OverlayState::default(),
             viewport: ChartViewport::default(),
             gesture: None,
@@ -811,6 +814,9 @@ mod context;
 mod crosshair;
 mod cursor;
 mod demonstration;
+mod events;
+#[cfg(test)]
+mod events_tests;
 mod frame;
 mod header;
 mod live_overlays;

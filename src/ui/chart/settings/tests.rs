@@ -42,6 +42,7 @@ fn draw_in(
                     card,
                     scale_mode: PriceScaleMode::Regular,
                     store: &store,
+                    events_error: None,
                 },
             );
         });
@@ -53,9 +54,14 @@ fn draw_in(
 fn coinmarketcap_charts_offer_only_the_pages_that_apply_to_them() {
     assert_eq!(
         Tab::for_source(DataSource::CoinMarketCap),
-        &[Tab::Appearance, Tab::Canvas]
+        [Tab::Appearance, Tab::Canvas]
     );
-    assert_eq!(Tab::for_source(DataSource::Binance), &Tab::ALL);
+    assert!(!Tab::for_source(DataSource::Binance).contains(&Tab::Events));
+}
+
+#[test]
+fn only_a_stock_chart_offers_the_events_page() {
+    assert_eq!(Tab::for_source(DataSource::Alpaca), Tab::ALL);
 }
 
 #[test]
@@ -124,6 +130,7 @@ fn the_compare_page_lists_every_market_however_many_and_says_what_is_wrong_with_
                     card: &mut card,
                     scale_mode: PriceScaleMode::Percent,
                     store: &store,
+                    events_error: None,
                 },
             );
         });
@@ -271,7 +278,14 @@ fn the_example_prices_follow_the_chosen_format() {
 fn tabs_have_titles() {
     assert_eq!(
         Tab::ALL.map(Tab::title),
-        ["Indicators", "Scripts", "Compare", "Appearance", "Canvas"]
+        [
+            "Indicators",
+            "Scripts",
+            "Compare",
+            "Appearance",
+            "Canvas",
+            "Events"
+        ]
     );
 }
 
@@ -319,6 +333,7 @@ fn appearance_text(source: DataSource) -> String {
                     card: &mut card,
                     scale_mode: PriceScaleMode::Regular,
                     store: &store,
+                    events_error: None,
                 },
             );
         });
@@ -429,6 +444,7 @@ fn gallery_of_the_scripts_page() {
                         card: &mut card,
                         scale_mode: PriceScaleMode::Regular,
                         store: &store,
+                        events_error: None,
                     },
                 );
             }));
@@ -544,6 +560,7 @@ fn gallery_of_the_compare_page() {
                         card: &mut card,
                         scale_mode: mode,
                         store: &store,
+                        events_error: None,
                     },
                 );
             }));
@@ -598,6 +615,7 @@ fn every_page_draws_in_the_pseudo_locale() {
                                 card: &mut card,
                                 scale_mode: PriceScaleMode::Regular,
                                 store: &store,
+                                events_error: None,
                             },
                         );
                     }));

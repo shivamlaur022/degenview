@@ -150,6 +150,8 @@ pub struct DegenViewApp {
     snapshots: SnapshotHost,
     /// The forced-liquidation feed every window's panel reads.
     liquidations: crate::host::liquidation::LiquidationHost,
+    /// Corporate events for every window's stock charts; absent without a cache folder.
+    fundamentals: Option<crate::host::fundamentals::FundamentalsHost>,
     /// The taker-flow feed every window's panel reads.
     taker_flow: crate::host::taker_flow::TakerFlowHost,
     /// The order-book feeds, one per market a panel is looking at.
@@ -406,6 +408,7 @@ impl DegenViewApp {
             settings_host,
             snapshots,
             liquidations: crate::host::liquidation::LiquidationHost::default(),
+            fundamentals: crate::host::fundamentals::FundamentalsHost::start(&creation.egui_ctx),
             taker_flow: crate::host::taker_flow::TakerFlowHost::default(),
             depth: crate::host::depth::DepthHost::default(),
             editor_themes,

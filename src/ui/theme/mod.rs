@@ -342,6 +342,21 @@ fn pick_alpha(dark: f32, light: f32) -> f32 {
     if is_light() { light } else { dark }
 }
 
+/// Corporate events on a chart, in TradingView's colours: a dividend's marker and a split's.
+/// Data colours, not accents.
+pub fn event_dividend() -> Color32 {
+    pick(
+        Color32::from_rgb(74, 144, 255),
+        Color32::from_rgb(33, 98, 214),
+    )
+}
+pub fn event_split() -> Color32 {
+    pick(
+        Color32::from_rgb(179, 157, 219),
+        Color32::from_rgb(116, 82, 178),
+    )
+}
+
 pub const UP: Color32 = Color32::from_rgb(23, 201, 114);
 pub const DOWN: Color32 = Color32::from_rgb(245, 72, 76);
 pub const ACCENT: Color32 = Color32::from_rgb(191, 82, 203);

@@ -1,4 +1,5 @@
 use crate::clock::now_ms;
+use crate::host::fundamentals::FundamentalsHost;
 use crate::host::paper::PaperHost;
 use crate::host::portfolio::card::PortfolioCardEnv;
 use crate::lock::lock;
@@ -46,6 +47,7 @@ mod alerts;
 mod chart;
 mod drawing;
 mod empty_page;
+mod events;
 mod grid;
 mod input;
 mod layout;
@@ -194,6 +196,8 @@ pub struct ChartWorkspace {
     watchlist_pane: WatchlistPane,
     /// The market-flow panel: shown or not, its mode and filters. A tab starts without it.
     market_flow: market_flow::MarketFlowPane,
+    /// Where stock charts read their corporate events; set by the window that draws this tab.
+    fundamentals: Option<FundamentalsHost>,
     /// The order sheet and the orders panel, and the venue they trade on.
     trade: TradeSide,
     /// The chart menu's state: the open menu, its messages, and the panels it toggles.
@@ -326,6 +330,7 @@ impl ChartWorkspace {
             quote_coordinator,
             watchlist_pane: WatchlistPane::default(),
             market_flow: market_flow::MarketFlowPane::default(),
+            fundamentals: None,
             trade: TradeSide::default(),
             context: ContextState::default(),
             snapshot: SnapshotState::default(),

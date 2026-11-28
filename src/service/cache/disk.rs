@@ -37,16 +37,19 @@ pub enum Kind {
     Images,
     Lookups,
     Fx,
+    /// The fundamentals service's own database.
+    Fundamentals,
 }
 
 impl Kind {
-    pub const ALL: [Self; 3] = [Self::Images, Self::Lookups, Self::Fx];
+    pub const ALL: [Self; 4] = [Self::Images, Self::Lookups, Self::Fx, Self::Fundamentals];
 
     fn directory(self) -> &'static str {
         match self {
             Self::Images => "images",
             Self::Lookups => "lookups",
             Self::Fx => "fx",
+            Self::Fundamentals => "fundamentals",
         }
     }
 }
@@ -73,7 +76,7 @@ pub struct Usage {
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct CacheStats {
     pub images: Usage,
-    /// Persisted lookups and FX rates.
+    /// Persisted lookups, FX rates and fundamentals.
     pub lookups: Usage,
     pub location: Option<PathBuf>,
 }
@@ -219,12 +222,12 @@ impl DiskCache {
             }
             usage
         };
-        let (lookups, fx) = (usage(Kind::Lookups), usage(Kind::Fx));
+        let other = [Kind::Lookups, Kind::Fx, Kind::Fundamentals].map(usage);
         CacheStats {
             images: usage(Kind::Images),
             lookups: Usage {
-                files: lookups.files + fx.files,
-                bytes: lookups.bytes + fx.bytes,
+                files: other.iter().map(|usage| usage.files).sum(),
+                bytes: other.iter().map(|usage| usage.bytes).sum(),
             },
             location: Some(root.clone()),
         }
@@ -278,6 +281,13 @@ impl DiskCache {
             }
         }
         report
+    }
+
+    /// The bytes cached in one folder. Walks it: call it off the UI thread.
+    pub fn bytes(&self, kind: Kind) -> u64 {
+        self.directory(kind).map_or(0, |directory| {
+            walk(&directory).iter().map(|file| file.len).sum()
+        })
     }
 
     /// Removes every cached file and invalidates in-flight writes. Only the cache's own

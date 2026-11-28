@@ -35,7 +35,14 @@ pub fn stats() -> CacheStats {
 /// network. Blocking; user data is not touched. Logos on screen show monograms until they load
 /// again.
 pub fn clear(ctx: &egui::Context) -> ClearOutcome {
-    let outcome = disk::global().clear();
+    // The fundamentals service holds its database open: it closes and deletes it first, so the
+    // folder can be removed everywhere, and its bytes are counted before that.
+    let fundamentals = disk::global().bytes(disk::Kind::Fundamentals);
+    let held = crate::service::fundamentals::clear();
+    let mut outcome = disk::global().clear();
+    outcome.freed_bytes +=
+        fundamentals.saturating_sub(disk::global().bytes(disk::Kind::Fundamentals));
+    outcome.failures += u64::from(held);
     clear_memory();
     // egui's own copies: decoded textures and the bytes behind them.
     ctx.forget_all_images();

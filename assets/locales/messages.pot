@@ -197,6 +197,10 @@ msgid ""
 "bands widen when price is volatile and narrow when it is quiet."
 msgstr ""
 
+#: src/ui/chart/settings/events.rs
+msgid "A D on each day the shares first trade without a dividend."
+msgstr ""
+
 #: src/ui/drawing/content/sheet.rs
 msgid "A PNG or JPEG, scaled to fit and kept with your drawings"
 msgstr ""
@@ -940,6 +944,10 @@ msgstr ""
 msgid "Add your {provider} API key to start"
 msgstr ""
 
+#: src/ui/fundamentals/message.rs
+msgid "Add your {provider} keys in Settings to load dividends and splits."
+msgstr ""
+
 #: src/ui/chart/symbol_picker/mod.rs
 msgid "Add {count} choice"
 msgid_plural "Add {count} choices"
@@ -1367,6 +1375,10 @@ msgstr ""
 
 #: src/ui/settings/network/mod.rs
 msgid "An HTTP proxy that allows CONNECT, as most do."
+msgstr ""
+
+#: src/ui/chart/settings/events.rs
+msgid "An S on each day the shares first trade split."
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
@@ -4286,6 +4298,10 @@ msgstr ""
 msgid "Could not upload the snapshot"
 msgstr ""
 
+#: src/ui/fundamentals/message.rs
+msgid "Could not use the local cache: {detail}"
+msgstr ""
+
 #: src/host/sync/mod.rs
 msgid "Could not use this Apple Account: {error}"
 msgstr ""
@@ -5271,6 +5287,10 @@ msgstr ""
 msgid "Distance of the close below the recent high, 0 to -100."
 msgstr ""
 
+#: src/ui/chart/settings/events.rs
+msgid "Dividends"
+msgstr ""
+
 #: src/ui/settings/broker_words.rs
 msgid "Do not tick Transfer. DegenView never moves funds and does not need it."
 msgstr ""
@@ -6079,6 +6099,11 @@ msgstr ""
 
 #: src/ui/paper/tables.rs
 msgid "Event"
+msgstr ""
+
+#: src/ui/chart/settings/events.rs
+#: src/ui/chart/settings/mod.rs
+msgid "Events"
 msgstr ""
 
 #: src/ui/settings/mcp/security.rs
@@ -9165,6 +9190,11 @@ msgstr ""
 
 #: src/ui/paper/tables.rs
 msgid "Mark"
+msgstr ""
+
+#: src/ui/chart/settings/events.rs
+msgid ""
+"Mark corporate events along the bottom of the chart. Prices are not changed."
 msgstr ""
 
 #: src/ui/drawing/properties/style.rs
@@ -14999,6 +15029,10 @@ msgstr ""
 msgid "Spend an amount of {unit}"
 msgstr ""
 
+#: src/ui/chart/settings/events.rs
+msgid "Splits"
+msgstr ""
+
 #: src/ui/chart/symbol_picker/search.rs
 msgid "Spot"
 msgstr ""
@@ -19123,6 +19157,10 @@ msgstr ""
 msgid "Your {provider} plan does not include this data"
 msgstr ""
 
+#: src/ui/fundamentals/message.rs
+msgid "Your {provider} plan does not include this data."
+msgstr ""
+
 #: src/ui/chart/indicator_picker/mod.rs
 msgid "Yours"
 msgstr ""
@@ -21141,8 +21179,20 @@ msgstr ""
 msgid "{prefix} isn't supported. Searched: {searched}."
 msgstr ""
 
+#: src/ui/fundamentals/message.rs
+msgid "{provider} answered with an error ({status}). Trying again shortly."
+msgstr ""
+
 #: src/service/provider_message.rs
 msgid "{provider} cannot serve a time range of candles"
+msgstr ""
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} could not be reached. Trying again shortly."
+msgstr ""
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} did not accept the saved keys."
 msgstr ""
 
 #: src/service/provider_message.rs
@@ -21165,6 +21215,10 @@ msgstr ""
 msgid "{provider} has no {timeframe} history"
 msgstr ""
 
+#: src/ui/fundamentals/message.rs
+msgid "{provider} is limiting requests. Trying again shortly."
+msgstr ""
+
 #: src/service/provider_message.rs
 msgid "{provider} refused the request"
 msgstr ""
@@ -21183,6 +21237,10 @@ msgstr ""
 
 #: src/service/provider_message.rs
 msgid "{provider} refused your API key. Check it in Settings"
+msgstr ""
+
+#: src/ui/fundamentals/message.rs
+msgid "{provider} sent an answer DegenView cannot read."
 msgstr ""
 
 #: src/service/provider_message.rs

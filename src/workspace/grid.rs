@@ -1,7 +1,7 @@
 //! The chart grid: drawing the columns of chart cards, dragging cards between them, and applying what the pass collected.
 
-use super::ChartWorkspace;
 use super::chart::displayed_candles;
+use super::{ChartWorkspace, events};
 use crate::host::paper::PaperHost;
 use crate::lock::lock;
 use crate::model::watchlist::WatchlistError;
@@ -527,6 +527,13 @@ impl ChartWorkspace {
                                         }
                                         let instrument =
                                             InstrumentId::new(chart.source, &chart.symbol);
+                                        events::feed(
+                                            self.fundamentals.as_ref(),
+                                            ui.ctx(),
+                                            &mut chart.chart,
+                                            &instrument,
+                                            self.focused == Some(chart_id),
+                                        );
                                         let memberships: Vec<crate::ui::WatchlistMembership> =
                                             watchlist_memberships
                                                 .iter()
