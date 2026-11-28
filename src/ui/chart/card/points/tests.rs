@@ -9,6 +9,7 @@ fn asking(pane: Option<u64>) -> SetupView {
     SetupView {
         pending: Vec::new(),
         pick: Some(PickView {
+            script: 7,
             axes: PointAxes::Both {
                 time: "t".into(),
                 price: "p".into(),
@@ -131,6 +132,51 @@ fn the_prompt_stands_at_the_bottom_of_the_chart_under_the_panes() {
         .find(|(_, text, _)| text == "Pick")
         .expect("the prompt");
     assert!(at.y > harness.size.y - 60.0, "{at:?} in {plot:?}");
+}
+
+/// Where the line saying to click the price chart is drawn.
+fn hints(drawn: &Drawn) -> Vec<Pos2> {
+    drawn
+        .texts
+        .iter()
+        .filter(|(_, text, _)| text == "Click the price chart above")
+        .map(|(at, ..)| *at)
+        .collect()
+}
+
+#[test]
+fn the_empty_pane_says_to_click_the_price_chart() {
+    let (mut harness, plot) = waiting_on_a_pane(PointAxes::Price("p".into()));
+    let (drawn, _) = harness.draw();
+    let [at] = hints(&drawn)[..] else {
+        panic!("{:?}", hints(&drawn));
+    };
+    assert!(
+        at.y > plot.bottom() && at.y < harness.size.y - 40.0,
+        "{at:?}"
+    );
+}
+
+#[test]
+fn only_the_pane_of_the_script_being_asked_says_it() {
+    let (mut harness, plot) = waiting_on_a_pane(PointAxes::Price("p".into()));
+    let mut view = harness.card.setup.clone();
+    view.pending.push(PendingScript {
+        id: 8,
+        name: "Next in line".into(),
+        overlay: false,
+    });
+    harness.card.set_setup_view(view);
+    let (drawn, _) = harness.draw();
+    assert_eq!(harness.card.pane_count(), 2);
+    assert_eq!(hints(&drawn).len(), 1, "{plot:?}");
+}
+
+#[test]
+fn a_script_drawn_over_the_price_chart_says_nothing_more() {
+    let mut harness = picking();
+    let (drawn, _) = harness.draw();
+    assert!(hints(&drawn).is_empty());
 }
 
 /// A press and release at `at`.

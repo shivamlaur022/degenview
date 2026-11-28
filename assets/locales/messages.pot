@@ -3368,6 +3368,10 @@ msgstr ""
 msgid "Click the bell on a chart to alert on a price."
 msgstr ""
 
+#: src/ui/chart/card/points/pick.rs
+msgid "Click the price chart above"
+msgstr ""
+
 #: src/ui/settings/pine_studio/theme_editor/mod.rs
 msgid ""
 "Click the swatch to change it. The picker takes #RRGGBB, #RRGGBBAA, RGB values"

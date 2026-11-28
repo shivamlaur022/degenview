@@ -33,6 +33,10 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
 
 ## Decided, not measured
 
+- The empty pane of a script being added says "Click the price chart above": its own addition,
+  TradingView shows nothing there. Only the pane of the script being asked says it, and only where
+  it fits above the prompt.
+
 - A pair is `confirm` when either half is.
 - Reset points on a separate-pane script that has run reads its own pane.
 - A chart switched to another market while a script is being added starts its clicks over; a reset
