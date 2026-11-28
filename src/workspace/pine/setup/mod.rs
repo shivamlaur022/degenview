@@ -102,6 +102,7 @@ impl Session {
             _ => None,
         };
         PickView {
+            script: self.target.instance(),
             axes: point.axes.clone(),
             pane,
             picked: self.setup.picked_points(),

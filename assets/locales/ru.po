@@ -22793,3 +22793,7 @@ msgstr "Укажите цену «{name}» для «{script}»"
 #: src/workspace/pine/setup/mod.rs
 msgid "Set the “{name}” time and price for “{script}”"
 msgstr "Укажите время и цену «{name}» для «{script}»"
+
+#: src/ui/chart/card/points/pick.rs
+msgid "Click the price chart above"
+msgstr "Щёлкните по графику цены выше"

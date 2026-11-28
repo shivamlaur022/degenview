@@ -4,11 +4,54 @@
 use super::super::crosshair::paint_value_tag;
 use super::super::scripts;
 use super::super::*;
-use super::SetupEvent;
 use super::markers::Surface;
+use super::{PickView, SetupEvent};
+use crate::i18n::tr;
 use crate::model::MagnetMode;
 use crate::ui::pine::setup::prompt;
 use eframe::egui::pos2;
+
+/// How far under a pane's top its title ends.
+const TITLE: f32 = 20.0;
+
+/// A script being added has drawn no scale in a pane of its own, so a click there sets nothing:
+/// the empty pane says where the click goes. Nothing to say for a script with no pane yet.
+fn paint_pane_hint(painter: &egui::Painter, layout: &frame::FrameLayout, pick: &PickView) {
+    let Some(index) = layout
+        .pane_outputs
+        .iter()
+        .position(|(id, _)| *id == pick.script)
+    else {
+        return;
+    };
+    let (Some(pane), Some(spec)) = (layout.pane_rects.get(index), layout.pane_specs.get(index))
+    else {
+        return;
+    };
+    if spec.collapsed {
+        return;
+    }
+    // The prompt stands over the bottom of the last pane.
+    let under_prompt = if pick.prompt.is_some() && index + 1 == layout.pane_rects.len() {
+        prompt::HEIGHT_TAKEN
+    } else {
+        0.0
+    };
+    let area = Rect::from_min_max(
+        pos2(pane.left(), pane.top() + TITLE),
+        pos2(layout.plot.right(), pane.bottom() - under_prompt),
+    );
+    let color = layout.style.text_color;
+    let galley = painter.layout(
+        tr!("Click the price chart above").to_owned(),
+        FontId::proportional(12.0),
+        color,
+        (area.width() - 16.0).max(0.0),
+    );
+    if galley.size().y <= area.height() {
+        painter.galley(area.center() - galley.size() / 2.0, galley, color);
+    }
+}
 
 impl ChartCard {
     /// Whether a click on the plot answers the point being asked: a pick of bars, Select portion,
@@ -80,6 +123,9 @@ impl ChartCard {
             && prompt::show(ui, chart_id, chart, text)
         {
             self.setup_events.push(SetupEvent::PromptClosed);
+        }
+        if pick.pane.is_none() {
+            paint_pane_hint(painter, layout, &pick);
         }
         let Some(at) = response
             .hover_pos()

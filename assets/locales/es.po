@@ -21046,3 +21046,7 @@ msgstr "Fija el precio “{name}” de “{script}”"
 #: src/workspace/pine/setup/mod.rs
 msgid "Set the “{name}” time and price for “{script}”"
 msgstr "Fija la hora y el precio “{name}” de “{script}”"
+
+#: src/ui/chart/card/points/pick.rs
+msgid "Click the price chart above"
+msgstr "Haz clic en el gráfico de precios de arriba"

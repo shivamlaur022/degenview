@@ -26,6 +26,8 @@ pub struct PendingScript {
 /// The point a click on this card sets.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PickView {
+    /// The script asking.
+    pub script: u64,
     pub axes: PointAxes,
     /// The script pane whose scale the click reads; `None` for the price chart.
     pub pane: Option<u64>,

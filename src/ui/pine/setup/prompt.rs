@@ -7,6 +7,8 @@ use eframe::egui::{self, Align2, Id, Rect, Ui, Vec2, pos2};
 
 /// How far the pill stands above the chart's bottom edge.
 const RISE: f32 = 12.0;
+/// What a one-line pill takes of the chart's bottom, its rise included.
+pub const HEIGHT_TAKEN: f32 = RISE + 36.0;
 
 /// Whether the user closed it. `chart` is what the pill stands in: the plot and its panes.
 pub fn show(ui: &Ui, chart_id: u64, chart: Rect, text: &str) -> bool {
