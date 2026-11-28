@@ -329,6 +329,8 @@ impl ChartWorkspace {
         let drawing_defaults = self.drawing_templates().defaults().clone();
         let drawing_preview: Option<(u64, Drawing)> = self.tools.previewed_draft();
         let mut drawing_escape = false;
+        // A click on an empty part of a plot lets go of the selected indicator.
+        let mut deselect_indicator = false;
         let mut paper_actions = Vec::new();
         let mut quick_trade = None;
         let mut live_actions = Vec::new();
@@ -426,6 +428,8 @@ impl ChartWorkspace {
                                     is_focused.then_some(ui::theme::ACCENT)
                                 };
 
+                                let selected_here = self.selected_on(chart_id);
+                                let marked_here = self.marked_script(chart_id);
                                 let drawn = column_ui.allocate_ui_with_layout(
                                     egui::vec2(column_ui.available_width(), card_height),
                                     egui::Layout::top_down(egui::Align::Min),
@@ -496,6 +500,8 @@ impl ChartWorkspace {
                                         chart
                                             .chart
                                             .set_setup_view(self.script_setups.view(chart_id));
+                                        chart.chart.set_selected_indicator(selected_here);
+                                        chart.chart.set_marked_script(marked_here);
                                         let countdown = chart.bar_countdown(
                                             timeframe,
                                             replay_ms.is_some(),
@@ -715,6 +721,8 @@ impl ChartWorkspace {
                                             }
                                             if pointer.clicked {
                                                 action.focus_requested = true;
+                                                deselect_indicator |=
+                                                    asking_chart != Some(chart_id);
                                             }
                                             if pointer.on_overlay_card && crosshair_update.is_none()
                                             {
@@ -853,6 +861,7 @@ impl ChartWorkspace {
                         Action::ConfigureScript(id, anchor) => {
                             self.toggle_script_popover(chart_id, id, anchor);
                         }
+                        Action::Select(kind) => self.select_indicator(chart_id, kind),
                         Action::OpenPineLogs(id) => self.open_pine_logs(chart_id, Some(id)),
                         Action::ConfigureOverlay(id, anchor) => {
                             self.toggle_overlay_popover(chart_id, id, anchor);
@@ -925,9 +934,13 @@ impl ChartWorkspace {
         for (chart_id, drawing) in drawing_commands {
             self.apply_drawing_commands(chart_id, drawing);
         }
+        if deselect_indicator {
+            self.selected_indicator = None;
+        }
         let setup_charts: Vec<u64> = self.charts.iter().map(|chart| chart.id).collect();
         for chart_id in setup_charts {
             self.apply_setup_events(chart_id);
+            self.apply_point_moves(chart_id);
         }
         self.apply_broker_overlay_actions(live_actions);
         if let Some((chart_id, side)) = live_trade
@@ -955,6 +968,9 @@ impl ChartWorkspace {
             );
         }
         if let Some((chart_id, select)) = drawing_select {
+            if !select.is_empty() {
+                self.selected_indicator = None;
+            }
             if select.is_empty() {
                 self.tools.clear_selection();
             } else {
@@ -1035,7 +1051,9 @@ impl ChartWorkspace {
                 || self.settings_chart.is_some()
                 || ctx.egui_wants_keyboard_input()
                 || egui::Popup::is_any_open(ctx);
-            if covered || !self.cancel_setup() {
+            if (covered || !self.cancel_setup())
+                && (covered || self.selected_indicator.take().is_none())
+            {
                 self.tools.escape();
             }
         }

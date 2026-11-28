@@ -128,6 +128,16 @@ impl PriceFormat {
         10f64.powi(-(places as i32))
     }
 
+    /// A price read off the chart by a click: kept to two places past the ones this chart prints
+    /// it with, so it holds what was clicked without the digits no click can mean.
+    pub fn picked(self, price: f64) -> f64 {
+        if !price.is_finite() {
+            return price;
+        }
+        let places = (-self.tick_size(price).log10()).round().max(0.0) as usize + 2;
+        format!("{price:.places$}").parse().unwrap_or(price)
+    }
+
     fn format_at(self, value: f64, step: Option<f64>) -> String {
         if !value.is_finite() {
             return "—".to_owned();
@@ -528,5 +538,12 @@ mod tests {
             small: SmallPrices::ZeroCount,
         };
         assert_eq!(none.tick_size(12.34), 1.0);
+    }
+
+    #[test]
+    fn a_picked_price_keeps_two_places_past_the_printed_ones() {
+        assert_eq!(PriceFormat::AUTO.picked(327.110_234_5), 327.1102);
+        assert_eq!(PriceFormat::AUTO.picked(77_058.041_234), 77_058.04);
+        assert_eq!(PriceFormat::AUTO.picked(0.003_142_789_123), 0.003_142_79);
     }
 }

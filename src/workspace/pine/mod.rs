@@ -2,6 +2,7 @@
 
 pub(in crate::workspace) mod logs;
 mod scripts;
+mod selection;
 pub mod setup;
 
 use super::ChartWorkspace;

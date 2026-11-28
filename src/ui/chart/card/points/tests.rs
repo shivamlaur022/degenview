@@ -146,3 +146,77 @@ fn a_waiting_pane_script_has_an_empty_pane_that_takes_no_clicks() {
     click(&mut harness, plot.center());
     assert_eq!(picked(&mut harness).len(), 1);
 }
+
+/// A chart with a script whose one time input stands twenty bars before the newest.
+fn marked() -> (Harness, Pos2, f32) {
+    let mut harness = Harness::new(ChartCanvas::default());
+    let source = "//@version=6\nindicator(\"M\", overlay = true)\n\
+        from = input.time(0, \"From\")\nplot(close)";
+    let id = harness.card.add_pine_instance(None, "M", source);
+    let at = harness.candles[harness.candles.len() - 20].open_time;
+    harness.card.set_pine_instance_inputs(
+        id,
+        &std::collections::HashMap::from([(
+            "from".to_owned(),
+            crate::pine::compiler::program::InputValue::Int(at),
+        )]),
+    );
+    harness.card.set_marked_script(Some(id));
+    harness.draw();
+    let probe = harness.card.probe.expect("a plot");
+    let slot = (harness.candles.len() - 20 - probe.start) as f32;
+    let x = probe.plot.left() + probe.slot_width * (slot + 0.5 + probe.lead);
+    (
+        harness,
+        Pos2::new(x, probe.plot.center().y),
+        probe.slot_width,
+    )
+}
+
+fn drag(harness: &mut Harness, from: Pos2, by: Vec2) {
+    harness.pointer = Some(from);
+    harness.frame();
+    harness.frame();
+    harness.button = Some(true);
+    harness.frame();
+    for step in 1..=4 {
+        harness.pointer = Some(from + by * (step as f32 / 4.0));
+        harness.frame();
+    }
+    harness.button = Some(false);
+    harness.frame();
+}
+
+#[test]
+fn dragging_a_marked_line_moves_its_time_and_never_pans() {
+    let (mut harness, line, slot) = marked();
+    let before = harness.card.probe.expect("a plot").start;
+    drag(&mut harness, line, Vec2::new(-5.0 * slot, 0.0));
+    let moves = harness.card.take_point_moves();
+    let [moved] = moves[..] else {
+        panic!("{moves:?}");
+    };
+    assert_eq!(moved.index, 0);
+    assert_eq!(
+        moved.time_ms,
+        harness.candles[harness.candles.len() - 25].open_time
+    );
+    harness.draw();
+    assert_eq!(harness.card.probe.expect("a plot").start, before);
+}
+
+#[test]
+fn an_unmarked_scripts_line_is_not_there_to_drag() {
+    let (mut harness, line, slot) = marked();
+    harness.card.set_marked_script(None);
+    harness.draw();
+    let before = harness.card.probe.expect("a plot").start;
+    drag(&mut harness, line, Vec2::new(8.0 * slot.max(4.0), 0.0));
+    harness.draw();
+    assert!(harness.card.take_point_moves().is_empty());
+    assert_ne!(
+        harness.card.probe.expect("a plot").start,
+        before,
+        "it panned"
+    );
+}

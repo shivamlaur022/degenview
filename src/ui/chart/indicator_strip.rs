@@ -38,6 +38,8 @@ pub enum Action {
     ConfigureScript(u64, Rect),
     /// Ask for every point of a script again, by clicks on the chart.
     ResetPoints(u64),
+    /// Select an indicator: a script then shows its points on the chart.
+    Select(Kind),
     OpenIndicatorSettings,
     /// Open the Pine logs pane on a script.
     OpenPineLogs(u64),
@@ -266,7 +268,9 @@ pub fn show(
 
     if !items.is_empty() {
         // Keep room for one chip's hover controls.
-        let budget = ui.available_width() - CONTROLS_RESERVE;
+        // The selected chip keeps its controls too.
+        let held_open = card.selected_indicator().map_or(0.0, |_| CONTROLS_RESERVE);
+        let budget = ui.available_width() - CONTROLS_RESERVE - held_open;
         let inline = items.len().min(VISIBLE_CHIP_LIMIT);
         let pill_width = |label: &str| {
             ui.painter()
@@ -591,9 +595,11 @@ fn list_row(
     let id = ui.id().with(("indicator-row", item.kind));
     let (rect, body) = ui.allocate_exact_size(vec2(ui.available_width(), LIST_ROW), Sense::click());
     let dim = if item.visible { 1.0 } else { 0.5 };
-    let open = egui::Popup::is_id_open(ui.ctx(), id.with("period"))
-        || matches!(item.kind, Kind::Script(script) if open_script_popover(ui.ctx()) == Some((chart_id, script)));
-    if body.hovered() || open {
+    let open = matches!(item.kind, Kind::Script(script) if open_script_popover(ui.ctx()) == Some((chart_id, script)));
+    if card.selected_indicator() == Some(item.kind) {
+        ui.painter()
+            .rect_filled(rect, 7.0, theme::selected_tint(body.hovered()));
+    } else if body.hovered() || open {
         ui.painter().rect_filled(rect, 7.0, kit::primary(0.07));
     }
 
@@ -688,23 +694,8 @@ fn list_row(
     }
 
     let body = crate::ui::accessibility::label(body, chip_description(item));
-    if body.clicked() {
-        match item.kind {
-            Kind::BuiltIn(BuiltIn::Ema) => {}
-            Kind::Script(_) if item.pending => {}
-            Kind::Script(script) => *action = Some(Action::ConfigureScript(script, rect)),
-            Kind::BuiltIn(_) => *action = Some(Action::ToggleVisible(item.kind)),
-        }
-    }
-    if item.kind == Kind::BuiltIn(BuiltIn::Ema) {
-        egui::Popup::menu(&body)
-            .id(id.with("period"))
-            .frame(kit::menu_frame())
-            .gap(6.0)
-            .show(|ui| {
-                ui.set_width(EMA_MENU_WIDTH);
-                ema_menu(ui, config, action);
-            });
+    if let Some(asked) = click_action(item, &body, rect) {
+        *action = Some(asked);
     }
     item_context_menu(ui, &body, item, rect, card, config, action);
 }
@@ -724,9 +715,10 @@ fn chip(
         .ctx()
         .data(|data| data.get_temp::<bool>(id).unwrap_or(false));
     // The settings popup keeps the controls up while the pointer is inside it.
-    let popup_open = egui::Popup::is_id_open(ui.ctx(), id.with("period"))
-        || matches!(item.kind, Kind::Script(script) if open_script_popover(ui.ctx()) == Some((chart_id, script)));
-    let controls = hovered || popup_open;
+    let popup_open = matches!(item.kind, Kind::Script(script) if open_script_popover(ui.ctx()) == Some((chart_id, script)));
+    let selected = card.selected_indicator() == Some(item.kind);
+    // The selected chip keeps its controls, so the keyboard reaches them.
+    let controls = hovered || popup_open || selected;
     let opacity = if item.visible { 1.0 } else { 0.55 };
 
     let name = item.title_galley(ui, name_color(item.visible));
@@ -744,8 +736,12 @@ fn chip(
     let fill = if hovered || popup_open { 0.10 } else { 0.06 };
     ui.painter()
         .rect_filled(rect, CAPSULE_HEIGHT / 2.0, kit::primary(fill * opacity));
+    if selected {
+        ui.painter()
+            .rect_filled(rect, CAPSULE_HEIGHT / 2.0, theme::selected_tint(hovered));
+    }
 
-    // The name: opens the settings when there are any, otherwise it just shows or hides.
+    // A click selects, a double click opens the settings, on the name or beside it.
     let name_rect = Rect::from_min_size(
         pos2(rect.left() + CAPSULE_PADDING, rect.top()),
         vec2(name.size().x, CAPSULE_HEIGHT),
@@ -754,34 +750,16 @@ fn chip(
         .interact(name_rect, id.with("name"), Sense::click())
         .on_hover_cursor(egui::CursorIcon::PointingHand);
     let name_response = crate::ui::accessibility::label(name_response, chip_description(item));
-    let name_response = if item.has_settings() {
-        name_response.on_hover_text(tr!("Edit {title}", title = item.title))
-    } else {
-        name_response
-    };
     let mut x = name_rect.right();
     ui.painter().galley(
         pos2(name_rect.left(), rect.center().y - name.size().y / 2.0),
         name,
         name_color(item.visible),
     );
-    if name_response.clicked() {
-        match item.kind {
-            Kind::BuiltIn(BuiltIn::Ema) => {}
-            Kind::Script(_) if item.pending => {}
-            Kind::Script(script) => *action = Some(Action::ConfigureScript(script, rect)),
-            Kind::BuiltIn(_) => *action = Some(Action::ToggleVisible(item.kind)),
-        }
-    }
-    if item.kind == Kind::BuiltIn(BuiltIn::Ema) {
-        egui::Popup::menu(&name_response)
-            .id(id.with("period"))
-            .frame(kit::menu_frame())
-            .gap(6.0)
-            .show(|ui| {
-                ui.set_width(EMA_MENU_WIDTH);
-                ema_menu(ui, config, action);
-            });
+    if let Some(asked) =
+        click_action(item, &name_response, rect).or_else(|| click_action(item, &body, rect))
+    {
+        *action = Some(asked);
     }
     if let Some(mark) = item.mark() {
         x += SPACING;
@@ -864,11 +842,24 @@ struct Control {
     action: Action,
 }
 
-/// What a chip says to a screen reader: its settings when it has some, else whether it is shown.
+/// What a click on a chip or row asks: a double click the settings, where there are any, a
+/// single one to select. A script still waiting for its inputs takes neither.
+fn click_action(item: &Item, response: &egui::Response, anchor: Rect) -> Option<Action> {
+    if item.pending {
+        return None;
+    }
+    if response.double_clicked() && item.has_settings() {
+        return Some(match item.kind {
+            Kind::Script(script) => Action::ConfigureScript(script, anchor),
+            Kind::BuiltIn(_) => Action::OpenIndicatorSettings,
+        });
+    }
+    response.clicked().then_some(Action::Select(item.kind))
+}
+
+/// What a chip says to a screen reader: whether its indicator is shown.
 fn chip_description(item: &Item) -> String {
-    if item.has_settings() {
-        tr!("{title} settings", title = item.title)
-    } else if item.visible {
+    if item.visible {
         tr!("{title}, shown", title = item.title)
     } else {
         tr!("{title}, hidden", title = item.title)
@@ -1202,6 +1193,45 @@ mod tests {
             assert!(text_pos(&last, wanted).is_some(), "the list shows {wanted}");
         }
         assert_eq!(picked, None, "opening the list changes nothing");
+    }
+
+    #[test]
+    fn a_click_on_a_name_selects_and_a_double_click_opens_the_settings() {
+        use crate::ui::render_tests::Screen;
+        let mut card = ChartCard::default();
+        let id = card.add_pine_instance(None, "Squeeze Momentum", "plot(close)");
+        let config = IndicatorConfig::default();
+        let mut screen = Screen::new(egui::vec2(560.0, 120.0));
+        let mut asked = Vec::new();
+        let mut frame = |screen: &mut Screen, events: Vec<egui::Event>| {
+            screen.run(events, |ui| {
+                ui.add_space(24.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(20.0);
+                    asked.extend(show(ui, &card, &config, 1));
+                });
+            })
+        };
+        let last = frame(&mut screen, Vec::new());
+        let name = text_pos(&last, "Squeeze Momentum").expect("the chip");
+        let press = |pressed| egui::Event::PointerButton {
+            pos: name,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(&mut screen, vec![egui::Event::PointerMoved(name)]);
+        frame(&mut screen, Vec::new());
+        for _ in 0..2 {
+            frame(&mut screen, vec![press(true)]);
+            frame(&mut screen, vec![press(false)]);
+        }
+        assert_eq!(asked.len(), 2, "{asked:?}");
+        assert_eq!(asked[0], Action::Select(Kind::Script(id)));
+        assert!(
+            matches!(asked[1], Action::ConfigureScript(script, _) if script == id),
+            "{asked:?}"
+        );
     }
 
     #[test]

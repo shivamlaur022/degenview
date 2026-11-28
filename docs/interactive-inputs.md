@@ -16,7 +16,8 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
 - The **crosshair** shows what the click sets: both lines, only the vertical one (time) or only the
   horizontal one (price). Points already clicked stay drawn.
 - A drag pans; the magnet snaps to open/high/low/close; bars past the newest can be picked (the
-  future bar's open time); the price is not rounded to the tick.
+  future bar's open time); the price is not rounded to the tick (TradingView keeps two places past
+  it, which `PriceFormat::picked` does too).
 - A separate-pane script that has not run reads its prices from the **price chart**; its empty pane
   takes no clicks.
 - `active = false` inputs are still asked.
@@ -27,6 +28,11 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
 - **Reset points…** asks every point, `confirm` or not, shows no sheet, and applies after the last
   click. Esc keeps the old values.
 - Changing the symbol does not ask again.
+- **Afterwards** every time and price input, `confirm` or not, has a draggable marker, shown only
+  while the indicator is selected (a click on its legend name) or its settings are open: a line and
+  square handle for a time or a price, a round handle and no lines for a pair, with their values on
+  the axes. A separate-pane script's are in its own pane. A double click on the name opens the
+  settings; a click on empty chart lets go.
 
 ## Decided, not measured
 
@@ -40,6 +46,9 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
   field, open menu) and no tool is in hand, one thing per press.
 - Taking up a drawing tool suspends picking until it is put down.
 - Markers and tags are neutral, not TradingView's blue.
+- A drag changes the input on release (one undo step), not while it moves: each change starts the
+  script's run again. How TradingView recalculates during a drag is not measured.
+- Esc during a drag lets the point go back.
 
 ## How it is built
 
@@ -58,8 +67,19 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
 - A time past the data comes from `bucket::Calendar` through `TimeIndex`, so a stock's next bar is
   the next session's.
 
+## Selecting an indicator
+
+Every legend chip and list row works the same: a click selects, a double click opens the settings
+where there are any (scripts, EMA), the eye and the x are as before, and the right-click menu holds
+the rest (EMA period included). The selection is one per workspace
+(`workspace/pine/selection.rs`), exclusive with the drawing selection; Esc and a click on an empty
+plot let go. A selected Volume, Bollinger or trend-flip chip is only highlighted. Markers are drawn
+live only (never in a snapshot) and take the pointer before the chart does, so dragging one never
+pans.
+
 ## Not done
 
+- A click on a script's plotted line does not select it (TradingView does); only its chip does.
 - `inline` inputs are not laid out on one row in the settings or the sheet.
 - Time inputs are a text field, not a date picker.
 - The Pine Studio preview does not ask; it uses its Inputs tab.

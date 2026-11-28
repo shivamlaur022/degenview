@@ -679,10 +679,18 @@ fn arrow_key(ui: &Ui) -> Option<(Direction, Stride)> {
 /// `invalid`.
 fn number_well(ui: &mut Ui, edit_id: Id, text: &mut String, invalid: bool) -> egui::Response {
     let well = ui.painter().add(egui::Shape::Noop);
-    let (rect, area) = ui.allocate_exact_size(
-        vec2(NUMBER_WELL_WIDTH, NUMBER_WELL_HEIGHT),
-        egui::Sense::click(),
+    // A long number (a price picked off a chart) widens the well rather than being cut.
+    let number = crate::ui::kit::galley(
+        ui,
+        text,
+        crate::ui::kit::size::BODY,
+        crate::ui::kit::REGULAR,
+        theme::text_primary(),
+        f32::INFINITY,
     );
+    let width = NUMBER_WELL_WIDTH.max(number.size().x.ceil() + 2.0 * NUMBER_WELL_INSET + 2.0);
+    let (rect, area) =
+        ui.allocate_exact_size(vec2(width, NUMBER_WELL_HEIGHT), egui::Sense::click());
     // The text is inset by hand: egui does not apply a margin to right-aligned text.
     let inner = rect.shrink2(vec2(NUMBER_WELL_INSET, 0.0));
     let response = ui.put(
@@ -724,7 +732,8 @@ fn number_well(ui: &mut Ui, edit_id: Id, text: &mut String, invalid: bool) -> eg
     response
 }
 
-/// The stepper's height, so the field and its arrows line up; wide enough for six digits.
+/// The stepper's height, so the field and its arrows line up; wide enough for six digits, and
+/// the least width of the well.
 const NUMBER_WELL_HEIGHT: f32 = 22.0;
 const NUMBER_WELL_WIDTH: f32 = 68.0;
 const NUMBER_WELL_INSET: f32 = 9.0;
