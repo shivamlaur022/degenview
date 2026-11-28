@@ -7,7 +7,7 @@ use super::super::*;
 use super::markers::{HANDLE, Surface};
 use crate::model::MagnetMode;
 use crate::pine::inputs::points::PointValue;
-use eframe::egui::{CursorIcon, Key, Modifiers};
+use eframe::egui::{CursorIcon, Key, Modifiers, PointerButton};
 
 /// How far (points) from a line or a handle the pointer takes it.
 const REACH: f32 = 4.0;
@@ -150,15 +150,21 @@ impl ChartCard {
                 ),
                 (None, None) => continue,
             };
-            let area = area.intersect(rect);
-            if !area.is_positive() {
-                continue;
-            }
+            // A point being dragged is followed wherever it stood: the view can carry its old place
+            // off the plot before the button is let go, and the drag still has to end.
+            let dragged = self
+                .marker_drag
+                .is_some_and(|drag| drag.instance == marked.instance && drag.index == index);
+            let area = match area.intersect(rect) {
+                area if area.is_positive() => area,
+                _ if dragged => Rect::from_min_size(rect.min, Vec2::ZERO),
+                _ => continue,
+            };
             let id = chart.id.with(("script-point", marked.instance, index));
             let response = ui
                 .interact(area, id, egui::Sense::drag())
                 .on_hover_and_drag_cursor(cursor);
-            if response.drag_started() {
+            if response.drag_started_by(PointerButton::Primary) {
                 self.marker_drag = Some(MarkerDrag {
                     instance: marked.instance,
                     index,

@@ -413,10 +413,8 @@ impl ChartWorkspace {
         self.sync_hub.forget(chart_id);
         self.overlay_hub.forget_chart(chart_id);
         self.script_setups.forget_chart(chart_id);
-        self.selected_indicator = self
-            .selected_indicator
-            .filter(|(chart, _)| *chart != chart_id);
         self.charts.retain(|chart| chart.id != chart_id);
+        self.reconcile_selection();
         if self.focused == Some(chart_id) {
             self.focused = None;
         }

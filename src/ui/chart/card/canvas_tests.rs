@@ -96,8 +96,10 @@ pub(super) struct Harness {
     pub(super) clock: f64,
     /// The pointer as last told to egui: a still pointer sends no event, as in a real window.
     sent: Option<Pos2>,
-    /// A press or a release of the primary button to send with the next frame.
+    /// A press or a release of `held_button` to send with the next frame.
     pub(super) button: Option<bool>,
+    /// The button `button` presses: the primary one unless a test says otherwise.
+    pub(super) held_button: egui::PointerButton,
     /// The window's size; `SIZE` unless a test wants a narrower chart.
     pub(super) size: Vec2,
     /// The pointer's shape the last frame asked for.
@@ -125,6 +127,7 @@ impl Harness {
             clock: 0.0,
             sent: None,
             button: None,
+            held_button: egui::PointerButton::Primary,
             size: SIZE,
             cursor: egui::CursorIcon::Default,
         }
@@ -150,7 +153,7 @@ impl Harness {
                 .chain(self.button.take().zip(self.pointer).map(|(pressed, pos)| {
                     egui::Event::PointerButton {
                         pos,
-                        button: egui::PointerButton::Primary,
+                        button: self.held_button,
                         pressed,
                         modifiers: egui::Modifiers::NONE,
                     }

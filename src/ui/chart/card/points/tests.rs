@@ -389,3 +389,39 @@ fn a_pane_that_is_not_on_screen_takes_no_click_on_another_scale() {
         "the prompt stays"
     );
 }
+
+#[test]
+fn a_drag_ends_though_the_point_has_left_the_plot_under_it() {
+    let (mut harness, line, slot) = marked();
+    harness.pointer = Some(line);
+    harness.frame();
+    harness.frame();
+    harness.button = Some(true);
+    harness.frame();
+    harness.pointer = Some(line + Vec2::new(-3.0 * slot, 0.0));
+    harness.frame();
+    // The place the drag began at is now far before the first bar.
+    let id = harness.card.pine_instances()[0].id;
+    harness.card.set_pine_instance_inputs(
+        id,
+        &std::collections::HashMap::from([(
+            "from".to_owned(),
+            crate::pine::compiler::program::InputValue::Int(0),
+        )]),
+    );
+    harness.frame();
+    harness.button = Some(false);
+    harness.frame();
+    assert!(!harness.card.marker_claims_drag());
+    assert_eq!(harness.card.take_point_moves().len(), 1);
+}
+
+#[test]
+fn only_the_primary_button_drags_a_marked_line() {
+    let (mut harness, line, slot) = marked();
+    for button in [egui::PointerButton::Secondary, egui::PointerButton::Middle] {
+        harness.held_button = button;
+        drag(&mut harness, line, Vec2::new(-5.0 * slot, 0.0));
+        assert_eq!(harness.card.take_point_moves(), [], "{button:?}");
+    }
+}

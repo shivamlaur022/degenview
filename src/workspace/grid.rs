@@ -324,6 +324,7 @@ impl ChartWorkspace {
         let mut drawing_copy = false;
         let mut drawing_alert: Option<(u64, f64)> = None;
         self.reconcile_setups();
+        self.reconcile_selection();
         // The chart a script's point is being picked on answers with a crosshair.
         let asking_chart = self.script_setups.asking_chart();
         let drawing_defaults = self.drawing_templates().defaults().clone();

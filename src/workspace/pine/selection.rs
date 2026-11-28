@@ -15,6 +15,24 @@ impl ChartWorkspace {
         self.focus_chart(chart_id);
     }
 
+    /// Lets go of a selected indicator that has left its chart, however it left.
+    pub(in crate::workspace) fn reconcile_selection(&mut self) {
+        let Some((chart_id, kind)) = self.selected_indicator else {
+            return;
+        };
+        let applied = self
+            .charts
+            .iter()
+            .find(|chart| chart.id == chart_id)
+            .is_some_and(|chart| match kind {
+                Kind::Script(id) => chart.chart.pine_instances().iter().any(|i| i.id == id),
+                Kind::BuiltIn(built_in) => built_in.applied(&chart.indicators),
+            });
+        if !applied {
+            self.selected_indicator = None;
+        }
+    }
+
     /// The selected indicator, if it is on this chart.
     pub(in crate::workspace) fn selected_on(&self, chart_id: u64) -> Option<Kind> {
         self.selected_indicator
@@ -76,7 +94,7 @@ impl ChartWorkspace {
 mod tests {
     use super::*;
     use crate::model::pine::command::NewScript;
-    use crate::model::{DataSource, InstrumentId};
+    use crate::model::{BuiltIn, DataSource, InstrumentId};
     use crate::pine::compiler::program::InputValue;
     use crate::workspace::test_support::empty_workspace;
     use eframe::egui;
@@ -121,5 +139,27 @@ mod tests {
         assert_eq!(workspace.marked_script(chart + 1), None);
         workspace.escape_over_charts(&ctx);
         assert_eq!(workspace.marked_script(chart), None);
+    }
+
+    #[test]
+    fn the_selection_goes_with_its_indicator() {
+        let ctx = egui::Context::default();
+        let mut workspace = empty_workspace(13);
+        let btc = InstrumentId::new(DataSource::Binance, "BTCUSDT");
+        let chart = workspace.add_chart_for(&btc, &ctx).chart_id;
+        let id = workspace
+            .insert_script(chart, NewScript::new(None, "R", SCRIPT))
+            .unwrap();
+        workspace.select_indicator(chart, Kind::Script(id));
+        workspace.reconcile_selection();
+        assert_eq!(workspace.selected_on(chart), Some(Kind::Script(id)));
+        workspace.edit_script(chart, &ScriptCommand::Remove(id));
+        workspace.reconcile_selection();
+        assert_eq!(workspace.selected_on(chart), None);
+
+        workspace.charts[0].indicators.show_bollinger = false;
+        workspace.select_indicator(chart, Kind::BuiltIn(BuiltIn::Bollinger));
+        workspace.reconcile_selection();
+        assert_eq!(workspace.selected_on(chart), None);
     }
 }

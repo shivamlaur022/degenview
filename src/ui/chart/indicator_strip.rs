@@ -177,8 +177,6 @@ const LIST_BUTTON: f32 = 22.0;
 const LIST_SCROLLS_FROM: usize = 8;
 const LIST_MAX_HEIGHT: f32 = 300.0;
 const SPACING: f32 = 4.0;
-/// The EMA period menu's width: its rows are numbers, narrower than its heading.
-const EMA_MENU_WIDTH: f32 = 130.0;
 
 impl BuiltIn {
     pub(in crate::ui) fn icon(self) -> Icon {
@@ -757,9 +755,9 @@ fn chip(
         name,
         name_color(item.visible),
     );
-    if let Some(asked) =
-        click_action(item, &name_response, rect).or_else(|| click_action(item, &body, rect))
-    {
+    // The chip answers the pointer as one, though the name lies over it: left and right alike.
+    let clicks = body.union(name_response);
+    if let Some(asked) = click_action(item, &clicks, rect) {
         *action = Some(asked);
     }
     if let Some(mark) = item.mark() {
@@ -833,7 +831,7 @@ fn chip(
         .is_some_and(|pos| rect.contains(pos));
     ui.ctx()
         .data_mut(|data| data.insert_temp(id, under_pointer));
-    item_context_menu(ui, &body, item, rect, card, config, action);
+    item_context_menu(ui, &clicks, item, rect, card, config, action);
 }
 
 struct Control {
@@ -974,11 +972,12 @@ fn item_menu(
         rows.push((tr!("Pine logs"), None));
     }
     rows.push((tr!("Remove"), None));
+    let periods = EMA_PERIODS.map(|period| period.to_string());
     if item.kind == Kind::BuiltIn(BuiltIn::Ema) {
-        ui.set_width(EMA_MENU_WIDTH);
-    } else {
-        kit::menu_fit_rows(ui, &rows);
+        // Not the heading: it is smaller and starts further left than any row.
+        rows.extend(periods.iter().map(|period| (period.as_str(), None)));
     }
+    kit::menu_fit_rows(ui, &rows);
     if kit::menu_item(ui, icon, label, true, false) {
         *action = Some(Action::ToggleVisible(item.kind));
         ui.close();
@@ -1194,6 +1193,48 @@ mod tests {
             assert!(text_pos(&last, wanted).is_some(), "the list shows {wanted}");
         }
         assert_eq!(picked, None, "opening the list changes nothing");
+    }
+
+    #[test]
+    fn a_right_click_on_the_name_opens_the_menu_with_the_ema_periods() {
+        use crate::ui::render_tests::Screen;
+        let card = ChartCard::default();
+        let config = IndicatorConfig {
+            show_ema: true,
+            ..IndicatorConfig::default()
+        };
+        let mut screen = Screen::new(egui::vec2(420.0, 380.0));
+        let frame = |screen: &mut Screen, events: Vec<egui::Event>| {
+            screen.run(events, |ui| {
+                ui.add_space(24.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(20.0);
+                    show(ui, &card, &config, 1);
+                });
+            })
+        };
+        let last = frame(&mut screen, Vec::new());
+        let name = text_pos(&last, "EMA 20").expect("the chip");
+        frame(&mut screen, vec![egui::Event::PointerMoved(name)]);
+        for pressed in [true, false] {
+            let press = egui::Event::PointerButton {
+                pos: name,
+                button: egui::PointerButton::Secondary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            frame(&mut screen, vec![press]);
+        }
+        let mut last = frame(&mut screen, Vec::new());
+        for _ in 0..4 {
+            last = frame(&mut screen, Vec::new());
+        }
+        let words = Screen::words(&last);
+        for wanted in ["Hide", "EMA period", "200", "Remove"] {
+            assert!(words.iter().any(|word| word == wanted), "{words:?}");
+        }
+        assert_eq!(Screen::truncated_text(&last), Vec::<String>::new());
+        screen.save("ema-menu", last);
     }
 
     #[test]
