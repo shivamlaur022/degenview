@@ -726,11 +726,12 @@ fn chip(
     // The settings popup keeps the controls up while the pointer is inside it.
     let popup_open = egui::Popup::is_id_open(ui.ctx(), id.with("period"))
         || matches!(item.kind, Kind::Script(script) if open_script_popover(ui.ctx()) == Some((chart_id, script)));
-    let controls = hovered || popup_open;
     let opacity = if item.visible { 1.0 } else { 0.55 };
 
     let name = item.title_galley(ui, name_color(item.visible));
     let buttons = control_buttons(item);
+    // A chip with no controls (a script still waiting for its inputs) never makes room for them.
+    let controls = (hovered || popup_open) && !buttons.is_empty();
     let controls_width = if controls {
         SPACING + buttons.len() as f32 * CONTROL_SIZE + (buttons.len() - 1) as f32
     } else {
@@ -1202,6 +1203,67 @@ mod tests {
             assert!(text_pos(&last, wanted).is_some(), "the list shows {wanted}");
         }
         assert_eq!(picked, None, "opening the list changes nothing");
+    }
+
+    #[test]
+    fn a_waiting_scripts_chip_stays_put_under_the_pointer_and_its_x_removes_it() {
+        use crate::ui::chart::card::{PendingScript, SetupView};
+        use crate::ui::render_tests::Screen;
+        let mut card = ChartCard::default();
+        card.set_setup_view(SetupView {
+            pending: vec![PendingScript {
+                id: 7,
+                name: "Waiting".into(),
+                overlay: true,
+            }],
+            pick: None,
+        });
+        let config = IndicatorConfig::default();
+        let mut screen = Screen::new(egui::vec2(560.0, 120.0));
+        let asked = std::cell::RefCell::new(Vec::new());
+        let frame = |screen: &mut Screen, events: Vec<egui::Event>| {
+            screen.run(events, |ui| {
+                ui.add_space(24.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(20.0);
+                    asked.borrow_mut().extend(show(ui, &card, &config, 1));
+                });
+            })
+        };
+        let last = frame(&mut screen, Vec::new());
+        let name = text_pos(&last, "Waiting").expect("the chip");
+        frame(&mut screen, vec![egui::Event::PointerMoved(name)]);
+        let mut hovered = frame(&mut screen, Vec::new());
+        for _ in 0..3 {
+            hovered = frame(&mut screen, Vec::new());
+        }
+        assert_eq!(
+            text_pos(&hovered, "Waiting"),
+            Some(name),
+            "it does not move"
+        );
+
+        // The x sits at the chip's right end, past the name and its loading mark: clicking
+        // along the chip, nothing happens before it.
+        for step in 1..120 {
+            let at = name + egui::vec2(step as f32, 0.0);
+            frame(&mut screen, vec![egui::Event::PointerMoved(at)]);
+            for pressed in [true, false] {
+                frame(
+                    &mut screen,
+                    vec![egui::Event::PointerButton {
+                        pos: at,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    }],
+                );
+            }
+            if !asked.borrow().is_empty() {
+                break;
+            }
+        }
+        assert_eq!(*asked.borrow(), [Action::RemoveScript(7)]);
     }
 
     #[test]
