@@ -8,6 +8,7 @@ use super::SetupEvent;
 use super::markers::Surface;
 use crate::model::MagnetMode;
 use crate::ui::pine::setup::prompt;
+use eframe::egui::pos2;
 
 impl ChartCard {
     /// Whether a click on the plot answers the point being asked: a pick of bars, Select portion,
@@ -69,8 +70,14 @@ impl ChartCard {
             // A point is drawn where it was read: a price from the price chart stays there.
             self.paint_point(painter, &surface, projection, layout, *point);
         }
+        // The prompt stands at the bottom of the whole chart, under the last script pane.
+        let bottom = layout
+            .pane_rects
+            .last()
+            .map_or(layout.plot.bottom(), |pane| pane.bottom());
+        let chart = Rect::from_min_max(layout.plot.min, pos2(layout.plot.right(), bottom));
         if let Some(text) = &pick.prompt
-            && prompt::show(ui, chart_id, layout.plot, text)
+            && prompt::show(ui, chart_id, chart, text)
         {
             self.setup_events.push(SetupEvent::PromptClosed);
         }

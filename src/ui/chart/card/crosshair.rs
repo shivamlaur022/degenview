@@ -5,6 +5,14 @@ use crate::i18n::{tr, tr_c};
 use crate::model::chart::sync::TimeAxis;
 use crate::model::chart::viewport::zoom::Slots;
 
+/// A part of the chart the crosshair's lines run through.
+#[derive(Clone, Copy, PartialEq)]
+enum Area {
+    Plot,
+    /// The script pane at this place under the plot.
+    Pane(usize),
+}
+
 impl ChartCard {
     /// Where the crosshair's column lies on this chart's plot. The owner's is under its pointer.
     /// Any other chart's is at the same instant, wherever that falls on its own bars; a chart
@@ -49,44 +57,59 @@ impl ChartCard {
     ) {
         let line = style.crosshair;
         let caps = self.cursor.caps();
-        // While the chart asks for a script's point, the chart that answers shows only the lines
-        // of what the click sets.
         let asked = self
             .setup
             .pick
             .as_ref()
             .filter(|_| crosshair.owner_id == chart_id);
-        let (vertical, horizontal) = asked.map_or((true, true), |pick| {
-            let own_pane = pick.pane.is_some();
-            (
-                pick.axes.time().is_some(),
-                pick.axes.price().is_some() && !own_pane,
-            )
+        // While the chart asks for a script's point, the area a click answers shows only the lines
+        // of what the click sets, for as long as the pointer is on it. Everywhere else the
+        // crosshair is the ordinary one.
+        let answering = asked.and_then(|pick| {
+            let pane = pick
+                .pane
+                .and_then(|id| self.pane_ids.iter().position(|pane| *pane == id))
+                .filter(|index| *index < pane_rects.len());
+            let (area, bounds) = match pane {
+                Some(index) => (Area::Pane(index), pane_rects[index]),
+                None => (Area::Plot, plot),
+            };
+            let pointer = painter.ctx().input(|input| input.pointer.hover_pos())?;
+            bounds.contains(pointer).then_some((area, &pick.axes))
         });
+        let vertical_in = |area: Area| !matches!(answering, Some((on, axes)) if on == area && axes.time().is_none());
 
         // Vertical line — every chart draws it at the shared column, through the price chart and
         // on through each script pane under it.
-        if caps.lines && vertical && main_visible && !crosshair.frozen {
+        if caps.lines && vertical_in(Area::Plot) && main_visible && !crosshair.frozen {
             canvas::vertical(painter, x, (plot.top(), plot.bottom()), line);
         }
-        for pane in pane_rects
-            .iter()
-            .filter(|_| caps.lines && vertical && !crosshair.frozen)
-        {
-            if pane.height() > crate::model::chart::canvas::COLLAPSED_PANE_HEIGHT {
+        for (index, pane) in pane_rects.iter().enumerate() {
+            if caps.lines
+                && !crosshair.frozen
+                && vertical_in(Area::Pane(index))
+                && pane.height() > crate::model::chart::canvas::COLLAPSED_PANE_HEIGHT
+            {
                 canvas::vertical(painter, x, (pane.top(), pane.bottom()), line);
             }
         }
 
         // Horizontal line + price pill — only the chart the pointer is over.
-        if horizontal && main_visible && crosshair.owner_id == chart_id && !crosshair.frozen {
-            let y = scale.y(crosshair.price);
+        let price = crosshair
+            .price
+            .filter(|_| !matches!(answering, Some((Area::Plot, axes)) if axes.price().is_none()));
+        if let Some(price) = price
+            && main_visible
+            && crosshair.owner_id == chart_id
+            && !crosshair.frozen
+        {
+            let y = scale.y(price);
             if plot.y_range().contains(y) {
                 if caps.lines {
                     canvas::horizontal(painter, (plot.left(), plot.right()), y, line);
                 }
                 if caps.axis_tags {
-                    let label = scale.tag_label(self.appearance.price_format(), crosshair.price);
+                    let label = scale.tag_label(self.appearance.price_format(), price);
                     paint_value_tag(painter, (plot.right(), rect.right()), y, &label, style);
                 }
             }
@@ -104,7 +127,8 @@ impl ChartCard {
         });
         if let Some(time_ms) = time
             && caps.axis_tags
-            && vertical
+            // A price pick sets no time, so it names none.
+            && asked.is_none_or(|pick| pick.axes.time().is_some())
             && !crosshair.frozen
         {
             self.paint_time_tag(painter, plot, rect, x, time_ms, style);
@@ -115,7 +139,8 @@ impl ChartCard {
 
         // The header covers the plot's top, so the readouts start under it.
         let below_header = self.below_header(plot);
-        let readout_bottom = if style.ohlc_readout && caps.readout {
+        // The readout is the price chart's: a pane maximized over it leaves nothing to label.
+        let readout_bottom = if style.ohlc_readout && caps.readout && main_visible {
             let previous_close = match index.checked_sub(1) {
                 Some(before) => Some(candles[before].close),
                 None => info.previous_close,

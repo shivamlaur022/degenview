@@ -269,6 +269,7 @@ impl ChartCard {
                 || self.zoom_claims_drag()
                 || self.snapshot_select
                 || (replay.selecting && self.pick_kind == overlay::PickKind::LogsRange),
+            picking,
             response,
         };
         drawing.escape_consumed |= self.handle_input(ui, &navigation);
@@ -314,23 +315,34 @@ impl ChartCard {
     }
 }
 
-/// Where the pointer is on the plot, for the workspace's crosshair and the other charts'. `time`
-/// is the chart's time scale, given only when its slots are time (see
-/// [`ChartCard::takes_part_in_sync`]): the other charts find the pointer's column by it.
+/// Where the pointer is on the chart, for the workspace's crosshair and the other charts'. The
+/// price plot and the script `panes` under it share the time axis, so either gives a column; only
+/// the price plot gives a price. `time` is the chart's time scale, given only when its slots are
+/// time (see [`ChartCard::takes_part_in_sync`]): the other charts find the pointer's column by it.
 pub(super) fn report_hover(
     pointer: &mut ChartPointer,
     response: &Response,
     plot: Rect,
+    panes: &[Rect],
     view: &View,
     projection: &Projection,
     time: Option<TimeAxis>,
 ) {
-    if let Some(position) = response.hover_pos().filter(|point| plot.contains(*point)) {
-        pointer.hover_x_fraction = Some(((position.x - plot.left()) / plot.width()) as f64);
-        pointer.hover_time = time.and_then(|axis| {
-            let slots = view.geometry(plot, axis.len()).slots();
-            axis.time_at(slots.at(position.x))
-        });
+    let Some(position) = response.hover_pos() else {
+        return;
+    };
+    let on_plot = plot.contains(position);
+    let on_pane =
+        plot.x_range().contains(position.x) && panes.iter().any(|pane| pane.contains(position));
+    if !on_plot && !on_pane {
+        return;
+    }
+    pointer.hover_x_fraction = Some(((position.x - plot.left()) / plot.width()) as f64);
+    pointer.hover_time = time.and_then(|axis| {
+        let slots = view.geometry(plot, axis.len()).slots();
+        axis.time_at(slots.at(position.x))
+    });
+    if on_plot {
         pointer.hover_price = Some(view.scale.price(position.y));
         pointer.hover_anchor = Some(projection.anchor(position));
     }
@@ -611,7 +623,15 @@ impl ChartCard {
             );
         }
         let time = self.takes_part_in_sync(source).then(|| TimeAxis::new(bars));
-        body::report_hover(&mut pointer, &response, plot, &view, &projection, time);
+        body::report_hover(
+            &mut pointer,
+            &response,
+            plot,
+            pane_rects,
+            &view,
+            &projection,
+            time,
+        );
 
         pointer.clicked = response.clicked();
         pointer

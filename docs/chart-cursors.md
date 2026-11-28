@@ -38,8 +38,8 @@ an anchor needs the lines and the tags), and Esc or the tile brings it back.
 - **Dot.** egui has no custom cursor image, so the Dot is painted (`card/cursor.rs`): a 3 pt filled
   circle with a 1 pt ring in the background colour, at the live pointer position (not the crosshair's
   position, which is a frame behind). Only when the dot hid the pointer on the last frame, only the
-  chart the pointer is over, only on the plot (a script pane has no crosshair to mark, so it keeps
-  the system pointer). Live only; snapshots never contain it.
+  chart the pointer is over, only on the plot (a script pane has no price under the pointer to mark,
+  so it keeps the system pointer). Live only; snapshots never contain it.
 - **Tile and menu.** `tool_sidebar::cursor_tile` is a `flyout_tile` like the rail's other menu
   tiles ([Tool strip tiles](drawing-tools.md#tool-strip-tiles)). With a drawing tool or Zoom In in hand a click
   picks the chosen cursor the tile shows (`SetCursor(chosen_cursor())`, which also puts them down,
