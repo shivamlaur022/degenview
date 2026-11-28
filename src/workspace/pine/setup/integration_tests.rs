@@ -59,7 +59,8 @@ impl Window {
     fn new() -> Self {
         let screen = Screen::new(vec2(1200.0, 720.0));
         let mut workspace = empty_workspace(21);
-        let btc = InstrumentId::new(DataSource::Binance, "BTCUSDT");
+        // A source without a live stream, so no real price joins the test's candles.
+        let btc = InstrumentId::new(DataSource::Coinbase, "BTC-USD");
         let chart = workspace.add_chart_for(&btc, &screen.ctx).chart_id;
         // These candles are the market: what the new chart set out to fetch is never taken in.
         workspace.charts[0].inbox = None;
