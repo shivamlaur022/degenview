@@ -524,6 +524,33 @@ plot(length + konst + close)
 }
 
 #[test]
+fn a_series_keeps_its_history_when_a_blocks_input_shares_its_name() {
+    let expandable: Arc<Mutex<Marks>> = Arc::default();
+    let sink = Arc::clone(&expandable);
+    let probe: Probe = Box::new(move |_, view| {
+        *sink.lock().unwrap() = view
+            .variables(0)
+            .iter()
+            .flat_map(|group| group.variables.iter())
+            .map(|variable| (variable.name.clone(), variable.expand.is_some()))
+            .collect();
+    });
+    at_lines(
+        "level = close\n\
+         if close > 0\n    level = input.int(3, \"Level\")\n    plot(level)\n\
+         plot(level[1])\n",
+        8,
+        &[7],
+        probe,
+    );
+    let expandable = expandable.lock().unwrap();
+    assert!(
+        expandable.contains(&("level".to_owned(), true)),
+        "{expandable:?}"
+    );
+}
+
+#[test]
 fn a_reference_from_an_earlier_stop_is_stale_once_the_script_has_moved_on() {
     let body = "var arr = array.new_float(0)
 array.push(arr, close)
