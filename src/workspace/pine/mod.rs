@@ -12,12 +12,13 @@ use crate::host::pine::subscription::{ChartFeed, ChartRun};
 use crate::model::alert::pine::ChartKey;
 use crate::model::pine::bundled::{self, BundledIndicator};
 use crate::model::pine::command::{NewScript, ScriptChange, ScriptCommand};
-use crate::model::{BuiltIn, EMA_PERIODS, IndicatorConfig, InstrumentId, Timeframe};
+use crate::model::{BuiltIn, EMA_PERIODS, IndicatorConfig};
 use crate::ui::chart::indicator_strip::Kind;
 use crate::ui::chart::settings::ChartSettingsState;
 use crate::ui::pine::settings_popover::{self, PineSettingsPopover};
 use crate::ui::{self};
 use crate::workspace::pine::setup::AddOutcome;
+use degenview_market_core::{InstrumentId, Timeframe};
 use eframe::egui;
 
 /// The focused chart's identity, read by the Pine integration (alert subscription + tick loop).
@@ -28,15 +29,14 @@ pub struct PineChartTarget {
     pub instances: Vec<crate::model::pine::instance::PineInstance>,
 }
 
-/// What a chart's run of one applied Pine script has produced so far. A script runs only while its
-/// chart is drawn, so a chart in a window nobody has looked at yet has none.
+/// What a chart's run of one applied Pine script produced for the script, inputs and bars the chart
+/// has now. A script runs only while its chart is drawn, so a chart nobody has looked at since one
+/// of those changed has none.
 #[derive(Clone, Debug)]
 pub struct PineRunView {
     /// The last run's failure; the chart keeps showing the previous good output meanwhile.
     pub error: Option<crate::pine::syntax::token::Diagnostic>,
     pub bar_count: usize,
-    /// What the script lets the user restyle (empty until it has run).
-    pub style_rows: Vec<crate::pine::outputs::style_overrides::StyleRow>,
     pub is_strategy: bool,
     /// The backtest report, only when it was asked for (it can be large).
     pub strategy: Option<crate::pine::strategy::StrategyReport>,
@@ -50,6 +50,9 @@ pub struct PineInstanceView {
     pub timeframe: Timeframe,
     pub instance: crate::model::pine::instance::PineInstance,
     pub run: Option<PineRunView>,
+    /// What the script lets the user restyle, whatever bars it last ran over; `None` until it has
+    /// run.
+    pub style_rows: Option<Vec<crate::pine::outputs::style_overrides::StyleRow>>,
 }
 
 /// What [`ChartWorkspace::remove_indicator`] did.
@@ -104,11 +107,16 @@ impl ChartWorkspace {
                     instance: instance.clone(),
                     run: chart
                         .chart
-                        .pine_status(instance.id)
+                        .current_pine_status(
+                            instance,
+                            &chart.symbol,
+                            chart.source,
+                            self.timeframe,
+                            &chart.candles,
+                        )
                         .map(|status| PineRunView {
                             error: status.error.cloned(),
                             bar_count: status.output.bar_count,
-                            style_rows: chart.chart.pine_style_rows(instance.id),
                             is_strategy: status.output.strategy.is_some(),
                             strategy: if with_report {
                                 status.output.strategy.clone()
@@ -116,6 +124,7 @@ impl ChartWorkspace {
                                 None
                             },
                         }),
+                    style_rows: chart.chart.pine_style_rows(instance.id),
                 })
                 .collect(),
         )
@@ -464,7 +473,7 @@ impl ChartWorkspace {
                 Some(PineSettingsPopover::open(
                     chart_id,
                     instance,
-                    chart.chart.pine_style_rows(instance_id),
+                    chart.chart.pine_style_rows(instance_id).unwrap_or_default(),
                     anchor,
                 ))
             });
@@ -535,8 +544,8 @@ fn bundled_script(indicator: &BundledIndicator) -> NewScript {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::DataSource;
     use crate::workspace::test_support::empty_workspace;
+    use degenview_market_core::DataSource;
     use std::collections::HashMap;
 
     #[test]
@@ -613,7 +622,8 @@ mod tests {
 
     #[test]
     fn mcp_chart_control_changes_timeframe_type_and_removes_charts() {
-        use crate::model::{ChartType, Timeframe};
+        use crate::model::ChartType;
+        use degenview_market_core::Timeframe;
         let ctx = egui::Context::default();
         let mut workspace = empty_workspace(5);
         let btc = workspace

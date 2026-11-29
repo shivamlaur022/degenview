@@ -1,7 +1,7 @@
 use super::*;
-use crate::model::DataSource;
 use crate::pine::compiler::program::InputValue;
 use crate::workspace::test_support::empty_workspace;
+use degenview_market_core::DataSource;
 
 const ASKS: &str = "//@version=6
 indicator(\"Range\", overlay = true)

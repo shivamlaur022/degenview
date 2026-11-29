@@ -3,12 +3,12 @@
 use super::*;
 use crate::host::paper::PaperHost;
 use crate::model::pine::command::NewScript;
-use crate::model::{DataSource, Kline};
 use crate::pine::compiler::program::InputValue;
 use crate::store::{SharedStore, Store};
 use crate::ui::chart::indicator_strip::Kind;
 use crate::ui::render_tests::{Screen, gallery_dir};
 use crate::workspace::test_support::empty_workspace;
+use degenview_market_core::{DataSource, Kline};
 use eframe::egui::epaint::Shape;
 use eframe::egui::{self, Event, FullOutput, Key, Modifiers, PointerButton, Pos2, vec2};
 use std::sync::{Arc, Mutex};

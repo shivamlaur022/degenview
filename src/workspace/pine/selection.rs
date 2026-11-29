@@ -93,10 +93,11 @@ impl ChartWorkspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::BuiltIn;
     use crate::model::pine::command::NewScript;
-    use crate::model::{BuiltIn, DataSource, InstrumentId};
     use crate::pine::compiler::program::InputValue;
     use crate::workspace::test_support::empty_workspace;
+    use degenview_market_core::{DataSource, InstrumentId};
     use eframe::egui;
 
     const SCRIPT: &str = "//@version=6\nindicator(\"R\", overlay = true)\n\
