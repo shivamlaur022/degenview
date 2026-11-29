@@ -19,8 +19,7 @@ use crate::ui::icons::{self, Icon};
 use crate::ui::kit::RED;
 use crate::ui::{accessibility, theme};
 use eframe::egui::{
-    self, Color32, CornerRadius, CursorIcon, FontId, Id, Key, Pos2, Rect, Sense, Shape, Stroke,
-    Vec2,
+    self, Color32, CornerRadius, CursorIcon, FontId, Id, Pos2, Rect, Sense, Shape, Stroke, Vec2,
 };
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -577,7 +576,7 @@ fn follow_drag(
     } else if response.drag_stopped() {
         ctx.data_mut(|data| data.remove::<f32>(drag_key));
         // The press is spent on the drag: nothing else answers it.
-        if ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, Key::Escape)) {
+        if crate::ui::kit::focus::take_escape(ui.ctx()) {
             return;
         }
         let Some(pos) = response.interact_pointer_pos() else {
@@ -611,6 +610,7 @@ fn follow_drag(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use eframe::egui::Key;
 
     fn line(above: bool) -> AlertLine {
         AlertLine {
@@ -1088,6 +1088,19 @@ mod tests {
         pointer.drag_to(160.0);
         pointer.moved(Pointer::tag());
         assert!(pointer.release(100.0).moves.is_empty());
+    }
+
+    #[test]
+    fn escape_with_a_key_held_drops_nothing_either() {
+        let mut pointer = Pointer::new(line(false));
+        pointer.drag_to(160.0);
+        let mut held = escape();
+        if let egui::Event::Key { modifiers, .. } = &mut held {
+            *modifiers = egui::Modifiers::COMMAND;
+        }
+        let (esc_frame, _) = pointer.frame(vec![held]);
+        assert!(esc_frame.moves.is_empty(), "egui ends the drag on any Esc");
+        assert!(!pointer.ctx.input(|input| input.key_pressed(Key::Escape)));
     }
 
     #[test]

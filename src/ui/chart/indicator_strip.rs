@@ -490,6 +490,7 @@ fn overflow_list(
         open = !open;
     }
     if open {
+        let mut wants_the_chart = false;
         let dismissed = popover::show(
             &ctx,
             anchor.id.with("overflow"),
@@ -532,6 +533,7 @@ fn overflow_list(
                 } else {
                     rows(ui, &mut picked);
                 }
+                wants_the_chart = matches!(picked, Some(Action::ResetPoints(_)));
                 // A chip's settings hang off the whole list, so the list stays in view.
                 *action = match picked {
                     Some(Action::ConfigureScript(id, _)) => Some(Action::ConfigureScript(
@@ -542,7 +544,9 @@ fn overflow_list(
                 };
             },
         );
-        if dismissed && open_script_popover(&ctx).is_none_or(|(chart, _)| chart != chart_id) {
+        if wants_the_chart
+            || (dismissed && open_script_popover(&ctx).is_none_or(|(chart, _)| chart != chart_id))
+        {
             open = false;
         }
     }

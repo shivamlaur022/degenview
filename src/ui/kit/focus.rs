@@ -51,6 +51,25 @@ pub fn keys_reach(ui: &egui::Ui) -> bool {
         && ui.memory(|memory| memory.allows_interaction(ui.layer_id()))
 }
 
+/// Takes this frame's press of Esc, whatever is held with it: egui lets go of a drag on any Esc,
+/// so one spent on a drag must be gone however it was pressed.
+pub fn take_escape(ctx: &egui::Context) -> bool {
+    ctx.input_mut(|input| {
+        let pressed = input.key_pressed(egui::Key::Escape);
+        input.events.retain(|event| {
+            !matches!(
+                event,
+                egui::Event::Key {
+                    key: egui::Key::Escape,
+                    pressed: true,
+                    ..
+                }
+            )
+        });
+        pressed
+    })
+}
+
 /// Remembers whether a text field has the focus, for [`was_typing`] on the next frame. Call it
 /// every frame, after drawing what may hold one.
 pub fn note_typing(ctx: &egui::Context, id: Id) {

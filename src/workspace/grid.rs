@@ -145,7 +145,7 @@ impl ChartWorkspace {
             return;
         };
         // The press is spent on the drag: nothing else answers it.
-        if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+        if ui::kit::focus::take_escape(ctx) {
             egui::DragAndDrop::clear_payload(ctx);
             self.grid_drag.reset();
             return;

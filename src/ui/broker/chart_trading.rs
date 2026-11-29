@@ -97,7 +97,7 @@ impl BrokerCardState {
             let dropped_flag = id.with("dropped-by-escape");
             if dragging.is_some() && esc {
                 // The press is spent on the drag: nothing else answers it.
-                ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+                crate::ui::kit::focus::take_escape(ui.ctx());
                 // Escape drops the proposal: the line goes back, nothing is asked.
                 ui.ctx().data_mut(|data| {
                     data.remove::<f32>(id.with("y"));
