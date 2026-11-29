@@ -5,6 +5,7 @@ mod scripts;
 
 use super::ChartWorkspace;
 use super::chart::Chart;
+use super::undo::Snapshot;
 use crate::host::pine::subscription::{ChartFeed, ChartRun};
 use crate::model::alert::pine::ChartKey;
 use crate::model::pine::bundled::{self, BundledIndicator};
@@ -237,7 +238,8 @@ impl ChartWorkspace {
         if copies.is_empty() {
             return Ok(RemoveOutcome::NotApplied);
         }
-        self.remember_indicators(chart_id);
+        let before = Snapshot::scripts_of(chart);
+        self.history.record(chart_id, before);
         if let Some(chart) = self.charts.iter_mut().find(|chart| chart.id == chart_id) {
             for instance in copies {
                 chart.chart.remove_pine_instance(instance);
@@ -287,7 +289,7 @@ impl ChartWorkspace {
                 if !takes_indicators {
                     return false;
                 }
-                self.remember_indicators(chart_id);
+                self.remember_built_ins(chart_id);
                 if let Some(chart) = self.charts.iter_mut().find(|chart| chart.id == chart_id) {
                     kind.set_applied(&mut chart.indicators, true);
                 }
@@ -297,7 +299,7 @@ impl ChartWorkspace {
                 if !self.charts.iter().any(|chart| chart.id == chart_id) {
                     return false;
                 }
-                self.remember_indicators(chart_id);
+                self.remember_built_ins(chart_id);
                 if let Some(chart) = self.charts.iter_mut().find(|chart| chart.id == chart_id) {
                     kind.set_applied(&mut chart.indicators, false);
                 }
@@ -452,7 +454,7 @@ impl ChartWorkspace {
             settings_popover::Outcome::Apply { inputs, style } => {
                 ui::chart::indicator_strip::set_open_script_popover(ctx, None);
                 let change = ScriptChange {
-                    inputs: Some(inputs),
+                    inputs,
                     style: Some(style),
                     ..ScriptChange::default()
                 };

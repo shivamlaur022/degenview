@@ -63,10 +63,17 @@ impl Tab {
     ];
 
     /// The pages a chart from `source` offers: CoinMarketCap's indices take no indicators or
-    /// scripts.
+    /// compared markets, and a line chart takes no scripts.
     fn for_source(source: DataSource) -> &'static [Self] {
         if source == DataSource::CoinMarketCap {
             &[Self::Appearance, Self::Canvas]
+        } else if !source.takes_indicators() {
+            &[
+                Self::Indicators,
+                Self::Overlays,
+                Self::Appearance,
+                Self::Canvas,
+            ]
         } else {
             &Self::ALL
         }

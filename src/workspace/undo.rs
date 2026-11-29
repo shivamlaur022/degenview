@@ -22,11 +22,10 @@ pub(super) struct UndoEntry {
 pub(super) enum Snapshot {
     /// The chart's drawings before a batch of commands (rulers excluded).
     Drawings(Vec<Drawing>),
-    /// The applied built-in indicators and the scripts on the chart.
-    Indicators {
-        config: IndicatorConfig,
-        scripts: Vec<crate::model::pine::instance::PineInstance>,
-    },
+    /// The applied built-in indicators.
+    BuiltIns(IndicatorConfig),
+    /// The scripts on the chart.
+    Scripts(Vec<crate::model::pine::instance::PineInstance>),
     /// The market the chart showed before it was replaced. Putting it back reloads the candles.
     Market(MarketState),
     /// The markets compared on the chart, with their looks: configuration only, never candles.
@@ -46,12 +45,14 @@ pub(super) enum Snapshot {
 }
 
 impl Snapshot {
-    /// The applied built-in indicators and the scripts `chart` holds now.
-    pub(super) fn indicators_of(chart: &Chart) -> Self {
-        Self::Indicators {
-            config: chart.indicators,
-            scripts: chart.chart.pine_instances().to_vec(),
-        }
+    /// The built-in indicators `chart` has now.
+    pub(super) fn built_ins_of(chart: &Chart) -> Self {
+        Self::BuiltIns(chart.indicators)
+    }
+
+    /// The scripts `chart` holds now.
+    pub(super) fn scripts_of(chart: &Chart) -> Self {
+        Self::Scripts(chart.chart.pine_instances().to_vec())
     }
 
     /// Whether restoring this swaps the chart's market, which needs its candles loaded again.
@@ -81,11 +82,11 @@ impl Snapshot {
                 let current = std::mem::replace(&mut chart.drawings, drawings);
                 Self::Drawings(current.into_iter().filter(|d| !is_ruler(d)).collect())
             }
-            Self::Indicators {
-                config,
-                mut scripts,
-            } => {
-                let current = Self::indicators_of(chart);
+            Self::BuiltIns(config) => {
+                Self::BuiltIns(std::mem::replace(&mut chart.indicators, config))
+            }
+            Self::Scripts(mut scripts) => {
+                let current = Self::scripts_of(chart);
                 // The step says which scripts are on the chart, not how their panes are laid out:
                 // a script still there keeps its pane as the user has it now.
                 for script in &mut scripts {
@@ -98,7 +99,6 @@ impl Snapshot {
                         script.pane = now.pane;
                     }
                 }
-                chart.indicators = config;
                 chart.chart.set_pine_instances(scripts);
                 current
             }
@@ -353,7 +353,8 @@ impl ChartWorkspace {
         };
         let before = Snapshot::All(vec![
             Snapshot::Market(chart.market_state()),
-            Snapshot::indicators_of(chart),
+            Snapshot::built_ins_of(chart),
+            Snapshot::scripts_of(chart),
         ]);
         if !self.switch_chart(chart_id, item, ctx) {
             return false;
@@ -951,7 +952,7 @@ mod tests {
             .add_pine_instance(None, "First", "plot(close)");
         workspace
             .history
-            .record(chart, Snapshot::indicators_of(&workspace.charts[0]));
+            .record(chart, Snapshot::scripts_of(&workspace.charts[0]));
         workspace.charts[0]
             .chart
             .add_pine_instance(None, "Second", "plot(close)");
@@ -970,6 +971,31 @@ mod tests {
     }
 
     #[test]
+    fn undoing_a_script_step_leaves_the_built_in_indicators_alone() {
+        let ctx = egui::Context::default();
+        let mut workspace = empty_workspace(16);
+        let chart = chart_with_drawings(&mut workspace, "BTCUSDT", &[]);
+        let id = workspace
+            .add_script(
+                chart,
+                crate::model::pine::command::NewScript::new(None, "Mine", "plot(close)"),
+            )
+            .expect("added");
+        workspace.toggle_script(chart, id);
+        // The built-in's eye and period record no step of their own.
+        workspace.charts[0].indicators.show_ema = true;
+        workspace.charts[0].indicators.ema_period = 200;
+        let as_set = workspace.charts[0].indicators;
+
+        workspace.undo(&ctx);
+        assert!(workspace.charts[0].chart.pine_instances()[0].visible);
+        assert_eq!(workspace.charts[0].indicators, as_set);
+        workspace.undo(&ctx);
+        assert!(workspace.charts[0].chart.pine_instances().is_empty());
+        assert_eq!(workspace.charts[0].indicators, as_set);
+    }
+
+    #[test]
     fn a_script_that_comes_back_has_the_layout_it_was_removed_with() {
         let ctx = egui::Context::default();
         let mut workspace = empty_workspace(15);
@@ -982,7 +1008,7 @@ mod tests {
         });
         workspace
             .history
-            .record(chart, Snapshot::indicators_of(&workspace.charts[0]));
+            .record(chart, Snapshot::scripts_of(&workspace.charts[0]));
         workspace.charts[0].chart.set_pine_instances(Vec::new());
 
         workspace.undo(&ctx);

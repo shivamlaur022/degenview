@@ -13,7 +13,7 @@ impl ChartWorkspace {
             .charts
             .iter_mut()
             .find(|chart| chart.id == chart_id && Chart::takes_indicators(chart))?;
-        let before = Snapshot::indicators_of(chart);
+        let before = Snapshot::scripts_of(chart);
         let id = chart
             .chart
             .add_pine_instance(script.script_id, &script.name, &script.source);
@@ -61,7 +61,7 @@ impl ChartWorkspace {
         {
             return None;
         }
-        let before = Snapshot::indicators_of(chart);
+        let before = Snapshot::scripts_of(chart);
         let changed = chart.chart.apply_script_command(command);
         if changed {
             self.history.record(chart_id, before);
