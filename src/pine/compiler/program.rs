@@ -3,7 +3,6 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::model::Kline;
 use crate::pine::outputs::{
     ArrowOutput, BoxOutput, CandleOutput, ColorOutput, DISPLAY_PANE, FillOutput, HorizontalLine,
     LabelOutput, LineOutput, LinefillOutput, MarkerOutput, PlotOutput, PolylineOutput, TableOutput,
@@ -12,6 +11,7 @@ use crate::pine::runtime::state::AlertEvent;
 use crate::pine::strategy::{StrategyReport, StrategySettings};
 use crate::pine::syntax::ast::{Expression, Statement};
 use crate::pine::{Diagnostic, ValueType};
+use degenview_market_core::Kline;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ScriptType {
@@ -201,7 +201,7 @@ pub struct SymbolInfo {
     pub chart: crate::model::ChartKind,
     /// Where the market cuts its buckets: a stock's intraday candles follow its session, so a
     /// higher timeframe of it closes where the session does.
-    pub grid: crate::model::market::bucket::Grid,
+    pub grid: degenview_market_core::market::bucket::Grid,
 }
 
 impl Default for SymbolInfo {
@@ -213,7 +213,7 @@ impl Default for SymbolInfo {
             kind: "crypto".to_owned(),
             base_currency: None,
             chart: crate::model::ChartKind::Standard,
-            grid: crate::model::market::bucket::Grid::Utc,
+            grid: degenview_market_core::market::bucket::Grid::Utc,
         }
     }
 }
@@ -269,6 +269,16 @@ pub struct VisualOutput {
 }
 
 impl VisualOutput {
+    /// Where the script draws (its own pane or the main chart, behind the candles or over them)
+    /// and nothing it drew: what stands in for its output while a run over other bars is going.
+    pub fn placement(&self) -> Self {
+        Self {
+            overlay: self.overlay,
+            behind_chart: self.behind_chart,
+            ..Self::default()
+        }
+    }
+
     /// Whether a script with its own pane asked (`force_overlay`) for some of its plots, markers,
     /// candles or drawings to be drawn on the main chart.
     pub fn has_forced_overlay(&self) -> bool {

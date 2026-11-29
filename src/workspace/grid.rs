@@ -3,15 +3,14 @@
 use super::ChartWorkspace;
 use super::chart::displayed_candles;
 use crate::host::paper::PaperHost;
-use crate::lock::lock;
 use crate::model::cursor::CursorMode;
 use crate::model::watchlist::WatchlistError;
-use crate::model::{
-    ChartColumn, ChartLayout, Drawing, DrawingCommand, DrawingStyle, InstrumentId, Tool,
-};
+use crate::model::{ChartColumn, ChartLayout, Drawing, DrawingCommand, DrawingStyle, Tool};
 use crate::ui::ViewMove;
 use crate::ui::chart::settings::ChartSettingsState;
 use crate::ui::{self, ChartCardAction, CrosshairInfo, DrawingFrame, PickKind, ReplayChartFrame};
+use degenview_market_core::InstrumentId;
+use degenview_market_core::lock::lock;
 use eframe::egui;
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
@@ -1056,8 +1055,8 @@ pub(in crate::workspace) struct OverCharts {
 #[cfg(test)]
 mod favorite_tests {
     use super::*;
-    use crate::model::DataSource;
     use crate::model::watchlist::{Watchlist, WatchlistInstrument};
+    use degenview_market_core::DataSource;
 
     #[test]
     fn the_star_is_on_for_a_favorite_spelled_differently_from_the_chart() {

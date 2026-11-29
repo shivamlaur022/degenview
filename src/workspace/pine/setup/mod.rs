@@ -9,7 +9,6 @@ mod tests;
 
 use crate::host::pine::declaration::ScriptDeclaration;
 use crate::i18n::tr;
-use crate::model::InstrumentId;
 use crate::model::pine::command::{NewScript, ScriptChange, ScriptCommand};
 use crate::model::pine::instance::PineInstance;
 use crate::model::pine::setup::{InputSetup, Purpose, Step};
@@ -19,6 +18,7 @@ use crate::ui::{PendingScript, PickView, SetupEvent, SetupView};
 use crate::workspace::ChartWorkspace;
 use crate::workspace::chart::Chart;
 use crate::workspace::undo::Snapshot;
+use degenview_market_core::InstrumentId;
 use eframe::egui;
 use std::collections::VecDeque;
 use std::sync::Arc;

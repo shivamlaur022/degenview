@@ -34,7 +34,6 @@ use degenview_brokers::{
     ProductId, Quote, RuntimeConfig, SecretStore, Session, Waker,
 };
 
-use crate::lock::lock;
 use crate::model::broker;
 use crate::model::broker::prefs::{AllPrefs, BrokerPrefs};
 use crate::service::keychain::broker_secrets::BrokerSecrets;
@@ -42,6 +41,7 @@ use crate::service::net::proxy::BrokerNetwork;
 use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
 use crate::trading::task::Task;
+use degenview_market_core::lock::lock;
 
 /// The setting that holds submissions sent and not yet confirmed.
 pub const PENDING_KEY: &str = "broker.pending";
@@ -389,12 +389,15 @@ impl BrokerHost {
     ) -> Pending<Result<Session, BrokerError>> {
         let env = self.env.clone();
         let broker = degenview_brokers::registry::by_id(id);
-        work_queue::start(self.waker.context.get(), move || match broker {
-            Some(broker) => broker
-                .connect(&credentials, &env)
-                .map(|connection| connection.session().clone()),
-            None => Err(BrokerError::invalid(tr!("That broker is not available."))),
-        })
+        work_queue::start(
+            self.waker.context.get().map(Into::into),
+            move || match broker {
+                Some(broker) => broker
+                    .connect(&credentials, &env)
+                    .map(|connection| connection.session().clone()),
+                None => Err(BrokerError::invalid(tr!("That broker is not available."))),
+            },
+        )
     }
 
     /// Replaces the record of unconfirmed orders with something that is not one, as a damaged
