@@ -1288,6 +1288,7 @@ mod tests {
                 overlay: true,
             }],
             pick: None,
+            press_spent: false,
         });
         let config = IndicatorConfig::default();
         let mut screen = Screen::new(egui::vec2(560.0, 120.0));

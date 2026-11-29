@@ -79,10 +79,11 @@ impl ChartCard {
                     .pane_outputs
                     .iter()
                     .position(|(pane, _)| *pane == id)?;
-                if layout.pane_specs.get(index)?.collapsed {
+                let rect = *layout.pane_rects.get(index)?;
+                if !scripts::shows_values(rect) {
                     return None;
                 }
-                let plot = scripts::pane_plot(layout.plot, *layout.pane_rects.get(index)?);
+                let plot = scripts::pane_plot(layout.plot, rect);
                 let scale = scripts::pane_scale(layout.pane_outputs[index].1, shown, plot);
                 Some(Surface { rect: plot, scale })
             }
@@ -149,7 +150,7 @@ impl ChartCard {
             let axis = (layout.plot.right(), layout.rect.right());
             paint_value_tag(painter, axis, at.y, &label, &layout.style);
         }
-        if !response.clicked() {
+        if !response.clicked() || self.setup.press_spent {
             return;
         }
         // The magnet reads the price chart's bars, so it only pulls a click on the price chart.

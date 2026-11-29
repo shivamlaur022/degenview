@@ -41,6 +41,8 @@ pub struct PickView {
 pub struct SetupView {
     pub pending: Vec<PendingScript>,
     pub pick: Option<PickView>,
+    /// The button is down on a press that shut a menu: its click picks nothing.
+    pub press_spent: bool,
 }
 
 /// What the user did about a setup.

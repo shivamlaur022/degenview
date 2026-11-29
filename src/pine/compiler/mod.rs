@@ -101,6 +101,8 @@ fn compile_internal(
     collect_inputs(
         &statements,
         &environment,
+        Scope::Global,
+        &mut InputIds::new(&statements),
         &mut schema,
         &mut input_sites,
         &mut diagnostics,
@@ -629,28 +631,106 @@ fn constant_number(
 
 // MARK: Inputs
 
+/// Where a statement stands: the script's own level, or inside a block of it.
+#[derive(Clone, Copy)]
+enum Scope {
+    Global,
+    Block,
+}
+
+/// A variable declared with an `input.*` call.
+struct InputDeclaration<'a> {
+    variable: &'a str,
+    function: &'a str,
+    arguments: &'a [Argument],
+    range: SourceRange,
+    site: usize,
+}
+
+fn input_declaration(statement: &Statement) -> Option<InputDeclaration<'_>> {
+    let Statement::Declaration {
+        name: variable,
+        value:
+            Expression::Call {
+                name: function,
+                arguments,
+                range,
+                site,
+                ..
+            },
+        ..
+    } = statement
+    else {
+        return None;
+    };
+    (function.starts_with("input.") || function == "input").then_some(InputDeclaration {
+        variable,
+        function,
+        arguments,
+        range: *range,
+        site: *site,
+    })
+}
+
+/// What inputs are called in the settings and in saved values: the variable declared with the
+/// call. A block may declare a name again, and TradingView keeps those as separate inputs, so the
+/// later ones are numbered (`len#2`; no variable can be written that way). A global keeps its
+/// plain name wherever it stands, so adding a block never moves its saved value.
+struct InputIds {
+    globals: HashSet<String>,
+    blocks: HashMap<String, usize>,
+}
+
+impl InputIds {
+    fn new(statements: &[Statement]) -> Self {
+        Self {
+            globals: statements
+                .iter()
+                .filter_map(input_declaration)
+                .map(|input| input.variable.to_owned())
+                .collect(),
+            blocks: HashMap::new(),
+        }
+    }
+
+    /// The id of a block's input declared as `variable`, taken in source order.
+    fn block(&mut self, variable: &str) -> String {
+        let global = usize::from(self.globals.contains(variable));
+        let count = self.blocks.entry(variable.to_owned()).or_default();
+        *count += 1;
+        match *count + global {
+            1 => variable.to_owned(),
+            number => format!("{variable}{}{number}", super::syntax::rename::MARK),
+        }
+    }
+}
+
 fn collect_inputs(
     statements: &[Statement],
     environment: &HashMap<String, RuntimeValue>,
+    scope: Scope,
+    ids: &mut InputIds,
     schema: &mut InputSchema,
     sites: &mut HashMap<usize, String>,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
     let enums = enum_declarations(statements);
     for statement in statements {
-        if let Statement::Declaration { name, value, .. } = statement
-            && let Expression::Call {
-                name: fn_name,
-                arguments,
-                range,
-                site,
-                ..
-            } = value
-            && (fn_name.starts_with("input.") || fn_name == "input")
+        if let Some(InputDeclaration {
+            variable,
+            function: fn_name,
+            arguments,
+            range,
+            site,
+        }) = input_declaration(statement)
         {
-            sites.insert(*site, name.clone());
+            let id = match scope {
+                Scope::Global => variable.to_owned(),
+                Scope::Block => ids.block(variable),
+            };
+            sites.insert(site, id.clone());
             if fn_name == "input.enum" {
-                if let Some(mut input) = enum_input(name, arguments, &enums, environment) {
+                if let Some(mut input) = enum_input(&id, arguments, &enums, environment) {
                     input.active =
                         input_active(fn_name, arguments, environment, schema, diagnostics);
                     schema.inputs.push(input);
@@ -659,7 +739,7 @@ fn collect_inputs(
                         "PINE3010",
                         DiagnosticCategory::Semantic,
                         "input.enum requires a member of a declared enum as its default value.",
-                        *range,
+                        range,
                     ));
                 }
                 continue;
@@ -671,7 +751,7 @@ fn collect_inputs(
                     "PINE3010",
                     DiagnosticCategory::Semantic,
                     format!("{fn_name} requires a constant default value."),
-                    *range,
+                    range,
                 ));
                 continue;
             };
@@ -680,14 +760,14 @@ fn collect_inputs(
                     "PINE3010",
                     DiagnosticCategory::Semantic,
                     format!("{fn_name} requires a constant default value."),
-                    *range,
+                    range,
                 ));
                 continue;
             };
             let active = input_active(fn_name, arguments, environment, schema, diagnostics);
             let kind = builtins::input_kind(fn_name, &default_value);
             schema.inputs.push(InputDefinition {
-                id: name.clone(),
+                id,
                 kind,
                 control: builtins::input_control(fn_name),
                 default_value: default_value.typed(kind),
@@ -711,8 +791,17 @@ fn collect_inputs(
             ..
         } = statement
         {
-            collect_inputs(when_true, environment, schema, sites, diagnostics);
-            collect_inputs(when_false, environment, schema, sites, diagnostics);
+            for block in [when_true, when_false] {
+                collect_inputs(
+                    block,
+                    environment,
+                    Scope::Block,
+                    ids,
+                    schema,
+                    sites,
+                    diagnostics,
+                );
+            }
         }
     }
 }

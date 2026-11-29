@@ -1100,7 +1100,7 @@ impl ChartWorkspace {
                 }
             }
             TreeAction::Delete(TreeKey::Indicator(IndicatorKey::BuiltIn(indicator))) => {
-                self.remember_indicators(chart_id);
+                self.remember_built_ins(chart_id);
                 indicator.set_applied(&mut self.charts[index].indicators, false);
             }
             TreeAction::Delete(TreeKey::Indicator(IndicatorKey::Script(id))) => {
@@ -1157,13 +1157,12 @@ impl ChartWorkspace {
 
     // MARK: Removing indicators
 
-    /// Puts the chart's indicators and scripts on the undo stack before they change.
-    pub(in crate::workspace) fn remember_indicators(&mut self, chart_id: u64) {
+    /// Puts the chart's built-in indicators on the undo stack before they change.
+    pub(in crate::workspace) fn remember_built_ins(&mut self, chart_id: u64) {
         let Some(chart) = self.charts.iter().find(|chart| chart.id == chart_id) else {
             return;
         };
-        self.history
-            .record(chart_id, Snapshot::indicators_of(chart));
+        self.history.record(chart_id, Snapshot::built_ins_of(chart));
     }
 
     /// Removes the chart's built-in indicators, scripts and compared markets as one undo step.
@@ -1172,23 +1171,16 @@ impl ChartWorkspace {
         let Some(chart) = self.charts.iter().find(|chart| chart.id == chart_id) else {
             return;
         };
-        let indicators = Snapshot::Indicators {
-            config: chart.indicators,
-            scripts: chart.chart.pine_instances().to_vec(),
-        };
+        let mut parts = vec![Snapshot::built_ins_of(chart), Snapshot::scripts_of(chart)];
         // With no compared markets left the axis goes back to Regular, and undo puts it back.
         let reverts = reverts_to_regular(chart.scale_mode);
-        let before = if chart.overlays.is_empty() {
-            indicators
-        } else {
-            Snapshot::All(vec![
-                indicators,
-                Snapshot::Overlays {
-                    list: chart.overlays.clone(),
-                    scale_mode: reverts.then_some(chart.scale_mode),
-                },
-            ])
-        };
+        if !chart.overlays.is_empty() {
+            parts.push(Snapshot::Overlays {
+                list: chart.overlays.clone(),
+                scale_mode: reverts.then_some(chart.scale_mode),
+            });
+        }
+        let before = Snapshot::All(parts);
         self.history.record(chart_id, before);
         if let Some(chart) = self.charts.iter_mut().find(|chart| chart.id == chart_id) {
             for indicator in BuiltIn::ALL {

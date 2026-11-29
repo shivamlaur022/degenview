@@ -163,7 +163,11 @@ impl ScriptSetups {
                 Step::Pick(point) => Some(session.pick_view(point)),
                 _ => None,
             });
-        SetupView { pending, pick }
+        SetupView {
+            pending,
+            pick,
+            press_spent: false,
+        }
     }
 }
 
@@ -395,7 +399,7 @@ impl ChartWorkspace {
                 Target::Add(ref instance) => {
                     let mut instance = instance.as_ref().clone();
                     instance.set_input_values(&session.setup.values_on(&instance.input_values()));
-                    let before = Snapshot::indicators_of(chart);
+                    let before = Snapshot::scripts_of(chart);
                     chart.chart.insert_pine_instance(instance);
                     self.history.record(session.chart_id, before);
                 }

@@ -335,8 +335,8 @@ pub struct ChartCard {
     drawn_type: ChartType,
     /// The workspace's timeframe, for the watermark.
     timeframe: Option<Timeframe>,
-    /// The grid the market last drawn cuts its bars on.
-    grid: Grid,
+    /// The grid the bar times of the market last drawn can be counted on, if on any.
+    clock: Option<Grid>,
     /// The time the forming bar has left, which the workspace works out each frame from the
     /// chart's data and the clock. The card draws it and never looks at either.
     countdown: Option<Countdown>,
@@ -466,7 +466,7 @@ impl Default for ChartCard {
             constructed: None,
             drawn_type: ChartType::Candles,
             timeframe: None,
-            grid: Grid::Utc,
+            clock: Some(Grid::Utc),
             countdown: None,
             maximized_pane: None,
             pane_ids: Vec::new(),

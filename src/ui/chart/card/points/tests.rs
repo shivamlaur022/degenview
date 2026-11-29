@@ -7,6 +7,7 @@ use crate::pine::inputs::points::PointAxes;
 
 fn asking(pane: Option<u64>) -> SetupView {
     SetupView {
+        press_spent: false,
         pending: Vec::new(),
         pick: Some(PickView {
             script: 7,
@@ -388,6 +389,33 @@ fn a_pane_that_is_not_on_screen_takes_no_click_on_another_scale() {
         drawn.texts.iter().any(|(_, text, _)| text == "Pick"),
         "the prompt stays"
     );
+}
+
+#[test]
+fn a_pane_squeezed_beside_a_maximized_one_takes_no_click() {
+    let mut harness = Harness::new(ChartCanvas::default());
+    let source = "//@version=6\nindicator(\"Osc\")\nplot(volume)";
+    let asked = harness.card.add_pine_instance(None, "Asked", source);
+    let other = harness.card.add_pine_instance(None, "Other", source);
+    harness.card.set_setup_view(asking(Some(asked)));
+    // Both panes are there once their scripts have run.
+    for _ in 0..200 {
+        harness.draw();
+        if harness.card.pane_ids.len() == 2
+            && !harness.card.pine_busy(other, std::time::Instant::now())
+        {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    harness.pane_button(other, crate::ui::chart::buttons::PaneAction::ToggleMaximize);
+    harness.draw();
+    assert_eq!(harness.card.maximized_pane, Some(other));
+    let width = harness.card.probe.expect("a plot").plot.center().x;
+    for y in (0..harness.size.y as i32).step_by(4) {
+        click(&mut harness, Pos2::new(width, y as f32));
+        assert_eq!(picked(&mut harness), [], "at {y}");
+    }
 }
 
 #[test]
