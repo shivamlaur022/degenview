@@ -34,10 +34,15 @@ One window (`app/financials`), showing whichever stock was last asked for: from 
 
 | Where | What |
 | --- | --- |
-| `ui/fundamentals/financials.rs` | Income statement, balance sheet, cash flow and filings; chart of the chosen row; sticky names and period headings; parts fold under their row; hovering a figure shows its concept, filing and whether it was derived or restated |
+| `ui/fundamentals/financials/` | Pages: overview (valuation at the last price, income, returns, latest results, next announced dividend), statements, statistics (ratios), earnings, dividends, filings |
 | `model/financials/` | The table of a statement: metrics against periods, change from a year before. Built when facts or page change, never per frame |
 | `ui/fundamentals/labels.rs` | Words for every metric (exhaustive `match`) |
 | `ui/kit/column_chart.rs` | The columns |
+
+Statements and statistics are the same grid: a chart of the chosen row over sticky names and
+period headings; parts fold under their row; hovering a figure shows its concept, filing and
+whether it was derived or restated. The last price is the Alpaca quote, leased while the window
+draws. A figure that cannot be given soundly shows why (`labels::unavailable`).
 
 Which metrics and periods exist is the crate's (`MetricId`, `Statement::rows` by industry,
 `CompanyFacts::series`). Only periods with figures are offered. A figure not reported is a dash,
@@ -83,6 +88,7 @@ never zero.
 
 ## Not verified yet
 
+- The Financials window's layout against TradingView's.
 - Marker shapes, placement, grouping of close events, and hover and click behaviour against
   TradingView (its popovers did not open for the browser used to look). Default visibility (all
   on) and the settings order were seen in TradingView.

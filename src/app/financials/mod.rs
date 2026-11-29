@@ -1,13 +1,27 @@
 //! The Financials window: one, for whichever stock was last asked about.
 
+use crate::clock::now_ms;
 use crate::host::fundamentals::FundamentalsHost;
 use crate::i18n::tr;
 use crate::lock::lock;
 use crate::model::InstrumentId;
-use crate::ui::fundamentals::financials::{self, FinancialsState};
+use crate::model::chart::events::new_york;
+use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordinator};
+use crate::ui::fundamentals::financials::{self, FinancialsState, Input};
 use degenview_fundamentals::{Part, Priority};
 use eframe::egui;
 use std::sync::{Arc, Mutex};
+
+/// The quote-demand owner of this window, clear of the tabs', sidebars' and alerts'.
+const QUOTE_OWNER: u64 = 1 << 59;
+
+/// Where the window gets what it shows.
+#[derive(Clone)]
+pub(super) struct Sources {
+    pub fundamentals: FundamentalsHost,
+    pub quotes: WatchlistQuoteBook,
+    pub coordinator: WatchlistQuoteCoordinator,
+}
 
 #[derive(Default)]
 struct Shown {
@@ -39,9 +53,9 @@ impl FinancialsWindow {
     }
 
     /// Keeps the window up while a stock is chosen.
-    pub(super) fn sync_viewport(&self, ctx: &egui::Context, host: Option<&FundamentalsHost>) {
-        let (Some(host), Some(symbol)) = (
-            host,
+    pub(super) fn sync_viewport(&self, ctx: &egui::Context, sources: Option<Sources>) {
+        let (Some(sources), Some(symbol)) = (
+            sources,
             lock(&self.shown)
                 .instrument
                 .as_ref()
@@ -53,15 +67,15 @@ impl FinancialsWindow {
             egui::ViewportBuilder::default()
                 .with_title(tr!("{symbol} financials", symbol = symbol))
                 .with_inner_size([920.0, 700.0])
-                .with_min_inner_size([640.0, 480.0]),
+                .with_min_inner_size([720.0, 480.0]),
         );
-        let (window, host) = (self.clone(), host.clone());
+        let window = self.clone();
         ctx.show_viewport_deferred(viewport_id(), builder, move |ui, _class| {
-            window.show(ui, &host);
+            window.show(ui, &sources);
         });
     }
 
-    fn show(&self, ui: &mut egui::Ui, host: &FundamentalsHost) {
+    fn show(&self, ui: &mut egui::Ui, sources: &Sources) {
         let mut shown = lock(&self.shown);
         if ui.input(|input| input.viewport().close_requested()) {
             shown.instrument = None;
@@ -71,12 +85,21 @@ impl FinancialsWindow {
         let Some(instrument) = instrument else {
             return;
         };
-        let snapshot = host.view(
+        let snapshot = sources.fundamentals.view(
             ui.ctx(),
             instrument,
-            &[Part::Filings, Part::Facts],
+            &[Part::Actions, Part::Filings, Part::Facts],
             Priority::Interactive,
         );
+        // Leased: the demand lapses by itself once the window stops drawing.
+        sources
+            .coordinator
+            .set_sidebar_demand(QUOTE_OWNER, vec![instrument.clone()], true);
+        let price = sources
+            .quotes
+            .get(instrument)
+            .and_then(|quote| quote.last)
+            .map(|last| (last, "USD"));
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::new()
@@ -85,7 +108,13 @@ impl FinancialsWindow {
             )
             .show(ui, |ui| {
                 if let Some(snapshot) = &snapshot {
-                    financials::show(ui, view, &instrument.symbol, snapshot);
+                    let input = Input {
+                        symbol: &instrument.symbol,
+                        snapshot,
+                        price,
+                        today: new_york(now_ms()).0,
+                    };
+                    financials::show(ui, view, &input);
                 }
             });
     }

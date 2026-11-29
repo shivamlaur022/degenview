@@ -455,8 +455,16 @@ impl eframe::App for DegenViewApp {
         self.sync_viewports(ctx);
         self.sync_settings_viewport(ctx);
         self.sync_alerts_viewport(ctx);
-        self.financials
-            .sync_viewport(ctx, self.fundamentals.as_ref());
+        self.financials.sync_viewport(
+            ctx,
+            self.fundamentals
+                .clone()
+                .map(|fundamentals| financials::Sources {
+                    fundamentals,
+                    quotes: self.quote_book.clone(),
+                    coordinator: self.quote_coordinator.clone(),
+                }),
+        );
         self.tick_alerts();
         // Runs once per frame (not in `ui`, which also fires for the root viewport).
         self.tick_pine(ctx);

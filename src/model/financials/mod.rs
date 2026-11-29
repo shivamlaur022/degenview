@@ -1,6 +1,7 @@
 //! The financials views' tables: a statement's metrics against the periods they were reported
 //! for, with the change from a year before. Pure.
 
+pub mod dividends;
 #[cfg(test)]
 mod tests;
 

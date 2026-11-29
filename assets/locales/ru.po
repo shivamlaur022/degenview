@@ -23249,3 +23249,200 @@ msgstr "Финансы {symbol}"
 #: src/ui/fundamentals/financials.rs
 msgid "{symbol} · {industry}"
 msgstr "{symbol} · {industry}"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Alpaca lists no dividend for this security."
+msgstr "Alpaca не указывает дивидендов по этой бумаге."
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Announced"
+msgstr "Объявлено"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Announcement"
+msgstr "Объявление"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Asset turnover"
+msgstr "Оборачиваемость активов"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Book value per share"
+msgstr "Балансовая стоимость на акцию"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Currency differs"
+msgstr "Другая валюта"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Current ratio"
+msgstr "Коэффициент текущей ликвидности"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Debt to assets"
+msgstr "Долг к активам"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Debt to equity"
+msgstr "Долг к капиталу"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividend payout ratio"
+msgstr "Коэффициент выплат"
+
+#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
+msgid "Dividend yield"
+msgstr "Дивидендная доходность"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends per share"
+msgstr "Дивиденд на акцию"
+
+#: src/ui/fundamentals/labels.rs
+msgid "EBITDA margin"
+msgstr "Маржа EBITDA"
+
+#: src/ui/fundamentals/labels.rs
+msgid "EV to EBITDA"
+msgstr "EV/EBITDA"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Earnings yield"
+msgstr "Доходность по прибыли"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Enterprise value"
+msgstr "Стоимость предприятия"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Filing only"
+msgstr "Только подача"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow margin"
+msgstr "Маржа свободного денежного потока"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow yield"
+msgstr "Доходность свободного денежного потока"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Frequency"
+msgstr "Периодичность"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Gross margin"
+msgstr "Валовая маржа"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Growth, last full year"
+msgstr "Рост за последний полный год"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Last 12 months, per share"
+msgstr "За 12 месяцев, на акцию"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Latest results"
+msgstr "Последние результаты"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Market capitalization"
+msgstr "Рыночная капитализация"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Monthly"
+msgstr "Ежемесячно"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net margin"
+msgstr "Чистая маржа"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Next dividend"
+msgstr "Следующий дивиденд"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Next ex-dividend date"
+msgstr "Следующая экс-дивидендная дата"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "No dividends"
+msgstr "Дивидендов нет"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Not meaningful"
+msgstr "Не имеет смысла"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Not reported"
+msgstr "Не раскрыто"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Not used for this industry"
+msgstr "Не применяется в этой отрасли"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Operating margin"
+msgstr "Операционная маржа"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Per share"
+msgstr "На акцию"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to book"
+msgstr "Цена к балансовой стоимости"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to earnings"
+msgstr "Цена к прибыли"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to sales"
+msgstr "Цена к выручке"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Quick ratio"
+msgstr "Коэффициент быстрой ликвидности"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Receipt ratio unknown"
+msgstr "Коэффициент расписки неизвестен"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Regular dividends per share by year"
+msgstr "Регулярные дивиденды на акцию по годам"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Released as"
+msgstr "Опубликовано как"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Reported"
+msgstr "Дата отчёта"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Return on assets"
+msgstr "Рентабельность активов"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Return on equity"
+msgstr "Рентабельность капитала"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Returns and debt"
+msgstr "Рентабельность и долг"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Share count unknown"
+msgstr "Число акций неизвестно"
+
+#: src/ui/fundamentals/financials/mod.rs
+msgid "Statements"
+msgstr "Отчётность"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Valuation"
+msgstr "Оценка"

@@ -1,13 +1,14 @@
 //! What a dividend or split marker says when pointed at: every event it stands for, newest first.
 
-use crate::i18n::{datetime, tr, tr_n};
+use crate::i18n::{tr, tr_n};
 use crate::model::chart::events::{EventKind, EventRef, new_york, text};
 use crate::model::market::session;
+use crate::ui::fundamentals::{date, link};
 use crate::ui::{kit, theme};
 use degenview_fundamentals::{
     CashCharacter, CompanyFilings, CorporateActions, Day, Dividend, Payment, ResultsRelease, Split,
 };
-use eframe::egui::{self, Align, Layout, Ui};
+use eframe::egui::{Align, Layout, Ui};
 
 /// How wide the popover is.
 pub const WIDTH: f32 = 248.0;
@@ -129,11 +130,6 @@ fn row(ui: &mut Ui, label: &str, value: &str) {
     ui.add_space(3.0);
 }
 
-fn date(day: Day) -> String {
-    let (year, month, day) = day.ymd();
-    datetime::date(i64::from(year), i64::from(month), i64::from(day))
-}
-
 /// A date the provider may not have given.
 fn optional(day: Option<Day>) -> String {
     day.map_or_else(not_provided, date)
@@ -191,26 +187,8 @@ fn results(ui: &mut Ui, company: Option<&CompanyFilings>, release: &ResultsRelea
     let filing = release.report.as_ref().or(release.announcement.as_ref());
     if let (true, Some(company), Some(filing)) = (pinned, company, filing) {
         ui.add_space(3.0);
-        let url = filing.document_url(company.cik);
-        let link = tr!("Open SEC filing ({form})", form = filing.form);
-        let response = ui
-            .add(
-                egui::Label::new(
-                    kit::text(
-                        link,
-                        kit::size::CALLOUT,
-                        kit::REGULAR,
-                        theme::text_secondary(),
-                    )
-                    .underline(),
-                )
-                .sense(egui::Sense::click()),
-            )
-            .on_hover_cursor(egui::CursorIcon::PointingHand)
-            .on_hover_text(&url);
-        if response.clicked() {
-            ui.ctx().open_url(egui::OpenUrl::new_tab(url));
-        }
+        let label = tr!("Open SEC filing ({form})", form = filing.form);
+        link(ui, &label, &filing.document_url(company.cik));
     }
 }
 

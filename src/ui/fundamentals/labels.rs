@@ -2,7 +2,8 @@
 //! name in every language.
 
 use crate::i18n::tr;
-use degenview_fundamentals::{MetricId, PeriodKind, Statement};
+use crate::model::financials::dividends::Frequency;
+use degenview_fundamentals::{MetricId, PeriodKind, Statement, Unavailable, ValuationId};
 
 pub fn metric(metric: MetricId) -> &'static str {
     use MetricId as M;
@@ -53,6 +54,21 @@ pub fn metric(metric: MetricId) -> &'static str {
         M::DividendsPaid => tr!("Dividends paid"),
         M::ShareRepurchases => tr!("Share repurchases"),
         M::NetChangeInCash => tr!("Net change in cash"),
+        M::DividendsPerShare => tr!("Dividends per share"),
+        M::BookValuePerShare => tr!("Book value per share"),
+        M::EbitdaMargin => tr!("EBITDA margin"),
+        M::GrossMargin => tr!("Gross margin"),
+        M::OperatingMargin => tr!("Operating margin"),
+        M::NetMargin => tr!("Net margin"),
+        M::FreeCashFlowMargin => tr!("Free cash flow margin"),
+        M::ReturnOnEquity => tr!("Return on equity"),
+        M::ReturnOnAssets => tr!("Return on assets"),
+        M::CurrentRatio => tr!("Current ratio"),
+        M::QuickRatio => tr!("Quick ratio"),
+        M::DebtToEquity => tr!("Debt to equity"),
+        M::DebtToAssets => tr!("Debt to assets"),
+        M::AssetTurnover => tr!("Asset turnover"),
+        M::PayoutRatio => tr!("Dividend payout ratio"),
     }
 }
 
@@ -70,6 +86,7 @@ pub fn statement(statement: Statement) -> &'static str {
         Statement::Income => tr!("Income statement"),
         Statement::BalanceSheet => tr!("Balance sheet"),
         Statement::CashFlow => tr!("Cash flow"),
+        Statement::Ratios => tr!("Statistics"),
     }
 }
 
@@ -82,5 +99,41 @@ pub fn column(kind: PeriodKind, fiscal_year: i32, part: Option<u8>) -> String {
         }
         (_, Some(part)) => tr!("Q{part} '{year}", part = part, year = format!("{short:02}")),
         (_, None) => fiscal_year.to_string(),
+    }
+}
+
+pub fn valuation(id: ValuationId) -> &'static str {
+    match id {
+        ValuationId::MarketCap => tr!("Market capitalization"),
+        ValuationId::EnterpriseValue => tr!("Enterprise value"),
+        ValuationId::PriceToEarnings => tr!("Price to earnings"),
+        ValuationId::PriceToSales => tr!("Price to sales"),
+        ValuationId::PriceToBook => tr!("Price to book"),
+        ValuationId::EvToEbitda => tr!("EV to EBITDA"),
+        ValuationId::EarningsYield => tr!("Earnings yield"),
+        ValuationId::DividendYield => tr!("Dividend yield"),
+        ValuationId::FreeCashFlowYield => tr!("Free cash flow yield"),
+    }
+}
+
+/// Why a figure is not shown, in few enough words to stand where the figure would.
+pub fn unavailable(reason: Unavailable) -> &'static str {
+    match reason {
+        Unavailable::NoPrice => tr!("No price"),
+        Unavailable::NotReported => tr!("Not reported"),
+        Unavailable::NotMeaningful => tr!("Not meaningful"),
+        Unavailable::SharesUnknown => tr!("Share count unknown"),
+        Unavailable::DepositaryReceipt => tr!("Receipt ratio unknown"),
+        Unavailable::CurrencyDiffers => tr!("Currency differs"),
+        Unavailable::NotForIndustry => tr!("Not used for this industry"),
+    }
+}
+
+pub fn frequency(frequency: Frequency) -> &'static str {
+    match frequency {
+        Frequency::Monthly => tr!("Monthly"),
+        Frequency::Quarterly => tr!("Quarterly"),
+        Frequency::SemiAnnual => tr!("Semiannual"),
+        Frequency::Annual => tr!("Annual"),
     }
 }

@@ -21309,3 +21309,200 @@ msgstr "{symbol} 财务数据"
 #: src/ui/fundamentals/financials.rs
 msgid "{symbol} · {industry}"
 msgstr "{symbol} · {industry}"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Alpaca lists no dividend for this security."
+msgstr "Alpaca 未列出该证券的任何股息。"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Announced"
+msgstr "公布日期"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Announcement"
+msgstr "公告"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Asset turnover"
+msgstr "资产周转率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Book value per share"
+msgstr "每股账面价值"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Currency differs"
+msgstr "币种不一致"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Current ratio"
+msgstr "流动比率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Debt to assets"
+msgstr "资产负债比"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Debt to equity"
+msgstr "债务权益比"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividend payout ratio"
+msgstr "股息支付率"
+
+#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
+msgid "Dividend yield"
+msgstr "股息率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends per share"
+msgstr "每股股息"
+
+#: src/ui/fundamentals/labels.rs
+msgid "EBITDA margin"
+msgstr "EBITDA 利润率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "EV to EBITDA"
+msgstr "企业价值/EBITDA"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Earnings yield"
+msgstr "盈利收益率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Enterprise value"
+msgstr "企业价值"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Filing only"
+msgstr "仅申报"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow margin"
+msgstr "自由现金流利润率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow yield"
+msgstr "自由现金流收益率"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Frequency"
+msgstr "派息频率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Gross margin"
+msgstr "毛利率"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Growth, last full year"
+msgstr "上一完整年度增长"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Last 12 months, per share"
+msgstr "近 12 个月每股"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Latest results"
+msgstr "最新业绩"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Market capitalization"
+msgstr "市值"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Monthly"
+msgstr "每月"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net margin"
+msgstr "净利率"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Next dividend"
+msgstr "下次股息"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Next ex-dividend date"
+msgstr "下一除息日"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "No dividends"
+msgstr "无股息"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Not meaningful"
+msgstr "无意义"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Not reported"
+msgstr "未披露"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Not used for this industry"
+msgstr "该行业不适用"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Operating margin"
+msgstr "营业利润率"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Per share"
+msgstr "每股指标"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to book"
+msgstr "市净率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to earnings"
+msgstr "市盈率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to sales"
+msgstr "市销率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Quick ratio"
+msgstr "速动比率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Receipt ratio unknown"
+msgstr "存托凭证比率未知"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Regular dividends per share by year"
+msgstr "各年每股常规股息"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Released as"
+msgstr "发布形式"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Reported"
+msgstr "公布日"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Return on assets"
+msgstr "资产收益率"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Return on equity"
+msgstr "净资产收益率"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Returns and debt"
+msgstr "回报与债务"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Share count unknown"
+msgstr "股数未知"
+
+#: src/ui/fundamentals/financials/mod.rs
+msgid "Statements"
+msgstr "财务报表"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Valuation"
+msgstr "估值"

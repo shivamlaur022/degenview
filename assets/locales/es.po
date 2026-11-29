@@ -21504,3 +21504,200 @@ msgstr "Datos financieros de {symbol}"
 #: src/ui/fundamentals/financials.rs
 msgid "{symbol} · {industry}"
 msgstr "{symbol} · {industry}"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Alpaca lists no dividend for this security."
+msgstr "Alpaca no registra ningún dividendo de este valor."
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Announced"
+msgstr "Anunciado"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Announcement"
+msgstr "Anuncio"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Asset turnover"
+msgstr "Rotación de activos"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Book value per share"
+msgstr "Valor contable por acción"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Currency differs"
+msgstr "Divisa distinta"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Current ratio"
+msgstr "Ratio de liquidez"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Debt to assets"
+msgstr "Deuda sobre activos"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Debt to equity"
+msgstr "Deuda sobre patrimonio"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividend payout ratio"
+msgstr "Ratio de reparto"
+
+#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
+msgid "Dividend yield"
+msgstr "Rentabilidad por dividendo"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends per share"
+msgstr "Dividendo por acción"
+
+#: src/ui/fundamentals/labels.rs
+msgid "EBITDA margin"
+msgstr "Margen EBITDA"
+
+#: src/ui/fundamentals/labels.rs
+msgid "EV to EBITDA"
+msgstr "VE/EBITDA"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Earnings yield"
+msgstr "Rentabilidad por beneficio"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Enterprise value"
+msgstr "Valor de la empresa"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Filing only"
+msgstr "Solo presentación"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow margin"
+msgstr "Margen de flujo de caja libre"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow yield"
+msgstr "Rentabilidad del flujo de caja libre"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Frequency"
+msgstr "Frecuencia"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Gross margin"
+msgstr "Margen bruto"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Growth, last full year"
+msgstr "Crecimiento del último año completo"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Last 12 months, per share"
+msgstr "Últimos 12 meses, por acción"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Latest results"
+msgstr "Últimos resultados"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Market capitalization"
+msgstr "Capitalización bursátil"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Monthly"
+msgstr "Mensual"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net margin"
+msgstr "Margen neto"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Next dividend"
+msgstr "Próximo dividendo"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Next ex-dividend date"
+msgstr "Próxima fecha ex dividendo"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "No dividends"
+msgstr "Sin dividendos"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Not meaningful"
+msgstr "No significativo"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Not reported"
+msgstr "No comunicado"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Not used for this industry"
+msgstr "No se usa en este sector"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Operating margin"
+msgstr "Margen operativo"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Per share"
+msgstr "Por acción"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to book"
+msgstr "Precio/valor contable"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to earnings"
+msgstr "Precio/beneficio"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to sales"
+msgstr "Precio/ventas"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Quick ratio"
+msgstr "Prueba ácida"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Receipt ratio unknown"
+msgstr "Ratio del ADR desconocido"
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Regular dividends per share by year"
+msgstr "Dividendos ordinarios por acción y año"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Released as"
+msgstr "Publicado como"
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Reported"
+msgstr "Comunicado"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Return on assets"
+msgstr "Rentabilidad sobre activos"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Return on equity"
+msgstr "Rentabilidad sobre patrimonio"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Returns and debt"
+msgstr "Rentabilidad y deuda"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Share count unknown"
+msgstr "Número de acciones desconocido"
+
+#: src/ui/fundamentals/financials/mod.rs
+msgid "Statements"
+msgstr "Estados financieros"
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Valuation"
+msgstr "Valoración"

@@ -560,7 +560,7 @@ msgstr ""
 msgid "Access token (optional)"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/grid.rs
 msgid "Accession {number}"
 msgstr ""
 
@@ -1322,6 +1322,10 @@ msgstr ""
 msgid "Alpaca isn't set up"
 msgstr ""
 
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Alpaca lists no dividend for this security."
+msgstr ""
+
 #: src/service/provider_message.rs
 msgid "Alpaca refused your API key. Check it in Settings"
 msgstr ""
@@ -1380,6 +1384,8 @@ msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/financials/overview.rs
 msgid "Amount"
 msgstr ""
 
@@ -1455,6 +1461,14 @@ msgstr ""
 
 #: src/model/fib/gann.rs
 msgid "Angles"
+msgstr ""
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Announced"
+msgstr ""
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Announcement"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
@@ -1671,7 +1685,7 @@ msgstr ""
 msgid "Approved destinations"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/grid.rs
 msgid "Approximate: share counts differ between periods"
 msgstr ""
 
@@ -1804,6 +1818,10 @@ msgstr ""
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/transactions.rs
 msgid "Asset"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Asset turnover"
 msgstr ""
 
 #: src/ui/portfolio/charts.rs
@@ -2254,6 +2272,10 @@ msgstr ""
 #: src/ui/market_flow/mod.rs
 #: src/ui/market_flow/tests.rs
 msgid "Book"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Book value per share"
 msgstr ""
 
 #: src/ui/chart/settings/style.rs
@@ -2825,6 +2847,7 @@ msgid "Cash & equivalents"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
 msgid "Cash dividend"
 msgstr ""
 
@@ -4684,6 +4707,10 @@ msgstr ""
 msgid "Currency"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Currency differs"
+msgstr ""
+
 #: src/ui/alert/editor.rs
 msgid "Currency the alert is checked in"
 msgstr ""
@@ -4719,6 +4746,10 @@ msgstr ""
 
 #: src/ui/alert/editor.rs
 msgid "Current price"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Current ratio"
 msgstr ""
 
 #: src/model/editor_theme/roles.rs
@@ -4870,6 +4901,14 @@ msgstr ""
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Days it happened"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Debt to assets"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Debt to equity"
 msgstr ""
 
 #: src/pine_studio/menu_bar/view.rs
@@ -5230,7 +5269,7 @@ msgstr ""
 msgid "Depreciation & amortization"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/grid.rs
 msgid "Derived from year-to-date figures"
 msgstr ""
 
@@ -5283,6 +5322,7 @@ msgstr ""
 msgid "Diagnostics"
 msgstr ""
 
+#: src/ui/fundamentals/financials/earnings.rs
 #: src/ui/fundamentals/labels.rs
 msgid "Diluted EPS"
 msgstr ""
@@ -5410,7 +5450,17 @@ msgstr ""
 msgid "Dividend"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Dividend payout ratio"
+msgstr ""
+
+#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
+msgid "Dividend yield"
+msgstr ""
+
 #: src/ui/chart/settings/events.rs
+#: src/ui/fundamentals/financials/mod.rs
 msgid "Dividends"
 msgstr ""
 
@@ -5418,11 +5468,15 @@ msgstr ""
 msgid "Dividends paid"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends per share"
+msgstr ""
+
 #: src/ui/settings/broker_words.rs
 msgid "Do not tick Transfer. DegenView never moves funds and does not need it."
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/filings.rs
 msgid "Document"
 msgstr ""
 
@@ -5732,12 +5786,20 @@ msgstr ""
 msgid "EBITDA"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "EBITDA margin"
+msgstr ""
+
 #: src/ui/chart/settings/indicators.rs
 msgid "EMA"
 msgstr ""
 
 #: src/ui/chart/indicator_strip.rs
 msgid "EMA period"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "EV to EBITDA"
 msgstr ""
 
 #: src/ui/webhook/settings.rs
@@ -5805,6 +5867,7 @@ msgstr ""
 #: src/ui/chart/card/events.rs
 #: src/ui/chart/settings/events.rs
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/mod.rs
 msgid "Earnings"
 msgstr ""
 
@@ -5812,6 +5875,10 @@ msgstr ""
 msgid ""
 "Earnings dates and company filings come from the SEC's public EDGAR system. No"
 " account or key is needed."
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Earnings yield"
 msgstr ""
 
 #: src/pine_studio/ai/prompt.rs
@@ -6184,6 +6251,10 @@ msgid_plural "Entered ({count} characters). Hidden."
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Enterprise value"
+msgstr ""
+
 #: src/model/chart/snapshot/studio.rs
 msgid "Entire layout"
 msgstr ""
@@ -6336,6 +6407,8 @@ msgid "Everything held except {currency}, at the latest prices"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/financials/overview.rs
 msgid "Ex-dividend date"
 msgstr ""
 
@@ -6362,7 +6435,7 @@ msgstr ""
 msgid "Executions of your orders are listed here."
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/filings.rs
 msgid "Exhibits"
 msgstr ""
 
@@ -6665,7 +6738,7 @@ msgstr ""
 msgid "Figures"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/mod.rs
 msgid "Figures in {currency}"
 msgstr ""
 
@@ -6681,7 +6754,11 @@ msgstr ""
 msgid "Filing date"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Filing only"
+msgstr ""
+
+#: src/ui/fundamentals/financials/mod.rs
 msgid "Filings"
 msgstr ""
 
@@ -6811,7 +6888,7 @@ msgstr ""
 msgid "Final equity"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/mod.rs
 msgid "Financials unavailable"
 msgstr ""
 
@@ -6909,7 +6986,7 @@ msgstr ""
 msgid "First line"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/grid.rs
 msgid "First reported as {value}"
 msgstr ""
 
@@ -7059,6 +7136,18 @@ msgstr ""
 
 #: src/ui/fundamentals/labels.rs
 msgid "Free cash flow"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow margin"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow yield"
+msgstr ""
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Frequency"
 msgstr ""
 
 #: src/ui/mcp/activity.rs
@@ -7289,6 +7378,10 @@ msgid "Gross"
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
+msgid "Gross margin"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
 msgid "Gross profit"
 msgstr ""
 
@@ -7298,6 +7391,10 @@ msgstr ""
 
 #: src/ui/portfolio/sheets.rs
 msgid "Group transactions and track them together."
+msgstr ""
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Growth, last full year"
 msgstr ""
 
 #: src/model/editor_theme/roles.rs
@@ -8040,6 +8137,7 @@ msgstr ""
 msgid "Include orders, executions and positions in snapshots"
 msgstr ""
 
+#: src/ui/fundamentals/financials/overview.rs
 #: src/ui/portfolio/transaction_editor.rs
 msgid "Income"
 msgstr ""
@@ -8166,6 +8264,7 @@ msgid "Integer and decimal literals."
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
 #: src/ui/portfolio/transactions.rs
 msgid "Interest"
 msgstr ""
@@ -8523,6 +8622,10 @@ msgstr ""
 msgid "Last"
 msgstr ""
 
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Last 12 months, per share"
+msgstr ""
+
 #: src/model/mcp/activity.rs
 msgid "Last 24 hours"
 msgstr ""
@@ -8561,6 +8664,7 @@ msgid "Last minute: not observed, the sockets were not connected"
 msgstr ""
 
 #: src/model/watchlist/mod.rs
+#: src/ui/fundamentals/financials/overview.rs
 msgid "Last price"
 msgstr ""
 
@@ -8584,6 +8688,10 @@ msgstr ""
 #: src/ui/market_flow/mod.rs
 #: src/ui/pine/logs_view/mod.rs
 msgid "Latest"
+msgstr ""
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Latest results"
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -9110,7 +9218,7 @@ msgstr ""
 msgid "Loading"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/mod.rs
 msgid "Loading filings…"
 msgstr ""
 
@@ -9453,6 +9561,10 @@ msgstr ""
 msgid "Market"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Market capitalization"
+msgstr ""
+
 #: src/model/watchlist/quote.rs
 #: src/ui/chart/symbol_picker/detail/mod.rs
 #: src/ui/fundamentals/event_popover.rs
@@ -9741,6 +9853,10 @@ msgstr ""
 
 #: src/model/pine/bundled/mod.rs
 msgid "Money Flow Index"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Monthly"
 msgstr ""
 
 #: src/model/drawings/style.rs
@@ -10043,6 +10159,10 @@ msgstr ""
 msgid "Net loans"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Net margin"
+msgstr ""
+
 #: src/model/portfolio/editor.rs
 msgid "Net proceeds"
 msgstr ""
@@ -10188,6 +10308,14 @@ msgstr ""
 
 #: src/pine_studio/ai/review_view.rs
 msgid "Next change (↓ or J)"
+msgstr ""
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Next dividend"
+msgstr ""
+
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Next ex-dividend date"
 msgstr ""
 
 #: src/ui/drawing/properties/coordinates.rs
@@ -10397,6 +10525,10 @@ msgstr ""
 msgid "No days qualify."
 msgstr ""
 
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "No dividends"
+msgstr ""
+
 #: src/ui/mcp/activity.rs
 msgid "No entries match these filters."
 msgstr ""
@@ -10417,7 +10549,7 @@ msgstr ""
 msgid "No fees paid"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/mod.rs
 msgid "No figures to show"
 msgstr ""
 
@@ -10567,6 +10699,7 @@ msgstr ""
 msgid "No preview fetched. Choose Preview on the card's toolbar to ask for one."
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
 #: src/ui/portfolio/statistics/win_rate.rs
 msgid "No price"
 msgstr ""
@@ -10803,6 +10936,10 @@ msgstr ""
 msgid "Not matched"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Not meaningful"
+msgstr ""
+
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Not on this timeframe"
 msgstr ""
@@ -10827,6 +10964,10 @@ msgstr ""
 msgid "Not published by the release workflow, so it needs a manual download."
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Not reported"
+msgstr ""
+
 #: src/ui/settings/window.rs
 msgid "Not requested"
 msgstr ""
@@ -10843,6 +10984,10 @@ msgstr ""
 msgid "Not tested"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Not used for this industry"
+msgstr ""
+
 #: src/ui/webhook/editor.rs
 msgid "Not used yet. Choose where it goes with Use secret."
 msgstr ""
@@ -10852,6 +10997,7 @@ msgid "Not watching here"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/overview.rs
 msgid "Not yet reported"
 msgstr ""
 
@@ -11514,6 +11660,10 @@ msgstr ""
 msgid "Operating income"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Operating margin"
+msgstr ""
+
 #: src/model/editor_theme/roles.rs
 msgid "Operators"
 msgstr ""
@@ -11665,6 +11815,7 @@ msgstr ""
 msgid "Overlays"
 msgstr ""
 
+#: src/ui/fundamentals/financials/mod.rs
 #: src/ui/portfolio/tab/mod.rs
 msgid "Overview"
 msgstr ""
@@ -11965,6 +12116,7 @@ msgid "Pausing…"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
 msgid "Payment date"
 msgstr ""
 
@@ -11986,6 +12138,10 @@ msgstr ""
 
 #: src/ui/paper/account_sheet.rs
 msgid "Per contract"
+msgstr ""
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Per share"
 msgstr ""
 
 #: src/model/chart/price_scale.rs
@@ -12021,10 +12177,12 @@ msgid "Percents"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/earnings.rs
+#: src/ui/fundamentals/financials/overview.rs
 msgid "Period ending"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/grid.rs
 msgid "Period {start} to {end}"
 msgstr ""
 
@@ -12547,6 +12705,18 @@ msgstr ""
 msgid "Price scale: {mode}"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Price to book"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to earnings"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Price to sales"
+msgstr ""
+
 #: src/ui/market_flow/book/ladder.rs
 msgid "Price {price}"
 msgstr ""
@@ -12781,6 +12951,10 @@ msgstr ""
 msgid "Question"
 msgstr ""
 
+#: src/ui/fundamentals/labels.rs
+msgid "Quick ratio"
+msgstr ""
+
 #: src/native_bridge.rs
 msgid "Quit {app}"
 msgstr ""
@@ -12977,6 +13151,10 @@ msgid "Rebuilt from its drawings"
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
+msgid "Receipt ratio unknown"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
 msgid "Receivables"
 msgstr ""
 
@@ -13057,6 +13235,10 @@ msgstr ""
 msgid "Regular"
 msgstr ""
 
+#: src/ui/fundamentals/financials/dividends.rs
+msgid "Regular dividends per share by year"
+msgstr ""
+
 #: src/model/broker/ticket.rs
 #: src/model/paper/format.rs
 #: src/ui/broker/panel.rs
@@ -13077,6 +13259,10 @@ msgstr ""
 
 #: src/ui/settings/about.rs
 msgid "Release candidates preview the next version and may be less stable."
+msgstr ""
+
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Released as"
 msgstr ""
 
 #: src/ui/tradingview/choose/mod.rs
@@ -13520,6 +13706,10 @@ msgstr ""
 msgid "Report date"
 msgstr ""
 
+#: src/ui/fundamentals/financials/earnings.rs
+msgid "Reported"
+msgstr ""
+
 #: src/ui/portfolio/tab/bar.rs
 msgid "Reporting currency"
 msgstr ""
@@ -13767,6 +13957,7 @@ msgid "Results"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/overview.rs
 msgid "Results filed"
 msgstr ""
 
@@ -13807,7 +13998,16 @@ msgid "Return"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
 msgid "Return of capital"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Return on assets"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Return on equity"
 msgstr ""
 
 #: src/ui/replay/bar.rs
@@ -13816,6 +14016,10 @@ msgstr ""
 
 #: src/ui/window/tab_bar/rename.rs
 msgid "Return to save, Esc to cancel. Empty restores the default."
+msgstr ""
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Returns and debt"
 msgstr ""
 
 #: src/ui/portfolio/tab/bar.rs
@@ -14921,6 +15125,10 @@ msgid "Share a picture of a chart, and choose what it shows."
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
+msgid "Share count unknown"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
 msgid "Share repurchases"
 msgstr ""
 
@@ -15411,6 +15619,7 @@ msgid "Source: {source}"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
 msgid "Special cash dividend"
 msgstr ""
 
@@ -15589,7 +15798,13 @@ msgid ""
 "change."
 msgstr ""
 
+#: src/ui/fundamentals/financials/mod.rs
+msgid "Statements"
+msgstr ""
+
 #: src/ui/drawing/properties/style.rs
+#: src/ui/fundamentals/financials/mod.rs
+#: src/ui/fundamentals/labels.rs
 #: src/ui/portfolio/tab/mod.rs
 msgid "Statistics"
 msgstr ""
@@ -15670,6 +15885,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
 msgid "Stock dividend"
 msgstr ""
 
@@ -16613,7 +16829,7 @@ msgid ""
 "shown."
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/mod.rs
 msgid "The company's filings hold none of this statement's figures."
 msgstr ""
 
@@ -18028,6 +18244,7 @@ msgstr ""
 msgid "Total liabilities"
 msgstr ""
 
+#: src/ui/fundamentals/financials/earnings.rs
 #: src/ui/fundamentals/labels.rs
 msgid "Total revenue"
 msgstr ""
@@ -18301,6 +18518,7 @@ msgstr ""
 #: src/trading/confirm.rs
 #: src/ui/broker/panel.rs
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
 #: src/ui/portfolio/asset_detail.rs
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/transactions.rs
@@ -18751,6 +18969,10 @@ msgstr ""
 
 #: src/ui/portfolio/import_preview.rs
 msgid "Validating and importing…"
+msgstr ""
+
+#: src/ui/fundamentals/financials/overview.rs
+msgid "Valuation"
 msgstr ""
 
 #: src/ui/portfolio/holdings.rs
@@ -19420,7 +19642,7 @@ msgstr ""
 msgid "Worked from the volume of the bars the chart draws: no volume, no line."
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/grid.rs
 msgid "Worked out from other figures"
 msgstr ""
 
@@ -21240,7 +21462,7 @@ msgid ""
 "Documents."
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/grid.rs
 msgid "{form} filed {date}"
 msgstr ""
 
@@ -21783,6 +22005,7 @@ msgid "{sessions} sessions, {first} to {last} · {hours}"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/financials/dividends.rs
 msgid "{shares} shares per share"
 msgstr ""
 
@@ -21954,7 +22177,7 @@ msgstr ""
 msgid "{symbol} rises by {price}"
 msgstr ""
 
-#: src/ui/fundamentals/financials.rs
+#: src/ui/fundamentals/financials/mod.rs
 msgid "{symbol} · {industry}"
 msgstr ""
 
