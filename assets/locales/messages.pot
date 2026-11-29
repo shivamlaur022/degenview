@@ -32,19 +32,19 @@ msgstr ""
 msgid "\"{section}\" is not an object, so none of it was read."
 msgstr ""
 
-#: src/model/liquidation/mod.rs
+#: src/model/labels.rs
 msgid "$100K and up"
 msgstr ""
 
-#: src/model/liquidation/mod.rs
+#: src/model/labels.rs
 msgid "$10K and up"
 msgstr ""
 
-#: src/model/liquidation/mod.rs
+#: src/model/labels.rs
 msgid "$1K and up"
 msgstr ""
 
-#: src/model/liquidation/mod.rs
+#: src/model/labels.rs
 msgid "$1M and up"
 msgstr ""
 
@@ -64,6 +64,66 @@ msgstr[1] ""
 
 #: src/pine_studio/ai/mod.rs
 msgid "(No reply.)"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+0) London"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+0) UTC"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+1) Frankfurt"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+10) Sydney"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+2) Athens"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+3) Moscow"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+4) Dubai"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+5:30) Mumbai"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+7) Bangkok"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+8) Singapore"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC+9) Tokyo"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC-3) São Paulo"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC-5) New York"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC-6) Chicago"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "(UTC-8) Los Angeles"
 msgstr ""
 
 #: src/ui/workspace/toolbar.rs
@@ -884,7 +944,7 @@ msgid "Add to chart"
 msgstr ""
 
 #: src/ui/chart/indicator_picker/mod.rs
-#: src/ui/workspace/tool_sidebar.rs
+#: src/ui/kit/star.rs
 msgid "Add to favorites"
 msgstr ""
 
@@ -955,6 +1015,10 @@ msgstr ""
 
 #: src/ui/fundamentals/message.rs
 msgid "Add your {provider} keys in Settings to load corporate events."
+msgstr ""
+
+#: src/ui/portfolio/history_notice.rs
+msgid "Add your {venue} key in Settings to price {assets}."
 msgstr ""
 
 #: src/ui/chart/symbol_picker/mod.rs
@@ -1505,7 +1569,7 @@ msgstr ""
 msgid "Any address that has the token."
 msgstr ""
 
-#: src/model/liquidation/mod.rs
+#: src/model/labels.rs
 msgid "Any size"
 msgstr ""
 
@@ -3093,6 +3157,10 @@ msgstr ""
 
 #: src/model/chart/context/mod.rs
 msgid "Chart template"
+msgstr ""
+
+#: src/ui/settings/appearance.rs
+msgid "Chart time zone"
 msgstr ""
 
 #: src/ui/chart/settings/style.rs
@@ -4846,7 +4914,7 @@ msgid "DRAWINGS"
 msgstr ""
 
 #: src/model/drawings/style.rs
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "Daily candles"
 msgstr ""
 
@@ -6631,7 +6699,7 @@ msgstr ""
 msgid "Favorite"
 msgstr ""
 
-#: src/ui/workspace/tool_sidebar.rs
+#: src/ui/kit/star.rs
 msgid "Favorite {name}"
 msgstr ""
 
@@ -7724,6 +7792,10 @@ msgid "History"
 msgstr ""
 
 #: src/ui/portfolio/charts.rs
+msgid "History Unavailable"
+msgstr ""
+
+#: src/ui/portfolio/charts.rs
 msgid "History builds from transaction dates and available market candles."
 msgstr ""
 
@@ -8169,6 +8241,10 @@ msgstr ""
 
 #: src/ui/fundamentals/labels.rs
 msgid "Income taxes"
+msgstr ""
+
+#: src/ui/portfolio/history_notice.rs
+msgid "Incomplete"
 msgstr ""
 
 #: src/pine_studio/ai/mod.rs
@@ -9911,7 +9987,7 @@ msgid "Monthly"
 msgstr ""
 
 #: src/model/drawings/style.rs
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "Monthly candles"
 msgstr ""
 
@@ -11464,15 +11540,15 @@ msgid ""
 "provider for are skipped."
 msgstr ""
 
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "One-hour candles"
 msgstr ""
 
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "One-minute candles"
 msgstr ""
 
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "One-second candles"
 msgstr ""
 
@@ -12807,6 +12883,26 @@ msgstr ""
 msgid "Prices and fees in {currency}"
 msgstr ""
 
+#: src/ui/portfolio/history_notice.rs
+msgid ""
+"Prices for {assets} could not be loaded, so this history leaves it out. "
+"DegenView tries again later."
+msgid_plural ""
+"Prices for {assets} could not be loaded, so this history leaves them out. "
+"DegenView tries again later."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/portfolio/history_notice.rs
+msgid ""
+"Prices for {assets} could only be loaded from {date} on, so this history "
+"leaves it out before then. DegenView tries again later."
+msgid_plural ""
+"Prices for {assets} could only be loaded from {date} on, so this history "
+"leaves them out before then. DegenView tries again later."
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/ui/portfolio/empty.rs
 msgid "Prices stream in for every asset you hold."
 msgstr ""
@@ -13010,7 +13106,7 @@ msgid "Quarterly"
 msgstr ""
 
 #: src/model/drawings/style.rs
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "Quarterly candles"
 msgstr ""
 
@@ -13484,7 +13580,7 @@ msgid "Remove from chart"
 msgstr ""
 
 #: src/ui/chart/indicator_picker/mod.rs
-#: src/ui/workspace/tool_sidebar.rs
+#: src/ui/kit/star.rs
 msgid "Remove from favorites"
 msgstr ""
 
@@ -14354,6 +14450,10 @@ msgstr ""
 
 #: src/ui/chart/object_tree/mod.rs
 msgid "SYMBOL"
+msgstr ""
+
+#: src/model/timezone.rs
+msgid "Same as system"
 msgstr ""
 
 #: src/ui/settings/appearance.rs
@@ -18170,6 +18270,14 @@ msgstr ""
 msgid "Time range"
 msgstr ""
 
+#: src/ui/settings/appearance.rs
+msgid "Time zone"
+msgstr ""
+
+#: src/ui/settings/appearance.rs
+msgid "Time zone shown on chart scales and tooltips."
+msgstr ""
+
 #: src/ui/chart/table_view.rs
 msgid "Time, {order}"
 msgstr ""
@@ -18178,16 +18286,11 @@ msgstr ""
 msgid "Timed out"
 msgstr ""
 
-#: src/pine_studio/bar.rs
-#: src/ui/workspace/toolbar.rs
+#: src/ui/kit/timeframe_picker/buttons.rs
 msgid "Timeframe"
 msgstr ""
 
-#: src/pine_studio/bar.rs
-msgid "Timeframe: {description}. Choose another"
-msgstr ""
-
-#: src/ui/workspace/toolbar.rs
+#: src/ui/kit/timeframe_picker/buttons.rs
 msgid "Timeframe: {timeframe}. Choose another"
 msgstr ""
 
@@ -19507,7 +19610,7 @@ msgid "Webhooks…"
 msgstr ""
 
 #: src/model/drawings/style.rs
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "Weekly candles"
 msgstr ""
 
@@ -19799,7 +19902,7 @@ msgid "Yearly Low"
 msgstr ""
 
 #: src/model/drawings/style.rs
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "Yearly candles"
 msgstr ""
 
@@ -21369,27 +21472,27 @@ msgid_plural "{count} {tool} drawings can’t be brought over"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "{count}-day candles"
 msgstr ""
 
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "{count}-hour candles"
 msgstr ""
 
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "{count}-minute candles"
 msgstr ""
 
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "{count}-month candles"
 msgstr ""
 
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "{count}-second candles"
 msgstr ""
 
-#: src/model/market/timeframe/mod.rs
+#: src/model/labels.rs
 msgid "{count}-week candles"
 msgstr ""
 
@@ -21458,12 +21561,11 @@ msgstr ""
 msgid "{exchange} does not list {symbol}."
 msgstr ""
 
-#: src/model/exchange/mod.rs
-#: src/model/market/listing.rs
+#: src/model/labels.rs
 msgid "{exchange} perp"
 msgstr ""
 
-#: src/model/exchange/mod.rs
+#: src/model/labels.rs
 msgid "{exchange} spot"
 msgstr ""
 
@@ -21667,6 +21769,10 @@ msgstr ""
 msgid ""
 "{market} doesn't report per-candle volume, so bars aren't available for this "
 "chart."
+msgstr ""
+
+#: src/ui/portfolio/history_notice.rs
+msgid "{market} on {venue}"
 msgstr ""
 
 #: src/host/mcp/confirmation.rs
@@ -22402,8 +22508,48 @@ msgstr ""
 msgid "{venue} could not be searched"
 msgstr ""
 
+#: src/ui/portfolio/history_notice.rs
+msgid "{venue} could not give prices for {assets}. DegenView tries again later."
+msgstr ""
+
+#: src/ui/portfolio/history_notice.rs
+msgid ""
+"{venue} has no daily prices for {assets}, so this history cannot value it."
+msgid_plural ""
+"{venue} has no daily prices for {assets}, so this history cannot value them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/portfolio/history_notice.rs
+msgid "{venue} has no daily prices for {assets}. Remap it in Holdings."
+msgid_plural "{venue} has no daily prices for {assets}. Remap them in Holdings."
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/ui/chart/symbol_picker/results.rs
 msgid "{venue} has no markets under {tab}. Try another tab."
+msgstr ""
+
+#: src/ui/portfolio/history_notice.rs
+msgid ""
+"{venue} has no prices for {assets} before {date}, so this history leaves it "
+"out before then."
+msgid_plural ""
+"{venue} has no prices for {assets} before {date}, so this history leaves them "
+"out before then."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/portfolio/history_notice.rs
+msgid ""
+"{venue} refused the request for {assets}. Check your key and plan in Settings."
+msgstr ""
+
+#: src/ui/portfolio/history_notice.rs
+msgid ""
+"{venue} refused the request for {assets}: it is not available in every "
+"country, and it refuses a client that asks too often. DegenView tries again "
+"later."
 msgstr ""
 
 #: src/ui/chart/symbol_picker/detail/mod.rs
@@ -22572,12 +22718,12 @@ msgctxt "MCP call"
 msgid "Done"
 msgstr ""
 
-#: src/model/market/oanda.rs
+#: src/model/labels.rs
 msgctxt "Oanda environment"
 msgid "Live"
 msgstr ""
 
-#: src/model/market/oanda.rs
+#: src/model/labels.rs
 msgctxt "Oanda environment"
 msgid "Practice"
 msgstr ""

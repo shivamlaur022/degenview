@@ -5,8 +5,6 @@
 use super::{WatchlistAction, WatchlistSidebarInput, WatchlistSidebarState};
 
 use crate::i18n::tr;
-use crate::model::DataSource;
-use crate::model::market::trend::DayVolume;
 use crate::model::watchlist::quote::{self, Direction, Freshness, WatchlistQuote};
 use crate::model::watchlist::{Watchlist, WatchlistFlag, WatchlistInstrument};
 use crate::ui::fundamentals::summary;
@@ -14,6 +12,8 @@ use crate::ui::icons::{self, Icon};
 use crate::ui::kit;
 use crate::ui::theme;
 use crate::ui::watchlist::{rows, style};
+use degenview_market_core::DataSource;
+use degenview_market_core::market::trend::DayVolume;
 use eframe::egui::{self, Color32, Id, Pos2, Rect, Sense, Vec2};
 
 const DETAIL_PAD: f32 = 12.0;

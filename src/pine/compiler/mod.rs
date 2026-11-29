@@ -96,15 +96,19 @@ fn compile_internal(
             )
         }));
     }
-    let mut schema = InputSchema::default();
-    let mut input_sites = HashMap::new();
-    collect_inputs(
-        &statements,
-        &environment,
-        &mut schema,
-        &mut input_sites,
-        &mut diagnostics,
-    );
+    let mut collector = InputCollector {
+        environment: &environment,
+        ids: InputIds::new(&statements),
+        schema: InputSchema::default(),
+        sites: HashMap::new(),
+        diagnostics: &mut diagnostics,
+    };
+    collector.collect(&statements, Scope::Global, &mut activity::Visible::new());
+    let InputCollector {
+        schema,
+        sites: input_sites,
+        ..
+    } = collector;
 
     let method_names = super::syntax::ast::method_names(&statements);
     diagnostics.extend(structure_validate(&statements, &method_names, &normalized));
@@ -629,91 +633,197 @@ fn constant_number(
 
 // MARK: Inputs
 
-fn collect_inputs(
-    statements: &[Statement],
-    environment: &HashMap<String, RuntimeValue>,
-    schema: &mut InputSchema,
-    sites: &mut HashMap<usize, String>,
-    diagnostics: &mut Vec<Diagnostic>,
-) {
-    let enums = enum_declarations(statements);
-    for statement in statements {
-        if let Statement::Declaration { name, value, .. } = statement
-            && let Expression::Call {
-                name: fn_name,
+/// Where a statement stands: the script's own level, or inside a block of it.
+#[derive(Clone, Copy)]
+enum Scope {
+    Global,
+    Block,
+}
+
+/// A variable declared with an `input.*` call.
+#[derive(Clone, Copy)]
+struct InputDeclaration<'a> {
+    variable: &'a str,
+    function: &'a str,
+    arguments: &'a [Argument],
+    range: SourceRange,
+    site: usize,
+}
+
+fn input_declaration(statement: &Statement) -> Option<InputDeclaration<'_>> {
+    let Statement::Declaration {
+        name: variable,
+        value:
+            Expression::Call {
+                name: function,
                 arguments,
                 range,
                 site,
                 ..
-            } = value
-            && (fn_name.starts_with("input.") || fn_name == "input")
-        {
-            sites.insert(*site, name.clone());
-            if fn_name == "input.enum" {
-                if let Some(mut input) = enum_input(name, arguments, &enums, environment) {
-                    input.active =
-                        input_active(fn_name, arguments, environment, schema, diagnostics);
-                    schema.inputs.push(input);
-                } else {
-                    diagnostics.push(Diagnostic::error(
-                        "PINE3010",
-                        DiagnosticCategory::Semantic,
-                        "input.enum requires a member of a declared enum as its default value.",
-                        *range,
-                    ));
-                }
-                continue;
+            },
+        ..
+    } = statement
+    else {
+        return None;
+    };
+    (function.starts_with("input.") || function == "input").then_some(InputDeclaration {
+        variable,
+        function,
+        arguments,
+        range: *range,
+        site: *site,
+    })
+}
+
+/// What inputs are called in the settings and in saved values: the variable declared with the
+/// call. A block may declare a name again, and TradingView keeps those as separate inputs, so the
+/// later ones are numbered (`len#2`; no variable can be written that way). A global keeps its
+/// plain name wherever it stands, so adding a block never moves its saved value.
+struct InputIds {
+    globals: HashSet<String>,
+    blocks: HashMap<String, usize>,
+}
+
+impl InputIds {
+    fn new(statements: &[Statement]) -> Self {
+        Self {
+            globals: statements
+                .iter()
+                .filter_map(input_declaration)
+                .map(|input| input.variable.to_owned())
+                .collect(),
+            blocks: HashMap::new(),
+        }
+    }
+
+    /// The id of a block's input declared as `variable`, taken in source order.
+    fn block(&mut self, variable: &str) -> String {
+        let global = usize::from(self.globals.contains(variable));
+        let count = self.blocks.entry(variable.to_owned()).or_default();
+        *count += 1;
+        match *count + global {
+            1 => variable.to_owned(),
+            number => format!("{variable}{}{number}", super::syntax::rename::MARK),
+        }
+    }
+}
+
+/// Builds the settings' schema from the `input.*` calls of a script, in source order.
+struct InputCollector<'a> {
+    environment: &'a HashMap<String, RuntimeValue>,
+    ids: InputIds,
+    schema: InputSchema,
+    /// Each call's site to the id of its input.
+    sites: HashMap<usize, String>,
+    diagnostics: &'a mut Vec<Diagnostic>,
+}
+
+impl InputCollector<'_> {
+    /// `visible` holds the inputs in sight where `statements` begin; a block works on its own copy.
+    fn collect(&mut self, statements: &[Statement], scope: Scope, visible: &mut activity::Visible) {
+        let enums = enum_declarations(statements);
+        for statement in statements {
+            if let Some(declared) = input_declaration(statement) {
+                let id = match scope {
+                    Scope::Global => declared.variable.to_owned(),
+                    Scope::Block => self.ids.block(declared.variable),
+                };
+                self.sites.insert(declared.site, id.clone());
+                self.define(&declared, id.clone(), &enums, visible);
+                visible.insert(declared.variable.to_owned(), id);
+            } else if let Statement::Declaration { name, .. } = statement {
+                // Another declaration of the name hides the input from here on.
+                visible.remove(name);
             }
-            let inputs = InputArguments::new(fn_name, arguments);
-            let constant = |expression: &Expression| constant_value(expression, environment);
-            let Some(default) = inputs.find("defval") else {
-                diagnostics.push(Diagnostic::error(
-                    "PINE3010",
-                    DiagnosticCategory::Semantic,
-                    format!("{fn_name} requires a constant default value."),
-                    *range,
-                ));
-                continue;
-            };
-            let Some(default_value) = input_value(&default.value, fn_name, environment) else {
-                diagnostics.push(Diagnostic::error(
-                    "PINE3010",
-                    DiagnosticCategory::Semantic,
-                    format!("{fn_name} requires a constant default value."),
-                    *range,
-                ));
-                continue;
-            };
-            let active = input_active(fn_name, arguments, environment, schema, diagnostics);
-            let kind = builtins::input_kind(fn_name, &default_value);
-            schema.inputs.push(InputDefinition {
-                id: name.clone(),
-                kind,
-                control: builtins::input_control(fn_name),
-                default_value: default_value.typed(kind),
-                title: input_title(&inputs, &constant),
-                tooltip: inputs.string("tooltip", &constant),
-                group: inputs.string("group", &constant),
-                inline: inputs.string("inline", &constant),
-                confirm: inputs.flag("confirm", &constant),
-                min_value: inputs.number("minval", &constant),
-                max_value: inputs.number("maxval", &constant),
-                step: inputs.number("step", &constant),
-                options: input_options(&inputs, fn_name, environment)
-                    .map(|options| options.into_iter().map(|v| v.typed(kind)).collect()),
-                option_titles: None,
-                active,
-            });
+            if let Statement::Conditional {
+                when_true,
+                when_false,
+                ..
+            } = statement
+            {
+                for block in [when_true, when_false] {
+                    self.collect(block, Scope::Block, &mut visible.clone());
+                }
+            }
         }
-        if let Statement::Conditional {
-            when_true,
-            when_false,
+    }
+
+    /// Adds the input `declared` describes, or says why it cannot be one. `visible` are the inputs
+    /// declared above it, which its `active` may name.
+    fn define(
+        &mut self,
+        declared: &InputDeclaration<'_>,
+        id: String,
+        enums: &HashMap<String, Vec<EnumMember>>,
+        visible: &activity::Visible,
+    ) {
+        let InputDeclaration {
+            function: fn_name,
+            arguments,
+            range,
             ..
-        } = statement
-        {
-            collect_inputs(when_true, environment, schema, sites, diagnostics);
-            collect_inputs(when_false, environment, schema, sites, diagnostics);
+        } = *declared;
+        let environment = self.environment;
+        let error = |message: String| {
+            Diagnostic::error("PINE3010", DiagnosticCategory::Semantic, message, range)
+        };
+        if fn_name == "input.enum" {
+            if let Some(mut input) = enum_input(&id, arguments, enums, environment) {
+                input.active = input_active(
+                    fn_name,
+                    arguments,
+                    environment,
+                    &self.schema,
+                    visible,
+                    self.diagnostics,
+                );
+                self.schema.inputs.push(input);
+            } else {
+                self.diagnostics.push(error(
+                    "input.enum requires a member of a declared enum as its default value."
+                        .to_owned(),
+                ));
+            }
+            return;
         }
+        let inputs = InputArguments::new(fn_name, arguments);
+        let constant = |expression: &Expression| constant_value(expression, environment);
+        let Some(default_value) = inputs
+            .find("defval")
+            .and_then(|default| input_value(&default.value, fn_name, environment))
+        else {
+            self.diagnostics.push(error(format!(
+                "{fn_name} requires a constant default value."
+            )));
+            return;
+        };
+        let active = input_active(
+            fn_name,
+            arguments,
+            environment,
+            &self.schema,
+            visible,
+            self.diagnostics,
+        );
+        let kind = builtins::input_kind(fn_name, &default_value);
+        self.schema.inputs.push(InputDefinition {
+            id,
+            kind,
+            control: builtins::input_control(fn_name),
+            default_value: default_value.typed(kind),
+            title: input_title(&inputs, &constant),
+            tooltip: inputs.string("tooltip", &constant),
+            group: inputs.string("group", &constant),
+            inline: inputs.string("inline", &constant),
+            confirm: inputs.flag("confirm", &constant),
+            min_value: inputs.number("minval", &constant),
+            max_value: inputs.number("maxval", &constant),
+            step: inputs.number("step", &constant),
+            options: input_options(&inputs, fn_name, environment)
+                .map(|options| options.into_iter().map(|v| v.typed(kind)).collect()),
+            option_titles: None,
+            active,
+        });
     }
 }
 
@@ -725,10 +835,11 @@ fn input_active(
     arguments: &[Argument],
     environment: &HashMap<String, RuntimeValue>,
     schema: &InputSchema,
+    visible: &activity::Visible,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> Option<Expression> {
     let argument = InputArguments::new(function, arguments).find("active")?;
-    let Some(condition) = activity::compile(argument, environment, &schema.inputs) else {
+    let Some(condition) = activity::compile(argument, environment, &schema.inputs, visible) else {
         diagnostics.push(super::check::ignored_features::warning(
             "PINE7001",
             format!(

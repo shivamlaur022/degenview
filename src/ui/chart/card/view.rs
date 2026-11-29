@@ -5,7 +5,7 @@ use super::*;
 use crate::model::chart::snapshot::framing::Base;
 use crate::model::chart::viewport::zoom::{self, Selection, Slots};
 use crate::model::chart::viewport::{HorizontalViewport, VerticalViewport};
-use crate::model::market::bucket::Calendar;
+use degenview_market_core::market::bucket::Calendar;
 
 /// The geometry of the last frame, as a test needs it to aim a pointer.
 #[cfg(test)]
@@ -178,14 +178,14 @@ impl View {
 }
 
 impl ChartCard {
-    /// The clock the drawn bars follow; `None` for a price-based chart and before a timeframe
-    /// is set.
+    /// The clock the drawn bars follow; `None` for a price-based chart, a series whose times no
+    /// grid tells (`DataSource::bar_clock`) and before a timeframe is set.
     pub(super) fn bar_calendar(&self) -> Option<Calendar> {
         let timeframe = self.timeframe?;
-        self.drawn_type.is_time_based().then_some(Calendar {
-            grid: self.grid,
-            timeframe,
-        })
+        let grid = self.clock?;
+        self.drawn_type
+            .is_time_based()
+            .then_some(Calendar { grid, timeframe })
     }
 
     /// Tells the card how much of the plot's top the header covers (zero when there is none). The

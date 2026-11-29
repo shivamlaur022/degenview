@@ -33,8 +33,6 @@ use crate::host::tab::title::TabTitleHost;
 use crate::host::tab::window::Placement;
 use crate::host::tradingview::offer::ImportOffer;
 use crate::host::update::UpdateHost;
-use crate::lock::lock;
-use crate::model::Timeframe;
 use crate::model::alert::AlertState;
 use crate::model::alert::pine::ChartKey;
 use crate::model::watchlist::WatchlistInstrument;
@@ -48,6 +46,8 @@ use crate::store::SharedStore;
 use crate::store::watchlist::WatchlistStore;
 use crate::ui::portfolio::tab::PortfolioTab;
 use crate::workspace::ChartWorkspace;
+use degenview_market_core::Timeframe;
+use degenview_market_core::lock::lock;
 use eframe::egui;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -92,7 +92,7 @@ enum AppAction {
     OpenAlerts,
     /// Show a stock's financials.
     OpenFinancials(
-        crate::model::InstrumentId,
+        degenview_market_core::InstrumentId,
         Option<crate::ui::fundamentals::financials::Place>,
     ),
     /// The price-alert sheet in a chart window saved an alert.

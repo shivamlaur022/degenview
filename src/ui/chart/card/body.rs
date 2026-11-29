@@ -101,7 +101,7 @@ impl ChartCard {
             return true;
         }
         if args.source == DataSource::CoinMarketCap
-            && crate::model::market::cmc::is_latest(args.symbol)
+            && degenview_market_core::market::cmc::is_latest(args.symbol)
         {
             if let Some(reading) = crate::service::cmc_latest_reading(args.symbol) {
                 let description =
@@ -443,13 +443,9 @@ impl ChartCard {
         // A price-based chart type draws bars it constructed from the candles, and the scripts
         // and indicators on it read those same bars; every other type draws the candles as they
         // are. Either way `bars` is what the chart is, and `candles` stays the market.
-        let chart_type = if line {
-            ChartType::Candles
-        } else {
-            self.appearance.style.effective_type(source)
-        };
+        let chart_type = self.plotted_type(source);
         self.drawn_type = chart_type;
-        self.grid = source.grid();
+        self.clock = source.bar_clock();
         let constructed = self.constructed_series(candles, chart_type);
         // Editing a price-based type's construction (box size, reversal) rebuilds its bars, which
         // is a different series for a stored view as much as another type is.
@@ -463,10 +459,8 @@ impl ChartCard {
             .map_or(candles, |built| built.klines.as_slice());
         self.keep_view_on_its_bars(bars);
         self.begin_sync_frame();
-        let symbol_info = body::symbol_info(symbol, source, chart_type);
-        let source_bar_seconds =
-            body::source_bar_seconds(candles, self.timeframe, constructed.is_some());
-        let placed = self.pine_outputs(ui.ctx(), &symbol_info, bars, source_bar_seconds);
+        let series = self.pine_series(symbol, source, self.timeframe, candles);
+        let placed = self.pine_outputs(ui.ctx(), series, bars);
         let outputs = frame::split_forced_overlays(placed, line);
         self.feed_table(
             bars,
@@ -745,7 +739,7 @@ mod tests {
     fn constructed_bars_read_the_charts_timeframe_not_a_candle_cut_short_by_midnight() {
         // A 59 s chart's last candle of the day is 24 s long.
         let candles = [candle(0, 58_999), candle(86_376_000, 86_376_000 + 23_999)];
-        let timeframe = Timeframe::new(59, crate::model::TimeUnit::Second).unwrap();
+        let timeframe = Timeframe::new(59, degenview_market_core::TimeUnit::Second).unwrap();
         assert_eq!(
             source_bar_seconds(&candles, Some(timeframe), true),
             Some(59.0)
@@ -761,7 +755,7 @@ mod tests {
 
     #[test]
     fn a_stock_chart_hands_scripts_the_session_grid_and_every_other_market_the_utc_one() {
-        use crate::model::market::bucket::Grid;
+        use degenview_market_core::market::bucket::Grid;
         let grid = |source| symbol_info("X", source, ChartType::Candles).grid;
         assert_eq!(grid(DataSource::Alpaca), Grid::UsEquities);
         for source in [

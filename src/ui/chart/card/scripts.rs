@@ -3,7 +3,6 @@
 
 use super::*;
 use crate::model::pine::command::ScriptCommand;
-use crate::pine::time::bucket::seconds_of;
 
 impl ChartCard {
     pub fn pine_instances(&self) -> &[PineInstance] {
@@ -74,6 +73,14 @@ impl ChartCard {
         std::mem::take(&mut self.script_commands)
     }
 
+    /// Does what the card's own controls asked for, at once: for a card no workspace owns, which
+    /// keeps no history (the Pine Studio's preview).
+    pub fn run_script_commands(&mut self) {
+        for command in self.take_script_commands() {
+            self.apply_script_command(&command);
+        }
+    }
+
     /// Moves an instance to `index` (clamped); draw order follows list order.
     pub fn move_pine_instance(&mut self, id: u64, index: usize) {
         if let Some(from) = self.instances.iter().position(|i| i.id == id) {
@@ -104,9 +111,9 @@ impl ChartCard {
         }
     }
 
-    /// What the user can restyle in an instance's output, as the script itself draws it. Empty
+    /// What the user can restyle in an instance's output, as the script itself draws it. `None`
     /// until the script has run.
-    pub fn pine_style_rows(&self, id: u64) -> Vec<StyleRow> {
+    pub fn pine_style_rows(&self, id: u64) -> Option<Vec<StyleRow>> {
         self.pine.style_rows(id)
     }
 
@@ -145,6 +152,21 @@ impl ChartCard {
 
     pub fn pine_status(&self, id: u64) -> Option<InstanceStatus<'_>> {
         self.pine.status(id)
+    }
+
+    /// [`Self::pine_status`] of `instance` as it is applied now, on the chart of `symbol` from
+    /// `candles` on `timeframe`: `None` where the last run is of something else, as on a chart no
+    /// frame has drawn since it changed.
+    pub fn current_pine_status(
+        &self,
+        instance: &PineInstance,
+        symbol: &str,
+        source: DataSource,
+        timeframe: Timeframe,
+        candles: &[Kline],
+    ) -> Option<InstanceStatus<'_>> {
+        let series = self.pine_series(symbol, source, Some(timeframe), candles);
+        self.pine.status_of(instance, &series)
     }
 
     /// Whether the instance's latest run has been going on long enough to show a busy state. A
@@ -197,20 +219,35 @@ impl ChartCard {
         self.pine.output(PREVIEW_INSTANCE)
     }
 
+    /// What the scripts run over when the chart draws `symbol` from `candles` on `timeframe`.
+    pub(super) fn pine_series(
+        &self,
+        symbol: &str,
+        source: DataSource,
+        timeframe: Option<Timeframe>,
+        candles: &[Kline],
+    ) -> Series {
+        let chart_type = self.plotted_type(source);
+        let construction = self.construction_of(chart_type);
+        Series {
+            symbol: body::symbol_info(symbol, source, chart_type),
+            timeframe,
+            construction,
+            bar_seconds: body::source_bar_seconds(candles, timeframe, construction.is_some()),
+        }
+    }
+
     /// The visible instances' outputs in order, from the runs the host keeps for them: this frame
     /// hands them the bars it draws, so a run starts again when what the script reads changed.
     pub(super) fn pine_outputs(
         &mut self,
         ctx: &egui::Context,
-        symbol_info: &SymbolInfo,
+        series: Series,
         bars: &[Kline],
-        bar_seconds: Option<f64>,
     ) -> Vec<frame::Placed> {
         let chart = ChartFrame {
             bars,
-            symbol: symbol_info,
-            bar_seconds,
-            timeframe_seconds: self.timeframe.map(seconds_of),
+            series,
             // What `chart.bg_color` and `chart.fg_color` read: the colours the chart is drawn on.
             theme: if theme::is_light() {
                 ChartTheme::LIGHT

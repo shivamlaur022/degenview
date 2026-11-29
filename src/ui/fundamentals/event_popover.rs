@@ -2,13 +2,13 @@
 
 use crate::i18n::{tr, tr_n};
 use crate::model::chart::events::{EventKind, EventRef, new_york, text};
-use crate::model::market::session;
 use crate::ui::fundamentals::financials::{Page, Place};
 use crate::ui::fundamentals::{date, labels, link};
 use crate::ui::{kit, theme};
 use degenview_fundamentals::{
     CompanyFilings, CorporateActions, Day, Dividend, ResultsRelease, Split,
 };
+use degenview_market_core::market::session;
 use eframe::egui::{Align, Layout, Ui};
 
 /// How wide the popover is.

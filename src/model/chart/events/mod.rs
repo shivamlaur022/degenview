@@ -5,11 +5,11 @@
 mod tests;
 pub mod text;
 
-use crate::model::Kline;
 use crate::model::chart::synthetic::SyntheticBar;
-use crate::model::market::bucket::Calendar;
-use crate::model::market::session;
 use degenview_fundamentals::{CorporateActions, Day, ResultsRelease};
+use degenview_market_core::Kline;
+use degenview_market_core::market::bucket::Calendar;
+use degenview_market_core::market::session;
 use serde::{Deserialize, Serialize};
 
 const DAY_MS: i64 = 86_400_000;

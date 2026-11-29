@@ -6,13 +6,13 @@ use super::ChartCard;
 use super::frame::FrameData;
 use super::view::View;
 use crate::model::chart::events::{self, EventKind, Marker, MarkerKey};
-use crate::model::market::bucket::Calendar;
-use crate::model::market::session;
 use crate::ui::fundamentals::event_popover;
 use crate::ui::fundamentals::financials::Place;
 use crate::ui::kit::popover;
 use crate::ui::{accessibility, kit, theme};
 use degenview_fundamentals::{CompanyFilings, CorporateActions, Day};
+use degenview_market_core::market::bucket::Calendar;
+use degenview_market_core::market::session;
 use eframe::egui::{self, Id, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Vec2, pos2};
 use std::sync::Arc;
 
@@ -80,13 +80,11 @@ impl ChartCard {
 
     /// The markers of the events in view, at the foot of `plot`.
     pub(super) fn event_markers(&self, data: &FrameData, view: &View, plot: Rect) -> Vec<Placed> {
-        let Some(timeframe) = self.timeframe else {
+        // The candles' own clock, whatever is drawn from them.
+        let (Some(timeframe), Some(grid)) = (self.timeframe, self.clock) else {
             return Vec::new();
         };
-        let calendar = Calendar {
-            grid: self.grid,
-            timeframe,
-        };
+        let calendar = Calendar { grid, timeframe };
         // A replay has not reached what lies past its newest bar, and a constructed series has
         // no time slots to put it in.
         let future = self.series_cutoff.is_none() && data.constructed.is_none();

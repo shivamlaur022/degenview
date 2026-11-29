@@ -1113,7 +1113,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "degenview"
-version = "0.6.0-rc.38"
+version = "0.6.0-rc.39"
 dependencies = [
  "axum",
  "block2 0.6.2",
@@ -1121,6 +1121,8 @@ dependencies = [
  "degenview-brokers",
  "degenview-eframe",
  "degenview-fundamentals",
+ "degenview-market",
+ "degenview-market-core",
  "egui_extras",
  "ferrocat-po",
  "flate2",
@@ -1233,6 +1235,25 @@ name = "degenview-fundamentals"
 version = "0.1.0"
 dependencies = [
  "rusqlite",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "degenview-market"
+version = "0.0.0"
+dependencies = [
+ "degenview-market-core",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "degenview-market-core"
+version = "0.0.0"
+dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",

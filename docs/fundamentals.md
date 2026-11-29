@@ -64,7 +64,7 @@ is not in them (`CompanyFacts::missing_report`).
 The detail card itself, for every market, is laid out like the top of TradingView's details
 panel: the row's own logo and the short name, the full name and venue, a stock's industry, the
 price with its change, whether it trades and when it was last updated, and the day's volume against
-its 30-day average. Both volumes come from the same daily candles (`model::market::trend::day_volume`),
+its 30-day average. Both volumes come from the same daily candles (`degenview_market_core::market::trend::day_volume`),
 so they compare; the average counts the current day. For US stocks those candles are Alpaca's IEX
 feed, so the figures are a fraction of TradingView's consolidated volume. The sidebar's scroll bars
 are always shown.

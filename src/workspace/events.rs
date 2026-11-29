@@ -3,10 +3,10 @@
 
 use super::{ChartWorkspace, WorkspaceAction};
 use crate::host::fundamentals::FundamentalsHost;
-use crate::model::InstrumentId;
 use crate::model::chart::events::EventMarkers;
 use crate::ui::ChartCard;
 use degenview_fundamentals::{Error, Part, Priority};
+use degenview_market_core::InstrumentId;
 use eframe::egui;
 
 impl ChartWorkspace {

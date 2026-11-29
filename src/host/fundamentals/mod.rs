@@ -2,9 +2,9 @@
 //! view asks each frame it shows something; nothing is fetched for what no view shows. A change
 //! repaints the windows that asked since the last one.
 
-use crate::lock::lock;
-use crate::model::{DataSource, InstrumentId};
 use degenview_fundamentals::{Fundamentals, Part, Priority, Snapshot, Symbol};
+use degenview_market_core::lock::lock;
+use degenview_market_core::{DataSource, InstrumentId};
 use eframe::egui;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};

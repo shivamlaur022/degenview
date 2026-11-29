@@ -1,7 +1,7 @@
 use super::*;
-use crate::format::days_from_civil;
-use crate::model::Timeframe;
-use crate::model::market::bucket::Grid;
+use degenview_market_core::Timeframe;
+use degenview_market_core::calendar::days_from_civil;
+use degenview_market_core::market::bucket::Grid;
 
 const HOUR_MS: i64 = 3_600_000;
 

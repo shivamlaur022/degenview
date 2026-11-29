@@ -14,7 +14,7 @@ fn contained_center_keeps_an_item_inside_the_bounds() {
 #[test]
 fn the_refresh_warning_names_rate_limits() {
     use super::{DataSource, ProviderError, refresh_warning_text};
-    use crate::service::market::ports::http;
+    use degenview_market::ports::http;
     let source = DataSource::CoinMarketCap;
     let limited = ProviderError::http(source, http::Error::Status(429));
     assert_eq!(
@@ -543,4 +543,19 @@ fn the_trade_pills_stay_left_of_the_price_axis() {
             "the pills stay clear of the handle and the title: {left}"
         );
     }
+}
+
+#[test]
+fn a_card_with_no_workspace_does_what_its_pane_buttons_ask() {
+    use crate::ui::chart::buttons::PaneAction;
+    let mut card = ChartCard::default();
+    card.add_pine_instance(
+        None,
+        "Preview",
+        "//@version=6\nindicator(\"x\")\nplot(close)",
+    );
+    let id = card.pine_instances()[0].id;
+    card.apply_pane_action(id, PaneAction::Remove);
+    card.run_script_commands();
+    assert!(card.pine_instances().is_empty());
 }

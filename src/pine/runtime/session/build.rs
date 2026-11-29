@@ -4,7 +4,6 @@
 use std::collections::{HashMap, HashSet};
 
 use super::{DEFAULT_MINTICK, STRATEGY_SERIES, Session};
-use crate::model::market::bucket::Grid;
 use crate::pine::Limits;
 use crate::pine::compiler::program::{CompiledProgram, InputValue, SymbolInfo};
 use crate::pine::outputs::drawings;
@@ -14,8 +13,9 @@ use crate::pine::runtime::state::RuntimeState;
 use crate::pine::runtime::support::{LibraryLinkage, SecurityDataProvider};
 use crate::pine::runtime::types::RuntimeFunction;
 use crate::pine::strategy::broker::Broker;
-use crate::pine::syntax::ast::Statement;
+use crate::pine::syntax::ast::{Expression, Statement};
 use crate::pine::syntax::rename;
+use degenview_market_core::market::bucket::Grid;
 
 impl Session {
     #[allow(clippy::too_many_arguments)]
@@ -109,7 +109,8 @@ impl Session {
             || (symbol.grid != Grid::Utc && calls(&program, "timeframe.change"));
         let mut inputs = inputs;
         program.input_schema.type_values(&mut inputs);
-        let input_variables = program.input_sites.clone();
+        let input_ids = program.input_sites.clone();
+        let input_variables = input_variables(&program.statements, &input_ids);
         for input in &program.input_schema.inputs {
             inputs
                 .entry(input.id.clone())
@@ -155,6 +156,7 @@ impl Session {
                 }
                 merged
             },
+            input_ids,
             input_variables,
             linkage,
             security_data,
@@ -249,6 +251,30 @@ fn rename_locals(program: &mut CompiledProgram, kind: rename::Program, libraries
             rename_locals(library, rename::Program::Library(*libraries), libraries);
         }
     }
+}
+
+/// The variables the `input.*` calls of `statements` declare, by the names the renamed tree gives
+/// them: a local that shares an input's written name has one of its own.
+fn input_variables(
+    statements: &[Statement],
+    input_ids: &HashMap<usize, String>,
+) -> HashSet<String> {
+    let mut variables = HashSet::new();
+    for statement in statements {
+        if let Statement::Declaration {
+            name,
+            value: Expression::Call { site, .. },
+            ..
+        } = statement
+            && input_ids.contains_key(site)
+        {
+            variables.insert(name.clone());
+        }
+        for block in crate::pine::syntax::traversal::nested_blocks(statement) {
+            variables.extend(input_variables(block, input_ids));
+        }
+    }
+    variables
 }
 
 /// The builtin variable names (`low`, `time`) that `statements` declare anew anywhere: a global, a

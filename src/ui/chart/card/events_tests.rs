@@ -4,9 +4,9 @@
 use super::canvas_tests::{Drawn, Harness, gather};
 use super::snapshot_tests::{dumped, settled};
 use super::*;
-use crate::format::days_from_civil;
 use crate::model::ChartCanvas;
 use degenview_fundamentals::{CorporateActions, Day, Dividend, Payment, Split};
+use degenview_market_core::calendar::days_from_civil;
 
 const DAY_MS: i64 = 86_400_000;
 

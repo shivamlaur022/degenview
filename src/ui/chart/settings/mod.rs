@@ -17,15 +17,16 @@ use super::card::ChartCard;
 use super::settings::compare::CompareInput;
 use super::settings::templates::{TemplateAction, TemplateState};
 use crate::i18n::tr;
+use crate::model::IndicatorConfig;
 use crate::model::chart::price_scale::PriceScaleMode;
 use crate::model::pine::command::{NewScript, ScriptCommand};
-use crate::model::{DataSource, IndicatorConfig};
 use crate::store::SharedStore;
 use crate::ui::icons::Icon;
 use crate::ui::kit::sheet;
 use crate::ui::kit::{self, TabItem};
 use crate::ui::theme;
 use appearance::appearance_page;
+use degenview_market_core::DataSource;
 use eframe::egui::{self, Align, Id, Layout, Margin, Rect, Sense, Ui, Vec2, vec2};
 use indicators::indicators_page;
 use scripts::scripts_page;
@@ -67,22 +68,28 @@ impl Tab {
     ];
 
     /// The pages a chart from `source` offers: CoinMarketCap's indices take no indicators or
-    /// scripts, and only a stock has corporate events.
-    fn offered(self, source: DataSource) -> bool {
-        match self {
-            Self::Indicators | Self::Scripts | Self::Overlays => {
-                source != DataSource::CoinMarketCap
-            }
-            Self::Events => source == DataSource::Alpaca,
-            Self::Appearance | Self::Canvas => true,
+    /// compared markets, a line chart takes no scripts, and only a stock has corporate events.
+    fn for_source(source: DataSource) -> &'static [Self] {
+        if source == DataSource::CoinMarketCap {
+            &[Self::Appearance, Self::Canvas]
+        } else if !source.takes_indicators() {
+            &[
+                Self::Indicators,
+                Self::Overlays,
+                Self::Appearance,
+                Self::Canvas,
+            ]
+        } else if source == DataSource::Alpaca {
+            &Self::ALL
+        } else {
+            &[
+                Self::Indicators,
+                Self::Scripts,
+                Self::Overlays,
+                Self::Appearance,
+                Self::Canvas,
+            ]
         }
-    }
-
-    fn for_source(source: DataSource) -> Vec<Self> {
-        Self::ALL
-            .into_iter()
-            .filter(|tab| tab.offered(source))
-            .collect()
     }
 
     fn title(self) -> &'static str {
@@ -180,7 +187,7 @@ pub fn show(
             sheet::inset(ui, |ui| header(ui, &c));
             ui.add_space(16.0);
             if tabs.len() > 1 {
-                tab_bar(ui, state, &tabs);
+                tab_bar(ui, state, tabs);
                 ui.add_space(16.0);
             }
             rule(ui);

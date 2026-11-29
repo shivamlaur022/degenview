@@ -1,8 +1,8 @@
 //! The chart settings window and applying one chart's appearance to the others.
 
-use crate::model::{DataSource, InstrumentId};
 use crate::ui::chart::settings::{self, ChartSettingsAction, ChartSettingsContext};
 use crate::workspace::{ChartWorkspace, WorkspaceAction, events};
+use degenview_market_core::{DataSource, InstrumentId};
 use eframe::egui;
 
 impl ChartWorkspace {
@@ -129,8 +129,8 @@ impl ChartWorkspace {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::InstrumentId;
     use crate::workspace::test_support::empty_workspace;
+    use degenview_market_core::InstrumentId;
 
     #[test]
     #[allow(clippy::field_reassign_with_default)]

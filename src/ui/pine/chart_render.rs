@@ -12,7 +12,6 @@
 //! fills and areas, and a fan from the centroid for closed polylines, which is exact for convex and
 //! star-shaped outlines.
 
-use crate::model::Kline;
 use crate::model::chart::look::drawn_extremes;
 use crate::pine::compiler::program::VisualOutput;
 use crate::pine::outputs::{
@@ -20,6 +19,7 @@ use crate::pine::outputs::{
     MarkerOutput, MarkerShape, PlotOutput, PlotStyle, Size, TableOutput, YLocation,
 };
 use crate::pine::strategy::StrategyReport;
+use crate::ui::chart::canvas;
 use crate::ui::chart::series::{
     WICK_WIDTH, candle_half_width, snap_candle, snap_column, snap_rows,
 };
@@ -29,6 +29,7 @@ use crate::ui::pine::geometry::{
     extended_line, faded, is_visible, label_font_size, label_layout, polyline_points, rgba,
     series_index, shape_radius,
 };
+use degenview_market_core::Kline;
 use eframe::egui::{
     self, Align2, Color32, FontId, Painter, Pos2, Rect, Shape, Stroke, Vec2,
     epaint::{Mesh, Vertex, WHITE_UV},
@@ -184,7 +185,7 @@ fn stroke_path(painter: &Painter, points: &[Pos2], stroke: Stroke, dashes: &[f32
         return;
     }
     if let [dash, gap] = dashes {
-        painter.extend(Shape::dashed_line(points, stroke, *dash, *gap));
+        painter.extend(canvas::dashed(points, stroke, *dash, *gap));
     } else {
         painter.add(Shape::line(points.to_vec(), stroke));
     }
@@ -2473,10 +2474,11 @@ mod tests {
         let shapes = shapes_of(|painter| layer.draw_horizontal_lines(painter));
         assert!(!shapes.is_empty());
         for shape in shapes {
-            let Shape::LineSegment { stroke, .. } = shape else {
-                panic!("a dash is a line segment");
+            let Shape::Path(dash) = shape else {
+                panic!("a dash is a path");
             };
-            assert_eq!(stroke.color, rgba(given), "no extra fade");
+            let expected = egui::epaint::ColorMode::Solid(rgba(given));
+            assert_eq!(dash.stroke.color, expected, "no extra fade");
         }
     }
 

@@ -3,12 +3,12 @@
 use crate::clock::now_ms;
 use crate::host::fundamentals::FundamentalsHost;
 use crate::i18n::tr;
-use crate::lock::lock;
-use crate::model::InstrumentId;
 use crate::model::chart::events::new_york;
 use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordinator};
 use crate::ui::fundamentals::financials::{self, FinancialsState, Input, Place};
 use degenview_fundamentals::{Part, Priority};
+use degenview_market_core::InstrumentId;
+use degenview_market_core::lock::lock;
 use eframe::egui;
 use std::sync::{Arc, Mutex};
 

@@ -2,7 +2,6 @@
 //! tried in the preview. Ported from `PineInputsView`, `SettingsCardRow` and
 //! `ScriptPreviewInputsStore`.
 
-use crate::format::{civil_from_days, days_from_civil};
 use crate::i18n::{tr, tr_c, tr_n};
 use crate::model::pine::instance::StoredInput as Stored;
 use crate::pine::compiler::program::{InputControl, InputDefinition, InputSchema, InputValue};
@@ -12,6 +11,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::StepDirection as Direction;
 use crate::ui::settings::card;
 use crate::ui::theme;
+use degenview_market_core::calendar::{civil_from_days, days_from_civil};
 use eframe::egui::{self, Align, Color32, FontId, Id, Layout, Margin, Ui, vec2};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -250,7 +250,7 @@ fn card(
     override_value: Option<&InputValue>,
     active: bool,
 ) -> Option<InputValue> {
-    let title = input.title.clone().unwrap_or_else(|| input.id.clone());
+    let title = input.label().to_owned();
     let current = override_value.unwrap_or(&input.default_value).clone();
     let icon = match (&input.kind, &current) {
         (_, InputValue::Bool(_)) => Icon::Switch,

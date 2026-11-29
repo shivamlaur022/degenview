@@ -33,7 +33,7 @@ struct SavedContact;
 
 impl SecContact for SavedContact {
     fn contact(&self) -> Option<String> {
-        let saved = crate::lock::read(&CONTACT).clone();
+        let saved = degenview_market_core::lock::read(&CONTACT).clone();
         Some(saved)
             .filter(|contact| !contact.is_empty())
             .or_else(|| std::env::var(CONTACT_ENV).ok())
@@ -42,7 +42,7 @@ impl SecContact for SavedContact {
 
 /// Takes the saved SEC contact address, empty for none, and lets what waited for it be asked.
 pub fn set_contact(contact: &str) {
-    contact.clone_into(&mut crate::lock::write(&CONTACT));
+    contact.clone_into(&mut degenview_market_core::lock::write(&CONTACT));
     if let Some(service) = RUNNING.get() {
         service.retry();
     }

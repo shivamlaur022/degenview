@@ -17382,10 +17382,6 @@ msgstr "Превышено время ожидания"
 msgid "Timeframe"
 msgstr "Таймфрейм"
 
-#: src/pine_studio/bar.rs
-msgid "Timeframe: {description}. Choose another"
-msgstr "Таймфрейм: {description}. Выбрать другой"
-
 #: src/ui/workspace/toolbar.rs
 msgid "Timeframe: {timeframe}. Choose another"
 msgstr "Таймфрейм: {timeframe}. Выбрать другой"
@@ -22713,6 +22709,114 @@ msgstr "Будет сохранён как «{name}»."
 
 msgid "The script’s file would land outside the library."
 msgstr "Файл скрипта оказался бы вне библиотеки."
+
+msgid "Incomplete"
+msgstr "Неполные данные"
+
+msgid "Add your {venue} key in Settings to price {assets}."
+msgstr "Добавьте ключ {venue} в Настройках, чтобы получить цены для {assets}."
+
+msgid "History Unavailable"
+msgstr "История недоступна"
+
+msgid "Prices for {assets} could not be loaded, so this history leaves it out. DegenView tries again later."
+msgid_plural "Prices for {assets} could not be loaded, so this history leaves them out. DegenView tries again later."
+msgstr[0] "Не удалось загрузить цены для {assets}, поэтому эта история неполная. DegenView повторит попытку позже."
+msgstr[1] "Не удалось загрузить цены для {assets}, поэтому эта история неполная. DegenView повторит попытку позже."
+msgstr[2] "Не удалось загрузить цены для {assets}, поэтому эта история неполная. DegenView повторит попытку позже."
+
+msgid "{market} on {venue}"
+msgstr "{market} на {venue}"
+
+msgid "{venue} could not give prices for {assets}. DegenView tries again later."
+msgstr "Не удалось получить цены для {assets} от {venue}. DegenView повторит попытку позже."
+
+msgid "{venue} has no daily prices for {assets}. Remap it in Holdings."
+msgid_plural "{venue} has no daily prices for {assets}. Remap them in Holdings."
+msgstr[0] "На {venue} нет дневных цен для {assets}. Перепривязать актив можно в разделе «Активы»."
+msgstr[1] "На {venue} нет дневных цен для {assets}. Перепривязать актив можно в разделе «Активы»."
+msgstr[2] "На {venue} нет дневных цен для {assets}. Перепривязать актив можно в разделе «Активы»."
+
+msgid "{venue} refused the request for {assets}. Check your key and plan in Settings."
+msgstr "Запрос к {venue} для {assets} отклонён. Проверьте ключ и тариф в Настройках."
+
+msgid "{venue} refused the request for {assets}: it is not available in every country, and it refuses a client that asks too often. DegenView tries again later."
+msgstr "Запрос к {venue} для {assets} отклонён: сервис доступен не во всех странах и отказывает клиентам, которые обращаются слишком часто. DegenView повторит попытку позже."
+
+msgid "Prices for {assets} could only be loaded from {date} on, so this history leaves it out before then. DegenView tries again later."
+msgid_plural "Prices for {assets} could only be loaded from {date} on, so this history leaves them out before then. DegenView tries again later."
+msgstr[0] "Цены для {assets} удалось загрузить только с {date}, поэтому до этой даты эта история неполная. DegenView повторит попытку позже."
+msgstr[1] "Цены для {assets} удалось загрузить только с {date}, поэтому до этой даты эта история неполная. DegenView повторит попытку позже."
+msgstr[2] "Цены для {assets} удалось загрузить только с {date}, поэтому до этой даты эта история неполная. DegenView повторит попытку позже."
+
+msgid "{venue} has no daily prices for {assets}, so this history cannot value it."
+msgid_plural "{venue} has no daily prices for {assets}, so this history cannot value them."
+msgstr[0] "На {venue} нет дневных цен для {assets}, поэтому эта история не может оценить {assets}."
+msgstr[1] "На {venue} нет дневных цен для {assets}, поэтому эта история не может оценить {assets}."
+msgstr[2] "На {venue} нет дневных цен для {assets}, поэтому эта история не может оценить {assets}."
+
+msgid "{venue} has no prices for {assets} before {date}, so this history leaves it out before then."
+msgid_plural "{venue} has no prices for {assets} before {date}, so this history leaves them out before then."
+msgstr[0] "На {venue} нет цен для {assets} до {date}, поэтому до этой даты эта история неполная."
+msgstr[1] "На {venue} нет цен для {assets} до {date}, поэтому до этой даты эта история неполная."
+msgstr[2] "На {venue} нет цен для {assets} до {date}, поэтому до этой даты эта история неполная."
+
+msgid "Time zone"
+msgstr "Часовой пояс"
+
+msgid "Chart time zone"
+msgstr "Часовой пояс графика"
+
+msgid "Time zone shown on chart scales and tooltips."
+msgstr "Часовой пояс на шкалах и подсказках графика."
+
+msgid "Same as system"
+msgstr "Как в системе"
+
+msgid "(UTC+0) UTC"
+msgstr "(UTC+0) UTC"
+
+msgid "(UTC-8) Los Angeles"
+msgstr "(UTC-8) Лос-Анджелес"
+
+msgid "(UTC-6) Chicago"
+msgstr "(UTC-6) Чикаго"
+
+msgid "(UTC-5) New York"
+msgstr "(UTC-5) Нью-Йорк"
+
+msgid "(UTC-3) São Paulo"
+msgstr "(UTC-3) Сан-Паулу"
+
+msgid "(UTC+0) London"
+msgstr "(UTC+0) Лондон"
+
+msgid "(UTC+1) Frankfurt"
+msgstr "(UTC+1) Франкфурт"
+
+msgid "(UTC+2) Athens"
+msgstr "(UTC+2) Афины"
+
+msgid "(UTC+3) Moscow"
+msgstr "(UTC+3) Москва"
+
+msgid "(UTC+4) Dubai"
+msgstr "(UTC+4) Дубай"
+
+msgid "(UTC+5:30) Mumbai"
+msgstr "(UTC+5:30) Мумбаи"
+
+msgid "(UTC+7) Bangkok"
+msgstr "(UTC+7) Бангкок"
+
+msgid "(UTC+8) Singapore"
+msgstr "(UTC+8) Сингапур"
+
+msgid "(UTC+9) Tokyo"
+msgstr "(UTC+9) Токио"
+
+msgid "(UTC+10) Sydney"
+msgstr "(UTC+10) Сидней"
 
 #: src/ui/chart/settings/events.rs
 msgid "A D on each day the shares first trade without a dividend."

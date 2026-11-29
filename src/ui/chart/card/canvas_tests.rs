@@ -45,6 +45,14 @@ pub(super) struct Drawn {
 fn collect(shape: &Shape, out: &mut Drawn) {
     match shape {
         Shape::LineSegment { points, stroke } => out.segments.push((*points, *stroke)),
+        // A dash of a broken line is a two-point path: see `canvas::dashed`.
+        Shape::Path(path) if !path.closed && path.points.len() == 2 => {
+            if let egui::epaint::ColorMode::Solid(color) = path.stroke.color {
+                let stroke = Stroke::new(path.stroke.width, color);
+                out.segments
+                    .push(([path.points[0], path.points[1]], stroke));
+            }
+        }
         Shape::Text(text) => {
             let size = text
                 .galley
@@ -2319,7 +2327,7 @@ fn a_failed_load_with_no_candles_shows_only_the_message() {
     let mut harness = Harness::new(ChartCanvas::default());
     harness.candles.clear();
     harness.error = Some(ProviderError::refused(
-        crate::model::DataSource::Binance,
+        degenview_market_core::DataSource::Binance,
         "down",
     ));
     let (drawn, pointer) = harness.draw();
@@ -2351,7 +2359,7 @@ fn no_candles_and_no_error_draws_an_empty_chart_without_panicking() {
 fn a_failed_refresh_keeps_the_last_candles_and_adds_a_warning() {
     let mut harness = Harness::new(ChartCanvas::default());
     harness.error = Some(ProviderError::refused(
-        crate::model::DataSource::Binance,
+        degenview_market_core::DataSource::Binance,
         "timeout",
     ));
     let (drawn, pointer) = harness.draw();
@@ -2368,4 +2376,23 @@ fn a_failed_refresh_keeps_the_last_candles_and_adds_a_warning() {
         drawn.texts
     );
     assert!(pointer.rect.is_some());
+}
+
+/// A prediction market's points are not one timeframe apart, and a currency market shuts at
+/// weekends: past their data nothing is counted by the timeframe.
+#[test]
+fn only_a_series_that_follows_a_clock_is_counted_on_one_past_its_data() {
+    let mut harness = Harness::new(ChartCanvas::default());
+    for (source, counted) in [
+        (DataSource::Binance, true),
+        (DataSource::Alpaca, true),
+        (DataSource::Polymarket, false),
+        (DataSource::Kalshi, false),
+        (DataSource::CoinMarketCap, false),
+        (DataSource::Oanda, false),
+    ] {
+        harness.source = source;
+        harness.draw();
+        assert_eq!(harness.card.bar_calendar().is_some(), counted, "{source:?}");
+    }
 }
