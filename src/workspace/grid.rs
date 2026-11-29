@@ -144,7 +144,8 @@ impl ChartWorkspace {
         let Some(dragged) = dragged else {
             return;
         };
-        if ctx.input(|input| input.key_pressed(egui::Key::Escape)) {
+        // The press is spent on the drag: nothing else answers it.
+        if ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
             egui::DragAndDrop::clear_payload(ctx);
             self.grid_drag.reset();
             return;
@@ -325,6 +326,8 @@ impl ChartWorkspace {
         let mut drawing_alert: Option<(u64, f64)> = None;
         self.reconcile_setups();
         self.reconcile_selection();
+        // The point prompt floats above whatever it is drawn with: it steps aside for a sheet.
+        let sheet_up = self.sheet_over_charts();
         // The chart a script's point is being picked on answers with a crosshair.
         let asking_chart = self.script_setups.asking_chart();
         let drawing_defaults = self.drawing_templates().defaults().clone();
@@ -498,10 +501,12 @@ impl ChartWorkspace {
                                         }
                                         chart.chart.set_series_cutoff(replay_ms);
                                         chart.chart.set_timeframe(timeframe);
-                                        chart.chart.set_setup_view(ui::SetupView {
-                                            press_spent: self.over_charts.press_spent,
-                                            ..self.script_setups.view(chart_id)
-                                        });
+                                        let mut setup = self.script_setups.view(chart_id);
+                                        setup.press_spent = self.over_charts.press_spent;
+                                        if sheet_up && let Some(pick) = &mut setup.pick {
+                                            pick.prompt = None;
+                                        }
+                                        chart.chart.set_setup_view(setup);
                                         chart.chart.set_selected_indicator(selected_here);
                                         chart.chart.set_marked_script(marked_here);
                                         let countdown = chart.bar_countdown(
@@ -852,47 +857,7 @@ impl ChartWorkspace {
                     self.settings_chart = Some(chart_id);
                 }
                 ChartCommand::Indicator(chart_id, action) => {
-                    use crate::ui::chart::indicator_strip::{Action, Kind};
-                    match action {
-                        Action::OpenIndicatorSettings => {
-                            self.settings_state = ChartSettingsState::default();
-                            self.settings_chart = Some(chart_id);
-                        }
-                        Action::ConfigureScript(id, anchor) => {
-                            self.toggle_script_popover(chart_id, id, anchor);
-                        }
-                        Action::Select(kind) => self.select_indicator(chart_id, kind),
-                        Action::OpenPineLogs(id) => self.open_pine_logs(chart_id, Some(id)),
-                        Action::ConfigureOverlay(id, anchor) => {
-                            self.toggle_overlay_popover(chart_id, id, anchor);
-                        }
-                        Action::Overlay(command) => {
-                            self.apply_overlay_command(chart_id, command);
-                        }
-                        Action::ToggleVisible(Kind::Script(id)) => {
-                            self.toggle_script(chart_id, id);
-                        }
-                        Action::Add(_)
-                        | Action::Remove(_)
-                        | Action::AddScript(_)
-                        | Action::AddBundled(_)
-                        | Action::RemoveScript(_) => {
-                            self.apply_indicator_action(chart_id, &action);
-                        }
-                        _ => {
-                            if let Some(chart) = self.charts.iter_mut().find(|c| c.id == chart_id) {
-                                match action {
-                                    Action::EmaPeriod(period) => {
-                                        chart.indicators.ema_period = period
-                                    }
-                                    Action::ToggleVisible(Kind::BuiltIn(kind)) => {
-                                        kind.toggle_visible(&mut chart.indicators);
-                                    }
-                                    _ => {}
-                                }
-                            }
-                        }
-                    }
+                    self.apply_indicator_action(chart_id, &action);
                 }
                 ChartCommand::Move {
                     chart_id,

@@ -14,6 +14,7 @@ use crate::model::pine::bundled::{self, BundledIndicator};
 use crate::model::pine::command::{NewScript, ScriptChange, ScriptCommand};
 use crate::model::{BuiltIn, EMA_PERIODS, IndicatorConfig, InstrumentId, Timeframe};
 use crate::ui::chart::indicator_strip::Kind;
+use crate::ui::chart::settings::ChartSettingsState;
 use crate::ui::pine::settings_popover::{self, PineSettingsPopover};
 use crate::ui::{self};
 use crate::workspace::pine::setup::AddOutcome;
@@ -272,15 +273,15 @@ impl ChartWorkspace {
         })
     }
 
-    /// Applies an "add or take off an indicator" action from a chart's menus or the indicator
-    /// picker to `chart_id`, as one undo step. Returns whether the action was one of those and
-    /// changed the chart; every other `Action` is the caller's to handle.
+    /// Does what a chart's indicator chips, menus or the indicator picker asked for on
+    /// `chart_id`: every action there is, so none can be dropped on the way. Returns whether the
+    /// chart's indicators or scripts were added, taken off or changed, or points are being asked.
     pub fn apply_indicator_action(
         &mut self,
         chart_id: u64,
         action: &ui::chart::indicator_strip::Action,
     ) -> bool {
-        use ui::chart::indicator_strip::Action;
+        use ui::chart::indicator_strip::{Action, Kind};
         // A chart that takes no indicators (a prediction market, a gauge) can still be told to
         // take one off, to clear what an older layout left on it; adding is refused.
         let takes_indicators = self
@@ -327,7 +328,47 @@ impl ChartWorkspace {
                 self.reset_points(chart_id, *id);
                 true
             }
-            _ => false,
+            Action::ToggleVisible(Kind::Script(id)) => {
+                self.toggle_script(chart_id, *id);
+                true
+            }
+            Action::ToggleVisible(Kind::BuiltIn(kind)) => {
+                let chart = self.charts.iter_mut().find(|chart| chart.id == chart_id);
+                chart
+                    .map(|chart| kind.toggle_visible(&mut chart.indicators))
+                    .is_some()
+            }
+            Action::EmaPeriod(period) => {
+                let chart = self.charts.iter_mut().find(|chart| chart.id == chart_id);
+                chart
+                    .map(|chart| chart.indicators.ema_period = *period)
+                    .is_some()
+            }
+            Action::OpenIndicatorSettings => {
+                self.settings_state = ChartSettingsState::default();
+                self.settings_chart = Some(chart_id);
+                false
+            }
+            Action::ConfigureScript(id, anchor) => {
+                self.toggle_script_popover(chart_id, *id, *anchor);
+                false
+            }
+            Action::OpenPineLogs(id) => {
+                self.open_pine_logs(chart_id, Some(*id));
+                false
+            }
+            Action::Select(kind) => {
+                self.select_indicator(chart_id, *kind);
+                false
+            }
+            Action::ConfigureOverlay(id, anchor) => {
+                self.toggle_overlay_popover(chart_id, *id, *anchor);
+                false
+            }
+            Action::Overlay(command) => {
+                self.apply_overlay_command(chart_id, *command);
+                true
+            }
         }
     }
 
@@ -1033,7 +1074,7 @@ mod tests {
         assert!(workspace.apply_indicator_action(a, &Action::Remove(BuiltIn::Bollinger)));
         assert!(!workspace.charts[0].indicators.show_bollinger);
 
-        // Actions that are not add/remove are left to the caller; a missing chart changes nothing.
+        // Opening a window changes nothing on the chart; neither does a missing chart.
         assert!(!workspace.apply_indicator_action(a, &Action::OpenIndicatorSettings));
         assert!(!workspace.apply_indicator_action(999, &Action::Add(BuiltIn::Bollinger)));
         assert!(!workspace.apply_indicator_action(999, &Action::AddBundled(macd)));
