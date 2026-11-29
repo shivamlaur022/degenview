@@ -3875,6 +3875,30 @@ fn active_inputs(body: &str) -> crate::pine::compiler::program::InputSchema {
 }
 
 #[test]
+fn active_follows_the_input_its_block_sees_when_names_repeat() {
+    use crate::pine::compiler::program::InputValue;
+    let schema = active_inputs(
+        "use = input.bool(false, \"Global\")\n\
+         if close > 0\n    use = input.bool(true, \"Block\")\n    \
+         n = input.int(5, \"N\", active = use)\n\
+         m = input.int(6, \"M\", active = use)",
+    );
+    let active = |title: &str, values: &HashMap<String, InputValue>| {
+        let input = schema
+            .inputs
+            .iter()
+            .find(|i| i.title.as_deref() == Some(title))
+            .unwrap();
+        schema.is_active(input, values)
+    };
+    let none = HashMap::new();
+    assert!(active("N", &none), "the block's checkbox is on");
+    assert!(!active("M", &none), "the global one is off");
+    let block_off = HashMap::from([("use#2".to_owned(), InputValue::Bool(false))]);
+    assert!(!active("N", &block_off));
+}
+
+#[test]
 fn active_greys_an_input_out_by_other_inputs_and_constants() {
     use crate::pine::compiler::program::InputValue;
     use std::collections::HashMap;
