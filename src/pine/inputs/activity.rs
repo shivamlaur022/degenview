@@ -12,15 +12,19 @@ use crate::pine::compiler::program::{InputDefinition, InputValue};
 use crate::pine::runtime::value::RuntimeValue;
 use crate::pine::syntax::ast::{Argument, Expression, Literal};
 
+/// The inputs in sight where a call stands: each variable to the id of the input it declares.
+pub type Visible = HashMap<String, String>;
+
 /// The condition `argument` sets, with every constant it names replaced by its value and every
-/// input it names kept by name. None when it reads anything else (a series, a call) or does not
+/// input it names (found among `visible`) replaced by the input's id. None when it reads anything else (a series, a call) or does not
 /// come out as a bool, so it cannot be known before the script runs.
 pub fn compile(
     argument: &Argument,
     constants: &HashMap<String, RuntimeValue>,
     declared: &[InputDefinition],
+    visible: &Visible,
 ) -> Option<Expression> {
-    let condition = bind(&argument.value, constants, declared)?;
+    let condition = bind(&argument.value, constants, visible)?;
     let defaults: HashMap<String, RuntimeValue> = declared
         .iter()
         .map(|input| (input.id.clone(), runtime_value(&input.default_value)))
@@ -57,15 +61,15 @@ fn evaluate(condition: &Expression, environment: &HashMap<String, RuntimeValue>)
 fn bind(
     expression: &Expression,
     constants: &HashMap<String, RuntimeValue>,
-    declared: &[InputDefinition],
+    visible: &Visible,
 ) -> Option<Expression> {
-    let again = |inner: &Expression| bind(inner, constants, declared).map(Box::new);
+    let again = |inner: &Expression| bind(inner, constants, visible).map(Box::new);
     Some(match expression {
         Expression::Literal(Literal::Na, _) => return None,
         Expression::Literal(..) => expression.clone(),
         Expression::Identifier(name, range) => {
-            if declared.iter().any(|input| input.id == *name) {
-                expression.clone()
+            if let Some(id) = visible.get(name) {
+                Expression::Identifier(id.clone(), *range)
             } else {
                 Expression::Literal(literal(constant_value(expression, constants)?)?, *range)
             }
