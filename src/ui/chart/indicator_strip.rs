@@ -265,9 +265,11 @@ pub fn show(
     ui.spacing_mut().item_spacing.x = SPACING;
 
     if !items.is_empty() {
-        // Room for the controls of two chips, the hovered one and the selected one, kept whether
-        // or not either is there: hovering and selecting never refold the strip or push it out.
-        let budget = ui.available_width() - 2.0 * CONTROLS_RESERVE;
+        // Room for the controls of two chips, the hovered one and the selected one (of one chip
+        // where there is only one), kept whether or not either is there: hovering and selecting
+        // never refold the strip or push it out.
+        let open_at_once = items.len().min(2) as f32;
+        let budget = ui.available_width() - open_at_once * CONTROLS_RESERVE;
         let inline = items.len().min(VISIBLE_CHIP_LIMIT);
         let pill_width = |label: &str| {
             ui.painter()
