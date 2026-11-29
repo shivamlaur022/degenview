@@ -265,16 +265,8 @@ pub fn show(
     ui.spacing_mut().item_spacing.x = SPACING;
 
     if !items.is_empty() {
-        // Room for one chip's controls: the hovered chip's, or with the pointer elsewhere the
-        // selected one's, never both.
+        // Keep room for one chip's hover controls.
         let budget = ui.available_width() - CONTROLS_RESERVE;
-        // While the pointer is on the strip only the chip under it opens: a click that moves the
-        // selection then moves no chip, and the second of a double click lands where the first did.
-        let strip_id = ui.id().with(("indicator-strip", chart_id));
-        let over_strip = ui
-            .data(|data| data.get_temp::<egui::Rect>(strip_id))
-            .is_some_and(|strip| ui.rect_contains_pointer(strip.expand(SPACING)));
-        let left = ui.cursor().left();
         let inline = items.len().min(VISIBLE_CHIP_LIMIT);
         let pill_width = |label: &str| {
             ui.painter()
@@ -303,7 +295,7 @@ pub fn show(
         };
         if chips_fit {
             for item in items.iter().take(inline) {
-                chip(ui, item, card, config, chart_id, over_strip, &mut action);
+                chip(ui, item, card, config, chart_id, &mut action);
             }
             if items.len() > inline {
                 let overflow = &items[inline..];
@@ -322,9 +314,6 @@ pub fn show(
             let pill = count_pill(ui, Some(Icon::ChartLine), &label, &tooltip);
             overflow_list(ui, &pill, &items, card, config, chart_id, &mut action);
         }
-        let strip =
-            egui::Rect::from_x_y_ranges(left..=ui.min_rect().right(), ui.min_rect().y_range());
-        ui.data_mut(|data| data.insert_temp(strip_id, strip));
     }
 
     action
@@ -719,7 +708,6 @@ fn chip(
     card: &ChartCard,
     config: &IndicatorConfig,
     chart_id: u64,
-    pointer_over_strip: bool,
     action: &mut Option<Action>,
 ) {
     let id = ui.id().with(("indicator-chip", item.kind));
@@ -733,10 +721,15 @@ fn chip(
 
     let name = item.title_galley(ui, name_color(item.visible));
     let buttons = control_buttons(item);
-    // The selected chip keeps its controls once the pointer is off the strip, so the keyboard
-    // reaches them. A chip with none (a script still waiting for its inputs) never makes room.
-    let held = selected && !pointer_over_strip;
-    let controls = (hovered || popup_open || held) && !buttons.is_empty();
+    // Selecting only tints a chip: it never changes a width, so no chip moves from under a click.
+    // The keyboard gets the controls by standing on the chip, which a click never does. A chip
+    // with none (a script still waiting for its inputs) never makes room for them.
+    let keyboard = ui.memory(|memory| memory.focused()).is_some_and(|focus| {
+        focus == id.with("name")
+            || focus == id.with("remove")
+            || (0..buttons.len()).any(|index| focus == id.with(("control", index)))
+    });
+    let controls = (hovered || popup_open || keyboard) && !buttons.is_empty();
     let controls_width = if controls {
         SPACING + buttons.len() as f32 * CONTROL_SIZE + (buttons.len() - 1) as f32
     } else {
@@ -1292,56 +1285,105 @@ mod tests {
     #[test]
     fn a_double_click_on_another_chip_than_the_selected_one_opens_its_settings() {
         use crate::ui::render_tests::Screen;
+        // All along the name: a chip that slid left would put its eye under the right end.
+        for across in (-32..=32).step_by(8) {
+            let mut card = ChartCard::default();
+            // The newest chip stands leftmost: the selection is to the left of the chip clicked.
+            let clicked = card.add_pine_instance(None, "Trend Follower", "plot(close)");
+            let selected = card.add_pine_instance(None, "Squeeze Momentum", "plot(close)");
+            card.set_selected_indicator(Some(Kind::Script(selected)));
+            let config = IndicatorConfig::default();
+            let mut screen = Screen::new(egui::vec2(700.0, 120.0));
+            // Each frame here is a tenth of a second: room for those between the two clicks.
+            screen
+                .ctx
+                .options_mut(|options| options.input_options.max_double_click_delay = 1.0);
+            let mut asked = Vec::new();
+            let mut frame = |screen: &mut Screen, card: &mut ChartCard, events| {
+                let mut now = None;
+                let output = screen.run(events, |ui| {
+                    ui.horizontal(|ui| {
+                        now = show(ui, card, &config, 1);
+                    });
+                });
+                // As the workspace does with a selection.
+                if let Some(Action::Select(kind)) = &now {
+                    card.set_selected_indicator(Some(*kind));
+                }
+                asked.extend(now);
+                output
+            };
+            let name =
+                |output: &egui::FullOutput| text_pos(output, "Trend Follower").expect("the chip");
+            frame(&mut screen, &mut card, Vec::new());
+            let rest = name(&frame(&mut screen, &mut card, Vec::new()));
+            // Onto the chip, then to the spot once it has opened.
+            let moved = vec![egui::Event::PointerMoved(rest)];
+            frame(&mut screen, &mut card, moved);
+            frame(&mut screen, &mut card, Vec::new());
+            let at =
+                name(&frame(&mut screen, &mut card, Vec::new())) + egui::vec2(across as f32, 0.0);
+            let moved = vec![egui::Event::PointerMoved(at)];
+            frame(&mut screen, &mut card, moved);
+            for _ in 0..2 {
+                for pressed in [true, false] {
+                    let press = egui::Event::PointerButton {
+                        pos: at,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    };
+                    frame(&mut screen, &mut card, vec![press]);
+                }
+                // A person's second click comes frames later, on whatever stands there by then.
+                for _ in 0..2 {
+                    frame(&mut screen, &mut card, Vec::new());
+                }
+            }
+            assert_eq!(asked.len(), 2, "{across}: {asked:?}");
+            assert_eq!(asked[0], Action::Select(Kind::Script(clicked)), "{across}");
+            assert!(
+                matches!(asked[1], Action::ConfigureScript(id, _) if id == clicked),
+                "{across}: {asked:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn selecting_moves_no_chip_and_the_keyboard_opens_one_by_standing_on_it() {
+        use crate::ui::render_tests::Screen;
         let mut card = ChartCard::default();
+        // The newest chip stands leftmost: what opens it moves the older one.
+        card.add_pine_instance(None, "Trend Follower", "plot(close)");
         let first = card.add_pine_instance(None, "Squeeze Momentum", "plot(close)");
-        let second = card.add_pine_instance(None, "Trend Follower", "plot(close)");
-        card.set_selected_indicator(Some(Kind::Script(first)));
         let config = IndicatorConfig::default();
         let mut screen = Screen::new(egui::vec2(700.0, 120.0));
-        let mut asked = Vec::new();
-        let mut frame = |screen: &mut Screen, card: &mut ChartCard, events: Vec<egui::Event>| {
-            let mut now = None;
-            let output = screen.run(events, |ui| {
+        let frame = |screen: &mut Screen, card: &ChartCard, events: Vec<egui::Event>| {
+            screen.run(events, |ui| {
                 ui.horizontal(|ui| {
-                    now = show(ui, card, &config, 1);
+                    show(ui, card, &config, 1);
                 });
-            });
-            // As the workspace does with a selection.
-            if let Some(Action::Select(kind)) = &now {
-                card.set_selected_indicator(Some(*kind));
-            }
-            asked.extend(now);
-            output
+            })
         };
-        let last = frame(&mut screen, &mut card, Vec::new());
-        let name = text_pos(&last, "Trend Follower").expect("the chip");
-        frame(
-            &mut screen,
-            &mut card,
-            vec![egui::Event::PointerMoved(name)],
-        );
-        frame(&mut screen, &mut card, Vec::new());
-        // Toward the name's right end, where a chip that slid left would put its eye.
-        let last = frame(&mut screen, &mut card, Vec::new());
-        let at = text_pos(&last, "Trend Follower").expect("the chip") + egui::vec2(28.0, 0.0);
-        frame(&mut screen, &mut card, vec![egui::Event::PointerMoved(at)]);
-        for _ in 0..2 {
-            for pressed in [true, false] {
-                let press = egui::Event::PointerButton {
-                    pos: at,
-                    button: egui::PointerButton::Primary,
-                    pressed,
-                    modifiers: egui::Modifiers::NONE,
-                };
-                frame(&mut screen, &mut card, vec![press]);
-            }
-        }
-        assert_eq!(asked.len(), 2, "{asked:?}");
-        assert_eq!(asked[0], Action::Select(Kind::Script(second)));
-        assert!(
-            matches!(asked[1], Action::ConfigureScript(id, _) if id == second),
-            "{asked:?}"
-        );
+        let second = |output: &egui::FullOutput| text_pos(output, "Trend Follower").expect("chip");
+        frame(&mut screen, &card, Vec::new());
+        let rest = second(&frame(&mut screen, &card, Vec::new()));
+        card.set_selected_indicator(Some(Kind::Script(first)));
+        frame(&mut screen, &card, Vec::new());
+        assert_eq!(second(&frame(&mut screen, &card, Vec::new())), rest);
+
+        let tab = egui::Event::Key {
+            key: egui::Key::Tab,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        };
+        let opened = (0..4).any(|_| {
+            frame(&mut screen, &card, vec![tab.clone()]);
+            second(&frame(&mut screen, &card, Vec::new())).x > rest.x
+        });
+        assert!(opened, "Tab onto the first chip shows its controls");
     }
 
     #[test]

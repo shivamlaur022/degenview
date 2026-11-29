@@ -7,7 +7,7 @@ use super::super::*;
 use super::markers::{HANDLE, Surface};
 use crate::model::MagnetMode;
 use crate::pine::inputs::points::PointValue;
-use eframe::egui::{CursorIcon, Key, Modifiers, PointerButton};
+use eframe::egui::{CursorIcon, PointerButton};
 
 /// How far (points) from a line or a handle the pointer takes it.
 const REACH: f32 = 4.0;
@@ -209,8 +209,8 @@ impl ChartCard {
         };
         let point = marked.points[drag.index];
         let mut escaped = false;
-        if !drag.cancelled && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape))
-        {
+        // With ⌘ held to turn the magnet over, too: egui ends the drag on any Esc.
+        if !drag.cancelled && crate::ui::kit::focus::take_escape(ui.ctx()) {
             drag.cancelled = true;
             escaped = true;
         }
