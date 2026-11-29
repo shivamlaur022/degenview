@@ -429,6 +429,10 @@ impl ChartWorkspace {
 
     /// Draws the script popover, if one is up, and applies what it returns.
     pub(super) fn show_script_popover(&mut self, ctx: &egui::Context) {
+        // The Confirm Inputs sheet takes over: the same inputs are never edited in two places.
+        if self.script_setups.dialog_open() {
+            self.script_popover = None;
+        }
         let Some(mut popover) = self.script_popover.take() else {
             ui::chart::indicator_strip::set_open_script_popover(ctx, None);
             return;

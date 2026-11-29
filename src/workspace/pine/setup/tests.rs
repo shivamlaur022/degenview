@@ -271,3 +271,22 @@ plot(close)";
         Some(id)
     );
 }
+
+#[test]
+fn the_confirm_sheet_shuts_a_scripts_settings_popover() {
+    let (mut workspace, chart, ctx) = workspace();
+    let source = "//@version=6\nindicator(\"Len\")\nlen = input.int(14, \"Length\")\nplot(close)";
+    workspace.add_script(chart, NewScript::new(None, "Len", source));
+    let id = scripts(&workspace)[0].id;
+    let anchor = egui::Rect::from_min_size(egui::Pos2::new(100.0, 60.0), egui::vec2(40.0, 20.0));
+    workspace.toggle_script_popover(chart, id, anchor);
+    assert!(workspace.script_popover.is_some());
+
+    let asks = "//@version=6\nindicator(\"Len\")\nlen = input.int(14, \"Length\", confirm = true)\nplot(close)";
+    add(&mut workspace, chart, asks);
+    frame(&ctx, |ctx| {
+        workspace.show_script_popover(ctx);
+        workspace.show_setup_dialog(ctx);
+    });
+    assert!(workspace.script_popover.is_none());
+}
