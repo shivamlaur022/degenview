@@ -300,7 +300,7 @@ impl ChartCard {
         } = results;
         self.event_pin = events.pinned;
         self.event_hits = events.hits;
-        self.financials_requested |= events.financials;
+        self.financials_requested = events.financials.or(self.financials_requested);
         for (id, action) in pane_actions {
             self.apply_pane_action(id, action);
         }

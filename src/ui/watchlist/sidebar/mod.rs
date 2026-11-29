@@ -53,6 +53,8 @@ pub enum WatchlistAction {
         instrument: InstrumentId,
         place: Place,
     },
+    /// The button that sets up the SEC contact address.
+    OpenSecSettings,
     // Lists.
     CreateList {
         name: String,

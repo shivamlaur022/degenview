@@ -30,7 +30,8 @@ For US stocks:
 ## Financials window
 
 One window (`app/financials`), showing whichever stock was last asked for: from the chart menu's
-"Financials…" or a pinned earnings popover's "More financials".
+"Financials…", a pinned marker popover ("See all AAPL earnings", "More AAPL dividends", each at
+its page) or the watchlist summary's buttons.
 
 | Where | What |
 | --- | --- |
@@ -66,7 +67,9 @@ Under the watchlist's detail card, a US stock (an Alpaca market) is summed up
 (`ui/fundamentals/summary/`): key stats, quarterly diluted EPS, dividends with the payout ratio,
 and one statement charted over five years or quarters, with buttons into the Financials window at
 that page. The panel then scrolls and can be dragged taller; other markets keep the fixed card.
-Data is asked for only while a stock's card is drawn.
+Data is asked for only while a stock's card is drawn. With no SEC contact saved, what would come from the SEC is replaced by one
+sentence and "Set up SEC EDGAR", which opens Settings on that page; dividends, from Alpaca, still
+show.
 
 It follows TradingView's details panel (looked at for AAPL and NFLX, 2026-11-29): the order of the
 sections and the figures each statement chart draws (income: revenue, net income, net margin;
@@ -106,6 +109,8 @@ seasonals, technicals, analyst ratings, bonds and options.
 - A press on a marker neither pans nor selects what lies under it. An armed drawing tool comes
   first.
 - A popover spells out at most three events of a crowded marker; zooming in separates them.
+- Only a pinned popover has buttons. The two into the Financials window are worded and placed as
+  TradingView's (seen 2026-11-29). A split's popover has none: there is no splits page.
 
 ## What the provider does not give
 

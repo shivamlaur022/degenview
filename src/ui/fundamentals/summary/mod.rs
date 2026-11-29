@@ -11,7 +11,7 @@ use crate::ui::fundamentals::financials::{Page, Place};
 use crate::ui::fundamentals::{labels, message};
 use crate::ui::kit::{self, series_chart, size};
 use crate::ui::theme;
-use degenview_fundamentals::{PeriodKind, Slot, Statement};
+use degenview_fundamentals::{Error, PeriodKind, Slot, Statement};
 use eframe::egui::{self, Align, Id, Layout, Sense, Shape, Stroke, Ui, vec2};
 use model::{Model, Stat};
 
@@ -80,10 +80,23 @@ impl SummaryState {
     }
 }
 
-/// Draws the summary. Returns the place in the Financials window a button asked for.
-pub fn show(ui: &mut Ui, state: &mut SummaryState, input: &Input) -> Option<Place> {
+/// What a button in the summary asked for.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Asked {
+    /// The Financials window, at a page.
+    Financials(Place),
+    /// Settings, where the SEC contact address is entered.
+    SecSettings,
+}
+
+/// Draws the summary. Returns what a button asked for.
+pub fn show(ui: &mut Ui, state: &mut SummaryState, input: &Input) -> Option<Asked> {
     let snapshot = input.snapshot;
-    let mut place = None;
+    // Without an address the SEC is asked nothing: what comes from it is replaced by how to add
+    // one.
+    let unset =
+        snapshot.filings.data.is_none() && snapshot.filings.error == Some(Error::MissingContact);
+    let mut asked = None;
     egui::Frame::new()
         // The detail card above ends with its own padding.
         .inner_margin(egui::Margin {
@@ -95,8 +108,19 @@ pub fn show(ui: &mut Ui, state: &mut SummaryState, input: &Input) -> Option<Plac
             // The chooser sits above the model it changes.
             let (statement, quarterly) = (state.statement, state.quarterly);
             let model = state.model(input);
-            heading(ui, tr!("Key stats"));
-            if model.stats.is_empty() {
+            if unset {
+                heading(ui, tr!("Earnings and financials"));
+                caption(
+                    ui,
+                    tr!("Company filings come from the SEC, which asks for your email address first."),
+                );
+                if more(ui, tr!("Set up SEC EDGAR")) {
+                    asked = Some(Asked::SecSettings);
+                }
+            } else {
+                heading(ui, tr!("Key stats"));
+            }
+            if !unset && model.stats.is_empty() {
                 waiting(ui, &snapshot.facts, &snapshot.filings);
             }
             for stat in &model.stats {
@@ -117,7 +141,7 @@ pub fn show(ui: &mut Ui, state: &mut SummaryState, input: &Input) -> Option<Plac
                     |value| format!("{value:.2}"),
                 );
                 if more(ui, tr!("More info")) {
-                    place = Some(Place::page(Page::Earnings));
+                    asked = Some(Asked::Financials(Place::page(Page::Earnings)));
                 }
             }
 
@@ -135,55 +159,57 @@ pub fn show(ui: &mut Ui, state: &mut SummaryState, input: &Input) -> Option<Plac
                         row(ui, stat);
                     }
                     if more(ui, tr!("More info")) {
-                        place = Some(Place::page(Page::Dividends));
+                        asked = Some(Asked::Financials(Place::page(Page::Dividends)));
                     }
                 }
             }
 
-            ui.add_space(14.0);
-            kit::divider(ui);
-            ui.add_space(8.0);
-            let (mut chosen, mut period) = (statement, quarterly);
-            let names: Vec<String> = STATEMENTS
-                .into_iter()
-                .map(|statement| labels::statement(statement).to_owned())
-                .collect();
-            if let Some(index) = kit::menu_picker_fitted(ui, 0.0, &names, chosen, true) {
-                chosen = index;
-            }
-            ui.add_space(6.0);
-            let periods = [
-                (false, labels::period(PeriodKind::Year)),
-                (true, labels::period(PeriodKind::Quarter)),
-            ];
-            kit::segmented(ui, Id::new("summary-period"), &periods, &mut period);
-            ui.add_space(6.0);
-            if model.statement.series.is_empty() {
-                if snapshot.facts.data.is_some() {
-                    caption(ui, tr!("No figures to show"));
-                } else {
-                    waiting(ui, &snapshot.facts, &snapshot.filings);
+            if !unset {
+                ui.add_space(14.0);
+                kit::divider(ui);
+                ui.add_space(8.0);
+                let (mut chosen, mut period) = (statement, quarterly);
+                let names: Vec<String> = STATEMENTS
+                    .into_iter()
+                    .map(|statement| labels::statement(statement).to_owned())
+                    .collect();
+                if let Some(index) = kit::menu_picker_fitted(ui, 0.0, &names, chosen, true) {
+                    chosen = index;
                 }
-            } else {
-                series_chart::show(
-                    ui,
-                    Id::new("summary-statement"),
-                    &model.statement.labels,
-                    &model.statement.series,
-                    STATEMENT_HEIGHT,
-                    model::axis,
-                );
-            }
-            if snapshot.filings.data.is_some() && more(ui, tr!("More financials")) {
-                place = Some(Place::statement(chosen));
-            }
-            if (chosen, period) != (statement, quarterly) {
-                state.statement = chosen;
-                state.quarterly = period;
-                ui.ctx().request_repaint();
+                ui.add_space(6.0);
+                let periods = [
+                    (false, labels::period(PeriodKind::Year)),
+                    (true, labels::period(PeriodKind::Quarter)),
+                ];
+                kit::segmented(ui, Id::new("summary-period"), &periods, &mut period);
+                ui.add_space(6.0);
+                if model.statement.series.is_empty() {
+                    if snapshot.facts.data.is_some() {
+                        caption(ui, tr!("No figures to show"));
+                    } else {
+                        waiting(ui, &snapshot.facts, &snapshot.filings);
+                    }
+                } else {
+                    series_chart::show(
+                        ui,
+                        Id::new("summary-statement"),
+                        &model.statement.labels,
+                        &model.statement.series,
+                        STATEMENT_HEIGHT,
+                        model::axis,
+                    );
+                }
+                if snapshot.filings.data.is_some() && more(ui, tr!("More financials")) {
+                    asked = Some(Asked::Financials(Place::statement(chosen)));
+                }
+                if (chosen, period) != (statement, quarterly) {
+                    state.statement = chosen;
+                    state.quarterly = period;
+                    ui.ctx().request_repaint();
+                }
             }
         });
-    place
+    asked
 }
 
 fn heading(ui: &mut Ui, words: &str) {

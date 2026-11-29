@@ -2,7 +2,7 @@ use super::*;
 use crate::ui::fundamentals::sample::snapshot;
 use crate::ui::render_tests::{Screen, gallery_dir};
 use crate::ui::theme::{AppTheme, apply};
-use degenview_fundamentals::{CorporateActions, Dataset, Day, Snapshot};
+use degenview_fundamentals::{CorporateActions, Dataset, Day, Error, Slot, Snapshot};
 use std::sync::Arc;
 
 fn day(text: &str) -> Day {
@@ -24,7 +24,7 @@ fn draw(
     state: &mut SummaryState,
     snapshot: &Snapshot,
     events: Vec<egui::Event>,
-) -> (egui::FullOutput, Option<Place>) {
+) -> (egui::FullOutput, Option<Asked>) {
     let mut asked = None;
     let mut frame = |screen: &mut Screen, events| {
         screen.run(events, |ui| {
@@ -36,6 +36,39 @@ fn draw(
     frame(screen, Vec::new());
     let output = frame(screen, events);
     (output, asked)
+}
+
+/// Clicks the words `label` of `output`; returns what that asked for.
+fn click(
+    screen: &mut Screen,
+    state: &mut SummaryState,
+    snapshot: &Snapshot,
+    output: &egui::FullOutput,
+    label: &str,
+) -> Option<Asked> {
+    let at = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            egui::Shape::Text(text) if text.galley.text() == label => {
+                Some(text.pos + text.galley.size() / 2.0)
+            }
+            _ => None,
+        })
+        .expect("the button");
+    let pointer = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    draw(
+        screen,
+        state,
+        snapshot,
+        vec![egui::Event::PointerMoved(at), pointer(true)],
+    );
+    draw(screen, state, snapshot, vec![pointer(false)]).1
 }
 
 fn screen() -> Screen {
@@ -100,30 +133,45 @@ fn a_button_asks_for_its_page_of_the_financials_window() {
     let mut screen = screen();
     let mut state = SummaryState::default();
     let (output, _) = draw(&mut screen, &mut state, &snapshot, vec![]);
-    let at = output
-        .shapes
-        .iter()
-        .find_map(|clipped| match &clipped.shape {
-            egui::Shape::Text(text) if text.galley.text() == "More financials" => {
-                Some(text.pos + text.galley.size() / 2.0)
-            }
-            _ => None,
-        })
-        .expect("the button");
-    let click = |pressed| egui::Event::PointerButton {
-        pos: at,
-        button: egui::PointerButton::Primary,
-        pressed,
-        modifiers: egui::Modifiers::NONE,
-    };
-    draw(
+    let asked = click(
         &mut screen,
         &mut state,
         &snapshot,
-        vec![egui::Event::PointerMoved(at), click(true)],
+        &output,
+        "More financials",
     );
-    let (_, asked) = draw(&mut screen, &mut state, &snapshot, vec![click(false)]);
-    assert_eq!(asked, Some(Place::statement(0)));
+    assert_eq!(asked, Some(Asked::Financials(Place::statement(0))));
+}
+
+#[test]
+fn without_an_sec_address_it_offers_to_set_one_up() {
+    let mut snapshot = snapshot();
+    snapshot.filings = Slot {
+        data: None,
+        loading: false,
+        error: Some(Error::MissingContact),
+    };
+    snapshot.facts = Slot {
+        data: None,
+        loading: false,
+        error: Some(Error::MissingContact),
+    };
+    let mut screen = screen();
+    let mut state = SummaryState::default();
+    let (output, _) = draw(&mut screen, &mut state, &snapshot, vec![]);
+    let words = Screen::words(&output);
+    // Dividends are Alpaca's and still show; nothing that is the SEC's does.
+    assert!(words.iter().any(|word| word == "Last dividend amount"));
+    assert!(!words.iter().any(|word| word == "Key stats"));
+    assert!(!words.iter().any(|word| word == "More financials"));
+    let asked = click(
+        &mut screen,
+        &mut state,
+        &snapshot,
+        &output,
+        "Set up SEC EDGAR",
+    );
+    assert_eq!(asked, Some(Asked::SecSettings));
 }
 
 /// Pictures to look at; written when `DEGENVIEW_GALLERY_DIR` is set.

@@ -73,6 +73,8 @@ pub(super) struct WatchlistPane {
     open_in_new_tab: Option<WatchlistInstrument>,
     /// A button under the detail card asked for the Financials window.
     open_financials: Option<(InstrumentId, Place)>,
+    /// The detail card asked for the SEC settings.
+    open_sec_settings: bool,
 }
 
 impl WatchlistPane {
@@ -111,6 +113,11 @@ impl WatchlistPane {
     /// The stock and place the detail card asked the Financials window for, once.
     pub(super) fn take_financials_request(&mut self) -> Option<(InstrumentId, Place)> {
         self.open_financials.take()
+    }
+
+    /// Whether the detail card asked for the SEC settings, once.
+    pub(super) fn take_sec_settings_request(&mut self) -> bool {
+        std::mem::take(&mut self.open_sec_settings)
     }
 
     /// The market a row asked to open in a new tab, once.
@@ -244,6 +251,9 @@ impl ChartWorkspace {
                     }
                     WatchlistAction::OpenFinancials { instrument, place } => {
                         self.watchlist_pane.open_financials = Some((instrument, place));
+                    }
+                    WatchlistAction::OpenSecSettings => {
+                        self.watchlist_pane.open_sec_settings = true;
                     }
                     WatchlistAction::CreateAlert(item) => {
                         self.alerts.request(AlertRequest::market(AlertAsset::new(

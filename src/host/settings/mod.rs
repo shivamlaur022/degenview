@@ -121,6 +121,12 @@ impl SettingsHost {
         self.open = true;
     }
 
+    /// Opens Settings on the SEC EDGAR page (the watchlist's "Set up SEC EDGAR").
+    pub fn open_sec_edgar(&mut self) {
+        self.state.section = crate::ui::settings::window::SettingsSection::SecEdgar;
+        self.open = true;
+    }
+
     /// Opens Settings on the Oanda page (the symbol picker's "Set up Oanda" notice).
     pub fn open_oanda(&mut self) {
         self.state.section = crate::ui::settings::window::SettingsSection::Oanda;

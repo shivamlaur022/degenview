@@ -9,6 +9,7 @@ use crate::model::chart::events::{self, EventKind, Marker, MarkerKey};
 use crate::model::market::bucket::Calendar;
 use crate::model::market::session;
 use crate::ui::fundamentals::event_popover;
+use crate::ui::fundamentals::financials::Place;
 use crate::ui::kit::popover;
 use crate::ui::{accessibility, kit, theme};
 use degenview_fundamentals::{CompanyFilings, CorporateActions, Day};
@@ -31,8 +32,8 @@ pub(super) struct PointerOutcome {
     pub pinned: Option<MarkerKey>,
     /// Where the markers are: next frame's presses there are theirs.
     pub hits: Vec<Rect>,
-    /// "More financials" was chosen.
-    pub financials: bool,
+    /// The place in the Financials window a popover's button asked for.
+    pub financials: Option<Place>,
 }
 
 /// One marker as drawn this frame.
@@ -62,14 +63,15 @@ impl ChartCard {
         }
     }
 
-    /// Whether a popover asked for the stock's financials since this was last read.
-    pub fn take_financials_request(&mut self) -> bool {
-        std::mem::take(&mut self.financials_requested)
+    /// The place a popover asked the Financials window for since this was last read.
+    pub fn take_financials_request(&mut self) -> Option<Place> {
+        self.financials_requested.take()
     }
 
     /// What the popovers read from.
-    pub(super) fn known_events(&self) -> event_popover::Known<'_> {
+    pub(super) fn known_events<'a>(&'a self, symbol: &'a str) -> event_popover::Known<'a> {
         event_popover::Known {
+            symbol,
             actions: self.actions.as_deref(),
             company: self.company.as_deref(),
             results: &self.results,
@@ -260,7 +262,7 @@ pub(super) fn pointer(
     // Clear of the marker, which the popover's point would otherwise cover.
     let anchor = shown.rect.expand(2.0);
     let pinned = open.is_some();
-    let mut more = false;
+    let mut more = None;
     let body = |ui: &mut egui::Ui| {
         more = event_popover::body(ui, known, &shown.marker.events, newest_bar, pinned);
     };
@@ -284,8 +286,8 @@ pub(super) fn pointer(
     ) {
         outcome.pinned = None;
     }
-    if more {
-        outcome.financials = true;
+    if more.is_some() {
+        outcome.financials = more;
         // The window takes over; the popover has done its job.
         outcome.pinned = None;
     }

@@ -3768,6 +3768,11 @@ msgstr ""
 msgid "Compact stats"
 msgstr ""
 
+#: src/ui/fundamentals/summary/mod.rs
+msgid ""
+"Company filings come from the SEC, which asks for your email address first."
+msgstr ""
+
 #: src/ui/chart/settings/compare.rs
 #: src/ui/chart/settings/mod.rs
 #: src/ui/chart/symbol_picker/detail/action.rs
@@ -5877,6 +5882,10 @@ msgstr ""
 #: src/ui/fundamentals/event_popover.rs
 #: src/ui/fundamentals/financials/mod.rs
 msgid "Earnings"
+msgstr ""
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Earnings and financials"
 msgstr ""
 
 #: src/ui/settings/sec_edgar.rs
@@ -9937,7 +9946,6 @@ msgstr ""
 msgid "More cursors"
 msgstr ""
 
-#: src/ui/fundamentals/event_popover.rs
 #: src/ui/fundamentals/summary/mod.rs
 msgid "More financials"
 msgstr ""
@@ -9961,6 +9969,10 @@ msgstr ""
 #: src/ui/chart/indicator_picker/mod.rs
 #: src/ui/chart/indicator_picker/sections.rs
 msgid "More to explore"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "More {symbol} dividends"
 msgstr ""
 
 #: src/service/update/install/app_bundle.rs
@@ -14834,6 +14846,10 @@ msgstr ""
 msgid "Security"
 msgstr ""
 
+#: src/ui/fundamentals/event_popover.rs
+msgid "See all {symbol} earnings"
+msgstr ""
+
 #: src/pine_studio/drawer/intro.rs
 msgid "See how a strategy would have traded."
 msgstr ""
@@ -15124,6 +15140,10 @@ msgstr ""
 
 #: src/ui/chart/symbol_picker/notice.rs
 msgid "Set up Oanda to search forex"
+msgstr ""
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Set up SEC EDGAR"
 msgstr ""
 
 #: src/service/provider_message.rs

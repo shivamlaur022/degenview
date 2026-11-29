@@ -21546,3 +21546,23 @@ msgstr "平均成交量(30日)"
 #: src/ui/watchlist/sidebar/detail.rs
 msgid "Last update at {time}"
 msgstr "最后更新:{time}"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Company filings come from the SEC, which asks for your email address first."
+msgstr "公司文件来自 SEC,需要先填写您的电子邮箱。"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Earnings and financials"
+msgstr "财报与财务数据"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "More {symbol} dividends"
+msgstr "{symbol} 更多股息"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "See all {symbol} earnings"
+msgstr "查看 {symbol} 全部财报"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Set up SEC EDGAR"
+msgstr "设置 SEC EDGAR"

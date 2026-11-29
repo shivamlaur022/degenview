@@ -21803,3 +21803,23 @@ msgstr "Ø Volumen (30 T.)"
 #: src/ui/watchlist/sidebar/detail.rs
 msgid "Last update at {time}"
 msgstr "Zuletzt aktualisiert: {time}"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Company filings come from the SEC, which asks for your email address first."
+msgstr "Unternehmensberichte kommen von der SEC, die zuerst deine E-Mail-Adresse verlangt."
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Earnings and financials"
+msgstr "Quartalszahlen und Finanzdaten"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "More {symbol} dividends"
+msgstr "Mehr {symbol}-Dividenden"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "See all {symbol} earnings"
+msgstr "Alle {symbol}-Quartalszahlen"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Set up SEC EDGAR"
+msgstr "SEC EDGAR einrichten"

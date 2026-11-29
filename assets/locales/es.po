@@ -21741,3 +21741,23 @@ msgstr "Volumen medio (30 d)"
 #: src/ui/watchlist/sidebar/detail.rs
 msgid "Last update at {time}"
 msgstr "Última actualización: {time}"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Company filings come from the SEC, which asks for your email address first."
+msgstr "Los informes de las empresas vienen de la SEC, que pide primero tu correo electrónico."
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Earnings and financials"
+msgstr "Resultados y finanzas"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "More {symbol} dividends"
+msgstr "Más dividendos de {symbol}"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "See all {symbol} earnings"
+msgstr "Ver todos los resultados de {symbol}"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Set up SEC EDGAR"
+msgstr "Configurar SEC EDGAR"

@@ -132,6 +132,9 @@ impl DegenViewApp {
                 AppAction::OpenAlpacaSettings => {
                     self.open_settings_page(ctx, SettingsHost::open_alpaca);
                 }
+                AppAction::OpenSecSettings => {
+                    self.open_settings_page(ctx, SettingsHost::open_sec_edgar);
+                }
                 AppAction::OpenOandaSettings => {
                     self.open_settings_page(ctx, SettingsHost::open_oanda);
                 }

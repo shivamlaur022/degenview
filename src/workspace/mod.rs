@@ -95,6 +95,8 @@ pub enum WorkspaceAction {
     },
     /// The price-alert sheet's "Add in Settings".
     OpenWebhookSettings,
+    /// Open Settings on the SEC EDGAR page (the watchlist's "Set up SEC EDGAR").
+    OpenSecSettings,
     /// Open Settings on the Alpaca page (the symbol picker's "Stocks need an Alpaca key" notice).
     OpenAlpacaSettings,
     /// Open Settings on the Oanda page (the symbol picker's "Set up Oanda to search forex" notice).
@@ -730,6 +732,9 @@ impl ChartWorkspace {
         actions.extend(self.show_context_ui(&ctx, &mut lock(paper)));
         actions.extend(self.take_logs_actions());
         actions.extend(self.take_financials_requests());
+        if self.watchlist_pane.take_sec_settings_request() {
+            actions.push(WorkspaceAction::OpenSecSettings);
+        }
         self.show_replay_date_sheet(&ctx);
         actions
     }

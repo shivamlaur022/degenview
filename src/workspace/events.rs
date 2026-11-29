@@ -19,9 +19,9 @@ impl ChartWorkspace {
         self.charts
             .iter_mut()
             .filter_map(|chart| {
-                chart.chart.take_financials_request().then(|| {
+                chart.chart.take_financials_request().map(|place| {
                     let instrument = InstrumentId::new(chart.source, &chart.symbol);
-                    WorkspaceAction::OpenFinancials(instrument, None)
+                    WorkspaceAction::OpenFinancials(instrument, Some(place))
                 })
             })
             .chain(from_card)

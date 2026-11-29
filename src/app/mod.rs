@@ -79,6 +79,7 @@ enum AppAction {
     AcceptImportOffer,
     /// Open Settings on the Alpaca page.
     OpenAlpacaSettings,
+    OpenSecSettings,
     /// Open Settings on the Oanda page.
     OpenOandaSettings,
     OpenBrokerSettings,

@@ -332,6 +332,19 @@ fn gallery_of_event_markers() {
                 output = draw(&mut screen, Vec::new());
             }
             screen.save(&format!("events-{theme}-{letter}"), output);
+            // And pinned by a click, which adds its buttons.
+            let click = |pressed| egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            draw(&mut screen, vec![click(true)]);
+            let mut output = draw(&mut screen, vec![click(false)]);
+            for _ in 0..4 {
+                output = draw(&mut screen, Vec::new());
+            }
+            screen.save(&format!("events-{theme}-{letter}-pinned"), output);
             apply(&screen.ctx, AppTheme::Dark);
         }
     }
@@ -405,4 +418,52 @@ fn a_replay_does_not_know_a_release_made_after_its_newest_bar_closed() {
         let (drawn, _) = shapes_of(&mut harness);
         assert_eq!(letters(&drawn, "E").len(), shown, "{bars} bars");
     }
+}
+
+/// Pins the popover of the marker at `marker`, then clicks its button reading `label`.
+fn press_popover_button(harness: &mut Harness, marker: Pos2, label: &str) {
+    harness.pointer = Some(marker);
+    frames(harness, 2);
+    press(harness);
+    let shown = frames(harness, 4);
+    let button = shown
+        .texts
+        .iter()
+        .find(|(_, text, _)| text == label)
+        .map(|(at, _, _)| *at)
+        .unwrap_or_else(|| panic!("no button {label}"));
+    harness.pointer = Some(button + eframe::egui::vec2(4.0, 4.0));
+    frames(harness, 2);
+    press(harness);
+}
+
+#[test]
+fn a_pinned_popover_leads_to_its_page_of_the_financials() {
+    use crate::ui::fundamentals::financials::{Page, Place};
+    let (mut harness, actions) = stock(ChartCanvas::default());
+    harness
+        .card
+        .set_corporate_events(Some(Arc::new(actions)), None);
+    let marker = marker_at(&mut harness, "D");
+    harness.pointer = Some(marker);
+    let preview = frames(&mut harness, 3);
+    assert!(!says(&preview, "dividends"), "a preview takes no click");
+    // The harness draws every chart under one ticker.
+    press_popover_button(&mut harness, marker, "More BTCUSDT dividends");
+    assert_eq!(
+        harness.card.take_financials_request(),
+        Some(Place::page(Page::Dividends))
+    );
+
+    let (mut harness, _) = stock(ChartCanvas::default());
+    let company = company(&harness.candles[280]);
+    harness
+        .card
+        .set_corporate_events(None, Some(Arc::new(company)));
+    let marker = marker_at(&mut harness, "E");
+    press_popover_button(&mut harness, marker, "See all BTCUSDT earnings");
+    assert_eq!(
+        harness.card.take_financials_request(),
+        Some(Place::page(Page::Earnings))
+    );
 }

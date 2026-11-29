@@ -23486,3 +23486,23 @@ msgstr "Ср. объём (30 дн.)"
 #: src/ui/watchlist/sidebar/detail.rs
 msgid "Last update at {time}"
 msgstr "Обновлено: {time}"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Company filings come from the SEC, which asks for your email address first."
+msgstr "Отчёты компаний приходят из SEC, которая сначала требует ваш адрес эл. почты."
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Earnings and financials"
+msgstr "Отчётность и финансы"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "More {symbol} dividends"
+msgstr "Все дивиденды {symbol}"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "See all {symbol} earnings"
+msgstr "Все отчёты {symbol}"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Set up SEC EDGAR"
+msgstr "Настроить SEC EDGAR"

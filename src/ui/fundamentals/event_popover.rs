@@ -3,6 +3,7 @@
 use crate::i18n::{tr, tr_n};
 use crate::model::chart::events::{EventKind, EventRef, new_york, text};
 use crate::model::market::session;
+use crate::ui::fundamentals::financials::{Page, Place};
 use crate::ui::fundamentals::{date, labels, link};
 use crate::ui::{kit, theme};
 use degenview_fundamentals::{
@@ -21,6 +22,8 @@ const MAX_SHOWN: usize = 3;
 /// What the events of a marker are read from.
 #[derive(Clone, Copy)]
 pub struct Known<'a> {
+    /// The market's ticker, as the buttons name it.
+    pub symbol: &'a str,
     pub actions: Option<&'a CorporateActions>,
     pub company: Option<&'a CompanyFilings>,
     pub results: &'a [ResultsRelease],
@@ -28,14 +31,14 @@ pub struct Known<'a> {
 
 /// The body for a marker's `events`. `newest_bar` is the New York date of the chart's last bar:
 /// an event after it is still to come. Only a `pinned` popover can be clicked, so only it offers
-/// links. Returns whether "More financials" was chosen.
+/// links and the buttons into the Financials window. Returns the place there one asked for.
 pub fn body(
     ui: &mut Ui,
     known: &Known,
     events: &[EventRef],
     newest_bar: Day,
     pinned: bool,
-) -> bool {
+) -> Option<Place> {
     for (at, event) in events.iter().rev().take(MAX_SHOWN).enumerate() {
         if at > 0 {
             ui.add_space(8.0);
@@ -80,12 +83,28 @@ pub fn body(
             theme::text_secondary(),
         ));
     }
-    let results = events.iter().any(|e| e.kind == EventKind::Earnings);
-    if !(pinned && results && known.company.is_some()) {
-        return false;
+    if !pinned {
+        return None;
     }
-    ui.add_space(8.0);
-    kit::sheet_button(ui, tr!("More financials"), false, true).clicked()
+    let shows = |kind| events.iter().any(|event| event.kind == kind);
+    let symbol = known.symbol;
+    let mut place = None;
+    // Earnings need the company: without one the page they would open has nothing to list.
+    if shows(EventKind::Earnings) && known.company.is_some() {
+        ui.add_space(8.0);
+        let label = tr!("See all {symbol} earnings", symbol = symbol);
+        if kit::sheet_button(ui, &label, false, true).clicked() {
+            place = Some(Place::page(Page::Earnings));
+        }
+    }
+    if shows(EventKind::Dividend) {
+        ui.add_space(8.0);
+        let label = tr!("More {symbol} dividends", symbol = symbol);
+        if kit::sheet_button(ui, &label, false, true).clicked() {
+            place = Some(Place::page(Page::Dividends));
+        }
+    }
+    place
 }
 
 fn title(ui: &mut Ui, name: &str, upcoming: bool) {

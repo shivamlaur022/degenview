@@ -130,11 +130,17 @@ pub(super) fn show(
                     price: quote.and_then(|quote| quote.last).map(|last| (last, "USD")),
                     today: input.today,
                 };
-                if let Some(place) = summary::show(ui, &mut state.summary, &wanted) {
-                    actions.push(WatchlistAction::OpenFinancials {
-                        instrument: item.instrument.clone(),
-                        place,
-                    });
+                match summary::show(ui, &mut state.summary, &wanted) {
+                    Some(summary::Asked::Financials(place)) => {
+                        actions.push(WatchlistAction::OpenFinancials {
+                            instrument: item.instrument.clone(),
+                            place,
+                        });
+                    }
+                    Some(summary::Asked::SecSettings) => {
+                        actions.push(WatchlistAction::OpenSecSettings);
+                    }
+                    None => {}
                 }
             });
     });
