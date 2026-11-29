@@ -52,7 +52,6 @@ fn a_stock_is_summed_up_from_what_the_providers_give() {
     );
     let words = Screen::words(&output);
     for expected in [
-        "Electronic Computers",
         "Key stats",
         "Last earnings report",
         "Market capitalization",

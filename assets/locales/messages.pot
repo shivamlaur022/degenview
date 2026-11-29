@@ -1955,6 +1955,10 @@ msgstr ""
 msgid "Avg trade"
 msgstr ""
 
+#: src/ui/watchlist/sidebar/detail.rs
+msgid "Avg. volume (30D)"
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid "Awesome Oscillator"
 msgstr ""
@@ -8115,10 +8119,6 @@ msgstr ""
 msgid "In Pine Studio"
 msgstr ""
 
-#: src/ui/watchlist/sidebar/detail.rs
-msgid "In lists"
-msgstr ""
-
 #: src/ui/portfolio/statistics/win_rate.rs
 msgid "In profit"
 msgstr ""
@@ -8701,6 +8701,10 @@ msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid "Last synced"
+msgstr ""
+
+#: src/ui/watchlist/sidebar/detail.rs
+msgid "Last update at {time}"
 msgstr ""
 
 #: src/ui/chart/settings/overlay.rs
@@ -15878,7 +15882,6 @@ msgstr ""
 #: src/ui/settings/sync.rs
 #: src/ui/settings/window.rs
 #: src/ui/trade/tables.rs
-#: src/ui/watchlist/sidebar/detail.rs
 msgid "Status"
 msgstr ""
 
@@ -16223,7 +16226,6 @@ msgstr ""
 #: src/ui/chart/symbol_picker/results.rs
 #: src/ui/paper/tables.rs
 #: src/ui/watchlist/rows.rs
-#: src/ui/watchlist/sidebar/detail.rs
 #: src/ui/window/tab_link_menu/mod.rs
 msgid "Symbol"
 msgstr ""
@@ -18767,10 +18769,6 @@ msgstr ""
 
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Update “{name}”?"
-msgstr ""
-
-#: src/ui/watchlist/sidebar/detail.rs
-msgid "Updated"
 msgstr ""
 
 #: src/ui/chart/settings/templates/mod.rs
@@ -21614,7 +21612,6 @@ msgstr ""
 
 #: src/pine_studio/drawer/figures.rs
 #: src/ui/chart/session_stats_view/parts.rs
-#: src/ui/watchlist/sidebar/detail.rs
 msgid "{label}: {value}"
 msgstr ""
 

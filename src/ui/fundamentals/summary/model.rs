@@ -36,7 +36,6 @@ pub struct Dividends {
 
 #[derive(Default)]
 pub struct Model {
-    pub industry: Option<String>,
     /// Empty until the company's figures are known.
     pub stats: Vec<Stat>,
     pub earnings: Chart,
@@ -61,9 +60,6 @@ impl Model {
         let facts = input.snapshot.facts.data.as_ref().map(|d| &*d.value);
         let actions = input.snapshot.actions.data.as_ref().map(|d| &*d.value);
         Self {
-            industry: company
-                .and_then(|company| company.industry.as_ref())
-                .map(|(_, name)| name.clone()),
             stats: company
                 .zip(facts)
                 .map_or_else(Vec::new, |(company, facts)| {

@@ -7231,10 +7231,6 @@ msgid ""
 "In Account Management, open Personal Access Tokens and generate a token."
 msgstr "Öffne in der Kontoverwaltung den Bereich für persönliche Zugriffstoken und erstelle ein Token."
 
-#: src/ui/watchlist/sidebar/detail.rs
-msgid "In lists"
-msgstr "In Listen"
-
 #: src/ui/portfolio/statistics/win_rate.rs
 msgid "In profit"
 msgstr "Im Gewinn"
@@ -16657,10 +16653,6 @@ msgstr "Update auf DegenView {version}"
 msgid "Update “{name}”?"
 msgstr "„{name}“ aktualisieren?"
 
-#: src/ui/watchlist/sidebar/detail.rs
-msgid "Updated"
-msgstr "Aktualisiert"
-
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Updated {time}"
 msgstr "Aktualisiert: {time}"
@@ -21803,3 +21795,11 @@ msgstr "Mehr Infos"
 #: src/ui/fundamentals/summary/mod.rs
 msgid "Payout ratio (TTM)"
 msgstr "Ausschüttungsquote (TTM)"
+
+#: src/ui/watchlist/sidebar/detail.rs
+msgid "Avg. volume (30D)"
+msgstr "Ø Volumen (30 T.)"
+
+#: src/ui/watchlist/sidebar/detail.rs
+msgid "Last update at {time}"
+msgstr "Zuletzt aktualisiert: {time}"

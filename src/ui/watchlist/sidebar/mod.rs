@@ -7,7 +7,7 @@
 
 use crate::i18n::tr;
 use crate::model::InstrumentId;
-use crate::model::market::trend::Trend;
+use crate::model::market::trend::{DayVolume, Trend};
 use crate::model::watchlist;
 use crate::model::watchlist::layout::{Filter, Flags, Row};
 use crate::model::watchlist::quote::WatchlistQuote;
@@ -169,6 +169,8 @@ pub struct WatchlistSidebarInput<'a> {
     pub fundamentals: &'a dyn Fn(&InstrumentId) -> Option<Snapshot>,
     /// The date in New York.
     pub today: Day,
+    /// The market's newest daily volume and its average, once read.
+    pub volume: &'a dyn Fn(&InstrumentId) -> Option<DayVolume>,
 }
 
 #[derive(Clone, Debug)]
@@ -238,6 +240,8 @@ pub struct WatchlistSidebarState {
     shows_detail: bool,
     /// The fundamentals under the detail card.
     summary: SummaryState,
+    /// The market the detail card drew this frame, for the volume feed.
+    detail_demand: Option<InstrumentId>,
     drag: Option<Drag>,
     synced_focus: Option<String>,
     synced_list: Option<EntryId>,
@@ -266,6 +270,7 @@ impl Default for WatchlistSidebarState {
             // The detail card under the rows is on until the user hides it.
             shows_detail: true,
             summary: SummaryState::default(),
+            detail_demand: None,
             drag: None,
             synced_focus: None,
             synced_list: None,
@@ -332,6 +337,11 @@ impl WatchlistSidebarState {
         &self.demand
     }
 
+    /// The market whose daily candles the detail card drawn last frame needs, for its volume.
+    pub fn detail_demand(&self) -> Option<&InstrumentId> {
+        self.detail_demand.as_ref()
+    }
+
     /// Markets whose month of closes the rows drawn this frame chart; none when the chart is off.
     pub fn trend_demand(&self) -> &[InstrumentId] {
         if self.demands_trends {
@@ -388,6 +398,7 @@ pub fn show(
     }
     state.demand.clear();
     state.demands_trends = false;
+    state.detail_demand = None;
     state.filter_blurred = false;
     let list = state.resolved(input.lists);
 

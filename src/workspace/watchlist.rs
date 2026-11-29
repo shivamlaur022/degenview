@@ -172,7 +172,9 @@ impl ChartWorkspace {
                 let parts = [Part::Actions, Part::Filings, Part::Facts];
                 host.and_then(|host| host.view(ctx, id, &parts, Priority::Interactive))
             };
+            let volume = |id: &InstrumentId| crate::service::month_trends().volume(&id.key());
             let input = WatchlistSidebarInput {
+                volume: &volume,
                 fundamentals: &fundamentals,
                 today: new_york(crate::clock::now_ms()).0,
                 lists,
@@ -197,10 +199,15 @@ impl ChartWorkspace {
             true,
         );
         let repaint = ctx.clone();
+        let arrived: Arc<dyn Fn() + Send + Sync> = Arc::new(move || repaint.request_repaint());
         crate::service::month_trends().request(
             self.watchlist_pane.sidebar.trend_demand(),
-            Arc::new(move || repaint.request_repaint()),
+            Arc::clone(&arrived),
         );
+        // The card's volume comes from the same daily candles as a row's chart.
+        if let Some(market) = self.watchlist_pane.sidebar.detail_demand() {
+            crate::service::month_trends().request(std::slice::from_ref(market), arrived);
+        }
         self.apply_watchlist_actions(actions, ctx);
     }
 

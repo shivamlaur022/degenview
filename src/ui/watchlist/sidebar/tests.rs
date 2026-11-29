@@ -1,11 +1,12 @@
 use super::content::insertion_index;
-use super::detail::{detail_height, detail_panel};
+use super::detail::{CardFacts, detail_height, detail_panel};
 use super::header::list_selector;
 use super::menus::{MENU_WIDTH, SUBMENU_WIDTH};
 use super::modals::{PROMPT_WIDTH, prompt_window};
 use super::*;
 use crate::model::DataSource;
 use crate::model::InstrumentId;
+use crate::model::market::trend::DayVolume;
 use crate::model::watchlist::layout::Flags;
 use crate::model::watchlist::quote::WatchlistQuote;
 use crate::model::watchlist::{EntryId, Watchlist, WatchlistInstrument};
@@ -244,6 +245,7 @@ impl SelectorRig {
         let flags = Flags::default();
         let quote = |_: &InstrumentId| None;
         let input = WatchlistSidebarInput {
+            volume: &|_| None,
             fundamentals: &|_| None,
             today: crate::model::chart::events::new_york(0).0,
             lists: &self.lists,
@@ -339,6 +341,7 @@ fn show_frame(
     let flags = Flags::default();
     let quote = |_: &InstrumentId| None;
     let input = WatchlistSidebarInput {
+        volume: &|_| None,
         fundamentals: &|_| None,
         today: crate::model::chart::events::new_york(0).0,
         lists,
@@ -492,6 +495,7 @@ fn show_under_modal(
     let flags = Flags::default();
     let quote = |_: &InstrumentId| None;
     let input = WatchlistSidebarInput {
+        volume: &|_| None,
         fundamentals: &|_| None,
         today: crate::model::chart::events::new_york(0).0,
         lists,
@@ -573,20 +577,15 @@ fn the_detail_card_is_on_by_default() {
     assert!(WatchlistSidebarState::default().shows_detail);
 }
 
-/// Draws the detail card for a Binance market, with `quote`; returns the height it took.
-fn detail_card_height(quote: Option<WatchlistQuote>) -> f32 {
+/// Draws the detail card for a Binance market with `facts`; returns the height it took.
+fn detail_card_height(facts: &CardFacts) -> f32 {
     let mut list = Watchlist::new("L");
-    let btc = item("BTCUSDT");
-    let id = btc.id;
-    list.add(btc, None).unwrap();
+    list.add(item("BTCUSDT"), None).unwrap();
     let lists = vec![list];
-    let state = WatchlistSidebarState {
-        selected_entry: Some(id),
-        ..Default::default()
-    };
     let flags = Flags::default();
-    let lookup = |_: &InstrumentId| quote.clone();
+    let lookup = |_: &InstrumentId| facts.quote.clone();
     let input = WatchlistSidebarInput {
+        volume: &|_| None,
         fundamentals: &|_| None,
         today: crate::model::chart::events::new_york(0).0,
         lists: &lists,
@@ -606,7 +605,8 @@ fn detail_card_height(quote: Option<WatchlistQuote>) -> f32 {
             ..Default::default()
         },
         |ui| {
-            detail_panel(ui, &state, &input, &lists[0]);
+            let row = lists[0].instruments().next().expect("a row");
+            detail_panel(ui, &input, &lists[0], row, facts);
             height = ui.min_rect().height();
         },
     );
@@ -615,13 +615,29 @@ fn detail_card_height(quote: Option<WatchlistQuote>) -> f32 {
 }
 
 #[test]
-fn the_detail_card_is_as_tall_as_it_says_whatever_the_quote_holds() {
-    let plain = detail_card_height(None);
-    assert_eq!(plain, detail_height(None));
-    let noted = WatchlistQuote::unsupported(Some("Delayed by the provider".to_owned()));
-    let with_note = detail_card_height(Some(noted.clone()));
-    assert_eq!(with_note, detail_height(Some(&noted)));
-    assert!(with_note > plain, "a note takes a band of its own");
+fn the_detail_card_is_as_tall_as_it_says_whatever_it_holds() {
+    let bare = CardFacts {
+        quote: None,
+        company: None,
+        industry: None,
+        volume: None,
+    };
+    let plain = detail_card_height(&bare);
+    assert_eq!(plain, detail_height(&bare));
+    let full = CardFacts {
+        quote: Some(WatchlistQuote::unsupported(Some(
+            "Delayed by the provider".to_owned(),
+        ))),
+        company: None,
+        industry: Some("Electronic Computers".to_owned()),
+        volume: Some(DayVolume {
+            latest: 22_680_000.0,
+            average: 47_480_000.0,
+        }),
+    };
+    let tall = detail_card_height(&full);
+    assert_eq!(tall, detail_height(&full));
+    assert!(tall > plain, "each fact takes a band of its own");
 }
 
 /// The words the sidebar paints with `symbol` of `source` highlighted and fundamentals on offer
@@ -633,11 +649,23 @@ fn words_with_highlight(source: DataSource, symbol: &str) -> Vec<String> {
     list.add(row, None).unwrap();
     let lists = vec![list];
     let flags = Flags::default();
-    let quote = |_: &InstrumentId| None;
+    let quote = |_: &InstrumentId| {
+        let mut quote = WatchlistQuote::unsupported(None);
+        quote.last = Some(358.54);
+        quote.timestamp_ms = Some(1_795_816_740_000);
+        Some(quote)
+    };
+    let volume = |_: &InstrumentId| {
+        Some(DayVolume {
+            latest: 22_680_000.0,
+            average: 47_480_000.0,
+        })
+    };
     let fundamentals = |id: &InstrumentId| {
         (id.source == DataSource::Alpaca).then(crate::ui::fundamentals::sample::snapshot)
     };
     let input = WatchlistSidebarInput {
+        volume: &volume,
         fundamentals: &fundamentals,
         today: "2026-02-02".parse().expect("a date"),
         lists: &lists,
@@ -669,6 +697,16 @@ fn only_a_stock_has_fundamentals_under_its_card() {
     let says = |words: &[String], wanted: &str| words.iter().any(|word| word == wanted);
     let stock = words_with_highlight(DataSource::Alpaca, "AAPL");
     assert!(says(&stock, "Key stats"));
+    // The card: the industry under the name, volume against its average, no list chips.
+    for expected in [
+        "Electronic Computers",
+        "22.68 M",
+        "47.48 M",
+        "Avg. volume (30D)",
+    ] {
+        assert!(says(&stock, expected), "{expected}");
+    }
+    assert!(!says(&stock, "IN LISTS"));
     let crypto = words_with_highlight(DataSource::Binance, "BTCUSDT");
     assert!(!says(&crypto, "Key stats"));
 }

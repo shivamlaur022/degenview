@@ -85,16 +85,16 @@ pub fn show(ui: &mut Ui, state: &mut SummaryState, input: &Input) -> Option<Plac
     let snapshot = input.snapshot;
     let mut place = None;
     egui::Frame::new()
-        .inner_margin(egui::Margin::same(PAD as i8))
+        // The detail card above ends with its own padding.
+        .inner_margin(egui::Margin {
+            top: 0,
+            ..egui::Margin::same(PAD as i8)
+        })
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             // The chooser sits above the model it changes.
             let (statement, quarterly) = (state.statement, state.quarterly);
             let model = state.model(input);
-            if let Some(industry) = &model.industry {
-                caption(ui, industry);
-            }
-
             heading(ui, tr!("Key stats"));
             if model.stats.is_empty() {
                 waiting(ui, &snapshot.facts, &snapshot.filings);
