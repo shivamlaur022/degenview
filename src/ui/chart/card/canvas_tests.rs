@@ -100,6 +100,8 @@ pub(super) struct Harness {
     pub(super) button: Option<bool>,
     /// The next frame presses and lets go of `held_button` at once, as a trackpad's tap does.
     pub(super) tap: bool,
+    /// The tap is a finger's: nothing is left hovering once it lifts.
+    pub(super) finger: bool,
     /// The button `button` presses: the primary one unless a test says otherwise.
     pub(super) held_button: egui::PointerButton,
     /// The window's size; `SIZE` unless a test wants a narrower chart.
@@ -130,6 +132,7 @@ impl Harness {
             sent: None,
             button: None,
             tap: false,
+            finger: false,
             held_button: egui::PointerButton::Primary,
             size: SIZE,
             cursor: egui::CursorIcon::Default,
@@ -179,6 +182,15 @@ impl Harness {
             ..Default::default()
         };
         self.sent = self.pointer;
+        let mut input = input;
+        let lifted = |event: &egui::Event| {
+            matches!(event, egui::Event::PointerButton { pressed: false, .. })
+        };
+        if self.finger && input.events.iter().any(lifted) {
+            // As egui-winit reports the end of a touch.
+            input.events.push(egui::Event::PointerGone);
+            self.sent = None;
+        }
         let mut pointer = ChartPointer::default();
         let source = self.source;
         let picking = self.picking;

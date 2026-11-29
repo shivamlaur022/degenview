@@ -332,3 +332,32 @@ fn opening_a_scripts_settings_lets_go_of_the_selected_drawing() {
     assert!(window.workspace.tools.selection().is_none());
     assert_eq!(window.workspace.marked_script(window.chart), Some(id));
 }
+
+/// Through the real menu: the item once reached no handler at all.
+#[test]
+fn reset_points_in_a_chips_menu_asks_for_the_points_again() {
+    let mut window = Window::new();
+    window.add(RANGE);
+    window.click(PLOT);
+    window.click(PLOT + vec2(220.0, -60.0));
+    let before = window.scripts()[0].input_values();
+
+    let chip = window.at("Script");
+    window.hover(chip);
+    for pressed in [true, false] {
+        window.frame(vec![Event::PointerButton {
+            pos: chip,
+            button: PointerButton::Secondary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        }]);
+    }
+    window.settle();
+    let item = window.at("Reset points…");
+    window.click(item);
+    assert!(window.shows("Set the “start” time and price"));
+
+    window.click(PLOT + vec2(-120.0, 40.0));
+    window.click(PLOT + vec2(100.0, 40.0));
+    assert_ne!(window.scripts()[0].input_values(), before);
+}

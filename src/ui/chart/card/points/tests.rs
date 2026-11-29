@@ -526,3 +526,14 @@ fn a_tap_within_one_frame_on_a_marked_line_is_the_points_too() {
     assert!(!pointer.clicked, "a click that would deselect the script");
     assert_eq!(harness.card.take_point_moves(), []);
 }
+
+#[test]
+fn a_fingers_tap_picks_a_point() {
+    let mut harness = picking();
+    let at = harness.card.probe.expect("a plot").plot.center();
+    harness.pointer = Some(at);
+    harness.finger = true;
+    harness.tap = true;
+    harness.frame();
+    assert_eq!(picked(&mut harness).len(), 1);
+}

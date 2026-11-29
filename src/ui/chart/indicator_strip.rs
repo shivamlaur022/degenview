@@ -265,11 +265,16 @@ pub fn show(
     ui.spacing_mut().item_spacing.x = SPACING;
 
     if !items.is_empty() {
-        // Room for the controls of two chips, the hovered one and the selected one (of one chip
-        // where there is only one), kept whether or not either is there: hovering and selecting
-        // never refold the strip or push it out.
-        let open_at_once = items.len().min(2) as f32;
-        let budget = ui.available_width() - open_at_once * CONTROLS_RESERVE;
+        // Room for one chip's controls: the hovered chip's, or with the pointer elsewhere the
+        // selected one's, never both.
+        let budget = ui.available_width() - CONTROLS_RESERVE;
+        // While the pointer is on the strip only the chip under it opens: a click that moves the
+        // selection then moves no chip, and the second of a double click lands where the first did.
+        let strip_id = ui.id().with(("indicator-strip", chart_id));
+        let over_strip = ui
+            .data(|data| data.get_temp::<egui::Rect>(strip_id))
+            .is_some_and(|strip| ui.rect_contains_pointer(strip.expand(SPACING)));
+        let left = ui.cursor().left();
         let inline = items.len().min(VISIBLE_CHIP_LIMIT);
         let pill_width = |label: &str| {
             ui.painter()
@@ -298,7 +303,7 @@ pub fn show(
         };
         if chips_fit {
             for item in items.iter().take(inline) {
-                chip(ui, item, card, config, chart_id, &mut action);
+                chip(ui, item, card, config, chart_id, over_strip, &mut action);
             }
             if items.len() > inline {
                 let overflow = &items[inline..];
@@ -317,6 +322,9 @@ pub fn show(
             let pill = count_pill(ui, Some(Icon::ChartLine), &label, &tooltip);
             overflow_list(ui, &pill, &items, card, config, chart_id, &mut action);
         }
+        let strip =
+            egui::Rect::from_x_y_ranges(left..=ui.min_rect().right(), ui.min_rect().y_range());
+        ui.data_mut(|data| data.insert_temp(strip_id, strip));
     }
 
     action
@@ -707,6 +715,7 @@ fn chip(
     card: &ChartCard,
     config: &IndicatorConfig,
     chart_id: u64,
+    pointer_over_strip: bool,
     action: &mut Option<Action>,
 ) {
     let id = ui.id().with(("indicator-chip", item.kind));
@@ -720,9 +729,10 @@ fn chip(
 
     let name = item.title_galley(ui, name_color(item.visible));
     let buttons = control_buttons(item);
-    // The selected chip keeps its controls, so the keyboard reaches them. A chip with none (a
-    // script still waiting for its inputs) never makes room for them.
-    let controls = (hovered || popup_open || selected) && !buttons.is_empty();
+    // The selected chip keeps its controls once the pointer is off the strip, so the keyboard
+    // reaches them. A chip with none (a script still waiting for its inputs) never makes room.
+    let held = selected && !pointer_over_strip;
+    let controls = (hovered || popup_open || held) && !buttons.is_empty();
     let controls_width = if controls {
         SPACING + buttons.len() as f32 * CONTROL_SIZE + (buttons.len() - 1) as f32
     } else {
@@ -1273,6 +1283,61 @@ mod tests {
             }
             assert!(past <= 0.5, "{width}: {past} past its room");
         }
+    }
+
+    #[test]
+    fn a_double_click_on_another_chip_than_the_selected_one_opens_its_settings() {
+        use crate::ui::render_tests::Screen;
+        let mut card = ChartCard::default();
+        let first = card.add_pine_instance(None, "Squeeze Momentum", "plot(close)");
+        let second = card.add_pine_instance(None, "Trend Follower", "plot(close)");
+        card.set_selected_indicator(Some(Kind::Script(first)));
+        let config = IndicatorConfig::default();
+        let mut screen = Screen::new(egui::vec2(700.0, 120.0));
+        let mut asked = Vec::new();
+        let mut frame = |screen: &mut Screen, card: &mut ChartCard, events: Vec<egui::Event>| {
+            let mut now = None;
+            let output = screen.run(events, |ui| {
+                ui.horizontal(|ui| {
+                    now = show(ui, card, &config, 1);
+                });
+            });
+            // As the workspace does with a selection.
+            if let Some(Action::Select(kind)) = &now {
+                card.set_selected_indicator(Some(*kind));
+            }
+            asked.extend(now);
+            output
+        };
+        let last = frame(&mut screen, &mut card, Vec::new());
+        let name = text_pos(&last, "Trend Follower").expect("the chip");
+        frame(
+            &mut screen,
+            &mut card,
+            vec![egui::Event::PointerMoved(name)],
+        );
+        frame(&mut screen, &mut card, Vec::new());
+        // Toward the name's right end, where a chip that slid left would put its eye.
+        let last = frame(&mut screen, &mut card, Vec::new());
+        let at = text_pos(&last, "Trend Follower").expect("the chip") + egui::vec2(28.0, 0.0);
+        frame(&mut screen, &mut card, vec![egui::Event::PointerMoved(at)]);
+        for _ in 0..2 {
+            for pressed in [true, false] {
+                let press = egui::Event::PointerButton {
+                    pos: at,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                };
+                frame(&mut screen, &mut card, vec![press]);
+            }
+        }
+        assert_eq!(asked.len(), 2, "{asked:?}");
+        assert_eq!(asked[0], Action::Select(Kind::Script(second)));
+        assert!(
+            matches!(asked[1], Action::ConfigureScript(id, _) if id == second),
+            "{asked:?}"
+        );
     }
 
     #[test]
