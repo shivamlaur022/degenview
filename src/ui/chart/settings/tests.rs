@@ -56,6 +56,9 @@ fn coinmarketcap_charts_offer_only_the_pages_that_apply_to_them() {
         &[Tab::Appearance, Tab::Canvas]
     );
     assert_eq!(Tab::for_source(DataSource::Binance), &Tab::ALL);
+    // A prediction market draws a line: there is nothing for a script to run over.
+    assert!(!Tab::for_source(DataSource::Polymarket).contains(&Tab::Scripts));
+    assert!(!Tab::for_source(DataSource::Kalshi).contains(&Tab::Scripts));
 }
 
 #[test]

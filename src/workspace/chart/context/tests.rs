@@ -663,7 +663,7 @@ fn indicator_history_and_drawing_history_share_one_stack_in_order() {
     rig.workspace
         .apply_drawing_commands(chart, vec![DrawingCommand::Add(rectangle(1, 0))]);
     BuiltIn::Ema.set_applied(&mut rig.chart_mut(chart).indicators, true);
-    rig.workspace.remember_indicators(chart);
+    rig.workspace.remember_built_ins(chart);
     BuiltIn::Ema.set_applied(&mut rig.chart_mut(chart).indicators, false);
     rig.workspace.undo(&rig.ctx);
     assert!(BuiltIn::Ema.applied(&rig.chart_mut(chart).indicators));
