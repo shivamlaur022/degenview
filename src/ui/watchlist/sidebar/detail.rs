@@ -1,12 +1,14 @@
-//! The detail card under the rows: the selected market's price, tiles, lists and note.
+//! The detail card under the rows: the selected market's price, tiles, lists and note, and for a
+//! stock its fundamentals below them.
 
-use super::{WatchlistSidebarInput, WatchlistSidebarState};
+use super::{WatchlistAction, WatchlistSidebarInput, WatchlistSidebarState};
 
 use crate::i18n::tr;
 use crate::model::watchlist;
 use crate::model::watchlist::quote::WatchlistQuote;
 use crate::model::watchlist::quote::{Direction, Freshness};
 use crate::model::watchlist::{Watchlist, WatchlistFlag};
+use crate::ui::fundamentals::summary;
 use crate::ui::icons::{self, Icon};
 use crate::ui::kit;
 use crate::ui::kit::source_logo;
@@ -23,6 +25,67 @@ const DETAIL_LISTS: f32 = 22.0;
 const DETAIL_NOTE: f32 = 28.0;
 /// Space between the card's bands.
 const DETAIL_GAP: f32 = 10.0;
+/// How much of the fundamentals shows under a stock's card before the user drags the panel.
+const SUMMARY_PEEK: f32 = 200.0;
+/// What the rows keep however far the panel is dragged up, and the least the panel shows.
+const MIN_BAND: f32 = 120.0;
+
+/// The panel under the rows for the highlighted market, if there is one. A stock's has its
+/// fundamentals under the card, in more than fits: it scrolls and can be dragged taller.
+pub(super) fn show(
+    ui: &mut egui::Ui,
+    state: &mut WatchlistSidebarState,
+    input: &WatchlistSidebarInput,
+    list: &Watchlist,
+    actions: &mut Vec<WatchlistAction>,
+) {
+    let Some(item) = state
+        .selected_entry
+        .and_then(|id| list.instruments().find(|item| item.id == id))
+    else {
+        return;
+    };
+    let card = detail_height((input.quote)(&item.instrument).as_ref());
+    let snapshot = (input.fundamentals)(&item.instrument);
+    let stock = snapshot.is_some();
+    let panel = egui::Panel::bottom(Id::new(("watchlist-detail", list.id, stock))).frame(
+        egui::Frame::new()
+            .fill(theme::chrome())
+            .inner_margin(egui::Margin::ZERO),
+    );
+    let panel = if stock {
+        let most = (ui.available_height() - MIN_BAND).max(MIN_BAND);
+        panel
+            .resizable(true)
+            .default_size((card + SUMMARY_PEEK).min(ui.available_height() * 0.6))
+            .size_range(MIN_BAND..=most)
+    } else {
+        panel.exact_size(card).resizable(false)
+    };
+    panel.show(ui, |ui| {
+        egui::ScrollArea::vertical()
+            .id_salt(("watchlist-detail-scroll", &item.instrument.symbol))
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                detail_panel(ui, state, input, list);
+                let Some(snapshot) = &snapshot else {
+                    return;
+                };
+                let quote = (input.quote)(&item.instrument);
+                let wanted = summary::Input {
+                    snapshot,
+                    price: quote.and_then(|quote| quote.last).map(|last| (last, "USD")),
+                    today: input.today,
+                };
+                if let Some(place) = summary::show(ui, &mut state.summary, &wanted) {
+                    actions.push(WatchlistAction::OpenFinancials {
+                        instrument: item.instrument.clone(),
+                        place,
+                    });
+                }
+            });
+    });
+}
 
 /// The card's height: its bands are fixed, so only a provider's note changes it.
 pub(super) fn detail_height(quote: Option<&WatchlistQuote>) -> f32 {

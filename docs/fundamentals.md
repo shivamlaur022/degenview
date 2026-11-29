@@ -52,6 +52,21 @@ a release reported (`by_period_end`) and the dividend totals
 (`CorporateActions::dividend_summary`). Only periods with figures are offered. A figure not
 reported is a dash, never zero.
 
+## Watchlist summary
+
+Under the watchlist's detail card, a US stock (an Alpaca market) is summed up
+(`ui/fundamentals/summary/`): key stats, quarterly diluted EPS, dividends with the payout ratio,
+and one statement charted over five years or quarters, with buttons into the Financials window at
+that page. The panel then scrolls and can be dragged taller; other markets keep the fixed card.
+Data is asked for only while a stock's card is drawn.
+
+It follows TradingView's details panel (looked at for AAPL and NFLX, 2026-11-29): the order of the
+sections and the figures each statement chart draws (income: revenue, net income, net margin;
+balance sheet: assets, liabilities, liabilities to assets; cash flow: operating, investing,
+financing). Left out because neither provider has it: the next report's date, EPS estimates,
+shares float, beta, and the company profile. Left out because it is not fundamentals: performance,
+seasonals, technicals, analyst ratings, bonds and options.
+
 ## Rules
 
 - **Asking is the only trigger.** A view calls `FundamentalsHost::view` each frame it shows

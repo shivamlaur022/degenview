@@ -211,6 +211,8 @@ fn gallery_of_the_sidebar() {
             let mut state = WatchlistSidebarState::default();
             state.selected_entry = second;
             let input = WatchlistSidebarInput {
+                fundamentals: &|_| None,
+                today: crate::model::chart::events::new_york(0).0,
                 lists: &lists,
                 flags: &flags,
                 quote: &lookup,
@@ -296,6 +298,8 @@ fn the_sidebar_draws_in_the_pseudo_locale() {
                 });
                 let mut state = WatchlistSidebarState::default();
                 let input = WatchlistSidebarInput {
+                    fundamentals: &|_| None,
+                    today: crate::model::chart::events::new_york(0).0,
                     lists: &lists,
                     flags: &flags,
                     quote: &lookup,

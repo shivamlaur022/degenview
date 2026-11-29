@@ -511,10 +511,8 @@ impl ChartWorkspace {
             }
             Command::OpenFinancials => {
                 let chart = &self.charts[index];
-                return vec![WorkspaceAction::OpenFinancials(InstrumentId::new(
-                    chart.source,
-                    &chart.symbol,
-                ))];
+                let instrument = InstrumentId::new(chart.source, &chart.symbol);
+                return vec![WorkspaceAction::OpenFinancials(instrument, None)];
             }
             Command::ResetChartView => self.charts[index].chart.reset_view(),
             Command::PaneSettings(_) => {

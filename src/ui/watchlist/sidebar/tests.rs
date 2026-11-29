@@ -1,4 +1,5 @@
 use super::content::insertion_index;
+use super::detail::{detail_height, detail_panel};
 use super::header::list_selector;
 use super::menus::{MENU_WIDTH, SUBMENU_WIDTH};
 use super::modals::{PROMPT_WIDTH, prompt_window};
@@ -243,6 +244,8 @@ impl SelectorRig {
         let flags = Flags::default();
         let quote = |_: &InstrumentId| None;
         let input = WatchlistSidebarInput {
+            fundamentals: &|_| None,
+            today: crate::model::chart::events::new_york(0).0,
             lists: &self.lists,
             flags: &flags,
             quote: &quote,
@@ -336,6 +339,8 @@ fn show_frame(
     let flags = Flags::default();
     let quote = |_: &InstrumentId| None;
     let input = WatchlistSidebarInput {
+        fundamentals: &|_| None,
+        today: crate::model::chart::events::new_york(0).0,
         lists,
         flags: &flags,
         quote: &quote,
@@ -487,6 +492,8 @@ fn show_under_modal(
     let flags = Flags::default();
     let quote = |_: &InstrumentId| None;
     let input = WatchlistSidebarInput {
+        fundamentals: &|_| None,
+        today: crate::model::chart::events::new_york(0).0,
         lists,
         flags: &flags,
         quote: &quote,
@@ -580,6 +587,8 @@ fn detail_card_height(quote: Option<WatchlistQuote>) -> f32 {
     let flags = Flags::default();
     let lookup = |_: &InstrumentId| quote.clone();
     let input = WatchlistSidebarInput {
+        fundamentals: &|_| None,
+        today: crate::model::chart::events::new_york(0).0,
         lists: &lists,
         flags: &flags,
         quote: &lookup,
@@ -613,4 +622,53 @@ fn the_detail_card_is_as_tall_as_it_says_whatever_the_quote_holds() {
     let with_note = detail_card_height(Some(noted.clone()));
     assert_eq!(with_note, detail_height(Some(&noted)));
     assert!(with_note > plain, "a note takes a band of its own");
+}
+
+/// The words the sidebar paints with `symbol` of `source` highlighted and fundamentals on offer
+/// for stocks only.
+fn words_with_highlight(source: DataSource, symbol: &str) -> Vec<String> {
+    let mut list = Watchlist::new("L");
+    let mut row = item(symbol);
+    row.instrument = InstrumentId::new(source, symbol);
+    list.add(row, None).unwrap();
+    let lists = vec![list];
+    let flags = Flags::default();
+    let quote = |_: &InstrumentId| None;
+    let fundamentals = |id: &InstrumentId| {
+        (id.source == DataSource::Alpaca).then(crate::ui::fundamentals::sample::snapshot)
+    };
+    let input = WatchlistSidebarInput {
+        fundamentals: &fundamentals,
+        today: "2026-02-02".parse().expect("a date"),
+        lists: &lists,
+        flags: &flags,
+        quote: &quote,
+        trends: &HashMap::new(),
+        focused_market: Some(&InstrumentId::new(source, symbol)),
+        load_failed: false,
+        error: None,
+        import_report: None,
+    };
+    let mut screen = crate::ui::render_tests::Screen::new(egui::vec2(300.0, 900.0));
+    let mut state = WatchlistSidebarState::default();
+    screen.run(Vec::new(), |ui| {
+        show(ui, &mut state, &input);
+    });
+    let output = screen.run(Vec::new(), |ui| {
+        show(ui, &mut state, &input);
+    });
+    let words = crate::ui::render_tests::Screen::words(&output);
+    if crate::ui::render_tests::gallery_dir().is_some() {
+        screen.save(&format!("watchlist-summary-{symbol}"), output);
+    }
+    words
+}
+
+#[test]
+fn only_a_stock_has_fundamentals_under_its_card() {
+    let says = |words: &[String], wanted: &str| words.iter().any(|word| word == wanted);
+    let stock = words_with_highlight(DataSource::Alpaca, "AAPL");
+    assert!(says(&stock, "Key stats"));
+    let crypto = words_with_highlight(DataSource::Binance, "BTCUSDT");
+    assert!(!says(&crypto, "Key stats"));
 }

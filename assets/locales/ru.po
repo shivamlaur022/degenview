@@ -23454,3 +23454,35 @@ msgstr "Подано"
 #: src/ui/fundamentals/financials/filings.rs
 msgid "Form"
 msgstr "Форма"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Key stats"
+msgstr "Ключевые показатели"
+
+#: src/ui/fundamentals/summary/model.rs
+msgid "Last dividend amount"
+msgstr "Размер последнего дивиденда"
+
+#: src/ui/fundamentals/summary/model.rs
+msgid "Last earnings report"
+msgstr "Последний отчёт о прибыли"
+
+#: src/ui/fundamentals/summary/model.rs
+msgid "Last ex-dividend date"
+msgstr "Последняя экс-дивидендная дата"
+
+#: src/ui/fundamentals/summary/model.rs
+msgid "Last payment date"
+msgstr "Последняя дата выплаты"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Liabilities to assets"
+msgstr "Обязательства к активам"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "More info"
+msgstr "Подробнее"
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Payout ratio (TTM)"
+msgstr "Коэффициент выплат (TTM)"

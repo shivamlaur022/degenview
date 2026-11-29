@@ -1,0 +1,143 @@
+use super::*;
+use crate::ui::fundamentals::sample::snapshot;
+use crate::ui::render_tests::{Screen, gallery_dir};
+use crate::ui::theme::{AppTheme, apply};
+use degenview_fundamentals::{CorporateActions, Dataset, Day, Snapshot};
+use std::sync::Arc;
+
+fn day(text: &str) -> Day {
+    text.parse().expect(text)
+}
+
+fn input(snapshot: &Snapshot) -> Input<'_> {
+    Input {
+        snapshot,
+        price: Some((232.5, "USD")),
+        today: day("2026-02-02"),
+    }
+}
+
+/// Draws the summary in a sidebar's width, tall enough for all of it; returns the last frame and
+/// what `events` asked for.
+fn draw(
+    screen: &mut Screen,
+    state: &mut SummaryState,
+    snapshot: &Snapshot,
+    events: Vec<egui::Event>,
+) -> (egui::FullOutput, Option<Place>) {
+    let mut asked = None;
+    let mut frame = |screen: &mut Screen, events| {
+        screen.run(events, |ui| {
+            egui::Frame::new().fill(theme::chrome()).show(ui, |ui| {
+                asked = asked.take().or(show(ui, state, &input(snapshot)));
+            });
+        })
+    };
+    frame(screen, Vec::new());
+    let output = frame(screen, events);
+    (output, asked)
+}
+
+fn screen() -> Screen {
+    Screen::new(vec2(300.0, 900.0))
+}
+
+#[test]
+fn a_stock_is_summed_up_from_what_the_providers_give() {
+    let (output, asked) = draw(
+        &mut screen(),
+        &mut SummaryState::default(),
+        &snapshot(),
+        vec![],
+    );
+    let words = Screen::words(&output);
+    for expected in [
+        "Electronic Computers",
+        "Key stats",
+        "Last earnings report",
+        "Market capitalization",
+        // No share count was reported, and it says so.
+        "Share count unknown",
+        "0.45%",
+        "Dividends",
+        "Last dividend amount",
+        "0.26 USD",
+        "Nov 10, 2025",
+        "Income statement",
+        "Total revenue",
+        "Net margin",
+        "More financials",
+    ] {
+        assert!(words.iter().any(|word| word == expected), "{expected}");
+    }
+    assert_eq!(asked, None);
+}
+
+#[test]
+fn a_stock_without_dividends_says_what_is_known() {
+    let mut snapshot = snapshot();
+    snapshot.actions.data = Some(Dataset {
+        value: Arc::new(CorporateActions::default()),
+        fetched_at_ms: 0,
+    });
+    let (output, _) = draw(
+        &mut screen(),
+        &mut SummaryState::default(),
+        &snapshot,
+        vec![],
+    );
+    let words = Screen::words(&output);
+    assert!(
+        words
+            .iter()
+            .any(|w| w == "Alpaca lists no dividend for this security.")
+    );
+    assert!(!words.iter().any(|w| w == "Last dividend amount"));
+}
+
+#[test]
+fn a_button_asks_for_its_page_of_the_financials_window() {
+    let snapshot = snapshot();
+    let mut screen = screen();
+    let mut state = SummaryState::default();
+    let (output, _) = draw(&mut screen, &mut state, &snapshot, vec![]);
+    let at = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            egui::Shape::Text(text) if text.galley.text() == "More financials" => {
+                Some(text.pos + text.galley.size() / 2.0)
+            }
+            _ => None,
+        })
+        .expect("the button");
+    let click = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    draw(
+        &mut screen,
+        &mut state,
+        &snapshot,
+        vec![egui::Event::PointerMoved(at), click(true)],
+    );
+    let (_, asked) = draw(&mut screen, &mut state, &snapshot, vec![click(false)]);
+    assert_eq!(asked, Some(Place::statement(0)));
+}
+
+/// Pictures to look at; written when `DEGENVIEW_GALLERY_DIR` is set.
+#[test]
+fn the_summary_draws_in_both_themes() {
+    let _theme = crate::ui::theme::RestoreDefaultTheme;
+    let snapshot = snapshot();
+    for (name, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
+        let mut screen = screen();
+        apply(&screen.ctx, app_theme);
+        let (output, _) = draw(&mut screen, &mut SummaryState::default(), &snapshot, vec![]);
+        if gallery_dir().is_some() {
+            screen.save(&format!("summary-{name}"), output);
+        }
+    }
+}

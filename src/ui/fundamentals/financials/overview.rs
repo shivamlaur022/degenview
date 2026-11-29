@@ -1,37 +1,19 @@
 //! The overview: what the market makes of the company at the latest price, how it earns and
 //! stands, and its latest results.
 
-use super::{Input, figure};
+use super::Input;
 use crate::i18n::tr;
 use crate::model::chart::events::{new_york, text};
-use crate::model::watchlist::quote::compact_number;
-use crate::ui::fundamentals::{date, labels};
+use crate::ui::fundamentals::{date, figures, labels};
 use crate::ui::kit::{self, size};
 use crate::ui::theme;
 use degenview_fundamentals::{
-    CompanyFacts, CompanyFilings, Industry, MetricId, Unavailable, ValuationId, ValuationInput,
-    valuation,
+    CompanyFacts, CompanyFilings, Industry, MetricId, Unavailable, ValuationInput, valuation,
 };
 use eframe::egui::{self, Align, Layout, Ui, vec2};
 
 const ROW_HEIGHT: f32 = 24.0;
 const COLUMN_GAP: f32 = 36.0;
-
-fn valued(id: ValuationId, value: f64) -> String {
-    match id {
-        ValuationId::MarketCap | ValuationId::EnterpriseValue => {
-            let sign = if value < 0.0 { "−" } else { "" };
-            format!("{sign}{}", compact_number(value.abs()))
-        }
-        ValuationId::PriceToEarnings
-        | ValuationId::PriceToSales
-        | ValuationId::PriceToBook
-        | ValuationId::EvToEbitda => format!("{value:.2}"),
-        ValuationId::EarningsYield
-        | ValuationId::DividendYield
-        | ValuationId::FreeCashFlowYield => format!("{value:.2}%").replace('-', "−"),
-    }
-}
 
 /// A name and its value; a value that cannot be given says why, dimmed.
 fn row(ui: &mut Ui, name: &str, value: Result<String, &str>) {
@@ -72,7 +54,7 @@ fn metric_rows(ui: &mut Ui, facts: &CompanyFacts, metrics: &[MetricId]) {
     for &metric in metrics {
         let value = facts
             .latest(metric)
-            .map(|latest| figure(metric, latest.value()))
+            .map(|latest| figures::metric(metric, latest.value()))
             .ok_or_else(|| labels::unavailable(Unavailable::NotReported));
         row(ui, labels::metric(metric), value);
     }
@@ -106,7 +88,7 @@ pub(super) fn show(
                     heading(ui, tr!("Valuation"));
                     for (id, value) in &values {
                         let value = value
-                            .map(|value| valued(*id, value))
+                            .map(|value| figures::valuation(*id, value))
                             .map_err(labels::unavailable);
                         row(ui, labels::valuation(*id), value);
                     }

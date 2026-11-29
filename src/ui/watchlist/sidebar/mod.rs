@@ -17,12 +17,14 @@ use crate::model::watchlist::{
     WatchlistInstrument, WatchlistNotice, WatchlistSort,
 };
 use crate::service::work_queue::Pending;
+use crate::ui::fundamentals::financials::Place;
+use crate::ui::fundamentals::summary::SummaryState;
 use crate::ui::icons::{self, Icon};
 use crate::ui::theme;
 use crate::ui::watchlist::style;
 use content::content;
-use detail::{detail_height, detail_panel};
-use eframe::egui::{self, Align, Id, RichText, Sense, Stroke, Vec2};
+use degenview_fundamentals::{Day, Snapshot};
+use eframe::egui::{self, Align, RichText, Sense, Stroke, Vec2};
 use header::{filter_field, header};
 use modals::modals;
 use std::collections::HashMap;
@@ -46,6 +48,11 @@ pub enum WatchlistAction {
         list: Option<EntryId>,
     },
     CreateAlert(WatchlistInstrument),
+    /// A button under the detail card's fundamentals.
+    OpenFinancials {
+        instrument: InstrumentId,
+        place: Place,
+    },
     // Lists.
     CreateList {
         name: String,
@@ -157,6 +164,11 @@ pub struct WatchlistSidebarInput<'a> {
     pub error: Option<&'a WatchlistNotice>,
     /// What the last import did, shown in the import sheet.
     pub import_report: Option<&'a ImportReport>,
+    /// What is known about a market that is a stock, asking for it to be refreshed; `None` for
+    /// any other market. Asked only for the market the detail card shows.
+    pub fundamentals: &'a dyn Fn(&InstrumentId) -> Option<Snapshot>,
+    /// The date in New York.
+    pub today: Day,
 }
 
 #[derive(Clone, Debug)]
@@ -224,6 +236,8 @@ pub struct WatchlistSidebarState {
     import_picker: Option<Pending<Result<Option<String>, String>>>,
     import_error: Option<String>,
     shows_detail: bool,
+    /// The fundamentals under the detail card.
+    summary: SummaryState,
     drag: Option<Drag>,
     synced_focus: Option<String>,
     synced_list: Option<EntryId>,
@@ -251,6 +265,7 @@ impl Default for WatchlistSidebarState {
             import_error: None,
             // The detail card under the rows is on until the user hides it.
             shows_detail: true,
+            summary: SummaryState::default(),
             drag: None,
             synced_focus: None,
             synced_list: None,
@@ -416,27 +431,7 @@ pub fn show(
             })
             .collect();
         if state.shows_detail {
-            let detail_height = state
-                .selected_entry
-                .and_then(|id| list.instruments().find(|item| item.id == id))
-                .map_or(0.0, |item| {
-                    detail_height((input.quote)(&item.instrument).as_ref())
-                });
-            if detail_height > 0.0 {
-                egui::Panel::bottom(Id::new(("watchlist-detail", list.id)))
-                    .exact_size(detail_height)
-                    .resizable(false)
-                    .frame(
-                        egui::Frame::new()
-                            .fill(theme::chrome())
-                            .inner_margin(egui::Margin::ZERO),
-                    )
-                    .show(ui, |ui| {
-                        egui::ScrollArea::vertical()
-                            .auto_shrink([false, false])
-                            .show(ui, |ui| detail_panel(ui, state, input, list));
-                    });
-            }
+            detail::show(ui, state, input, list, &mut actions);
         }
         content(ui, state, input, list, &rows, &mut actions);
     } else {

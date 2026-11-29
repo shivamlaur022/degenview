@@ -82,7 +82,11 @@ pub enum WorkspaceAction {
     OpenPineSource(crate::model::pine::logs_view::SourceTarget),
     OpenAlerts,
     /// Show a stock's financials, in their window.
-    OpenFinancials(InstrumentId),
+    /// Show a stock's financials, at `place` when the asker meant a particular page.
+    OpenFinancials(
+        InstrumentId,
+        Option<crate::ui::fundamentals::financials::Place>,
+    ),
     /// The price-alert sheet's Save: queue the alert for the runtime. `baseline` is the price
     /// the sheet last showed.
     SavePriceAlert {

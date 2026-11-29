@@ -71,6 +71,7 @@ pub fn metric(metric: MetricId) -> &'static str {
         M::DebtToAssets => tr!("Debt to assets"),
         M::AssetTurnover => tr!("Asset turnover"),
         M::PayoutRatio => tr!("Dividend payout ratio"),
+        M::LiabilitiesToAssets => tr!("Liabilities to assets"),
     }
 }
 

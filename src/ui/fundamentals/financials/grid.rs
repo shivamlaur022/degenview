@@ -1,9 +1,9 @@
 //! A statement as a chart of one row over a grid of every row: metric names stay at the left and
 //! period names at the top while the figures scroll under them.
 
-use super::{figure, percent};
+use super::percent;
 use crate::i18n::tr;
-use crate::ui::fundamentals::{date, labels};
+use crate::ui::fundamentals::{date, figures, labels};
 use crate::ui::icons::{self, Icon};
 use crate::ui::kit::{self, column_chart, size};
 use crate::ui::theme;
@@ -43,9 +43,9 @@ pub(super) fn chart(
         .map(|(column, cell)| column_chart::Column {
             label: labels::column(kind, column.fiscal_year, column.fiscal_part),
             value: cell.as_ref().map(|c| c.observation.value()),
-            text: cell
-                .as_ref()
-                .map_or_else(String::new, |c| figure(row.metric, c.observation.value())),
+            text: cell.as_ref().map_or_else(String::new, |c| {
+                figures::metric(row.metric, c.observation.value())
+            }),
         })
         .collect();
     column_chart::show(ui, &columns, CHART_HEIGHT, theme::UP);
@@ -250,7 +250,7 @@ fn value(
     painter.text(
         pos2(right, slot.center().y - up),
         Align2::RIGHT_CENTER,
-        figure(metric, number),
+        figures::metric(metric, number),
         FontId::proportional(size::CALLOUT),
         colour,
     );
@@ -298,7 +298,7 @@ fn provenance(ui: &mut Ui, metric: MetricId, cell: &TableCell) {
     if observation.first.value != observation.latest.value {
         ui.label(tr!(
             "First reported as {value}",
-            value = figure(metric, observation.first.value)
+            value = figures::metric(metric, observation.first.value)
         ));
     }
 }

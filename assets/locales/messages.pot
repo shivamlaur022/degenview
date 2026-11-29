@@ -1323,6 +1323,7 @@ msgid "Alpaca isn't set up"
 msgstr ""
 
 #: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/summary/mod.rs
 msgid "Alpaca lists no dividend for this security."
 msgstr ""
 
@@ -1386,6 +1387,7 @@ msgstr ""
 #: src/ui/fundamentals/event_popover.rs
 #: src/ui/fundamentals/financials/dividends.rs
 #: src/ui/fundamentals/financials/overview.rs
+#: src/ui/fundamentals/summary/model.rs
 msgid "Amount"
 msgstr ""
 
@@ -2142,6 +2144,7 @@ msgid "Baseline"
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
+#: src/ui/fundamentals/summary/model.rs
 msgid "Basic EPS"
 msgstr ""
 
@@ -5455,11 +5458,13 @@ msgstr ""
 
 #: src/ui/fundamentals/financials/dividends.rs
 #: src/ui/fundamentals/labels.rs
+#: src/ui/fundamentals/summary/model.rs
 msgid "Dividend yield"
 msgstr ""
 
 #: src/ui/chart/settings/events.rs
 #: src/ui/fundamentals/financials/mod.rs
+#: src/ui/fundamentals/summary/mod.rs
 msgid "Dividends"
 msgstr ""
 
@@ -8551,6 +8556,10 @@ msgstr ""
 msgid "Key removed. Public API mode is active."
 msgstr ""
 
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Key stats"
+msgstr ""
+
 #: src/ui/settings/api_keys.rs
 msgid "Keys removed. Stock charts need keys to load."
 msgstr ""
@@ -8648,6 +8657,18 @@ msgstr ""
 msgid "Last Week"
 msgstr ""
 
+#: src/ui/fundamentals/summary/model.rs
+msgid "Last dividend amount"
+msgstr ""
+
+#: src/ui/fundamentals/summary/model.rs
+msgid "Last earnings report"
+msgstr ""
+
+#: src/ui/fundamentals/summary/model.rs
+msgid "Last ex-dividend date"
+msgstr ""
+
 #: src/ui/settings/window.rs
 msgid "Last heartbeat"
 msgstr ""
@@ -8667,6 +8688,10 @@ msgstr ""
 
 #: src/ui/market_flow/flow.rs
 msgid "Last minute: not observed, the sockets were not connected"
+msgstr ""
+
+#: src/ui/fundamentals/summary/model.rs
+msgid "Last payment date"
 msgstr ""
 
 #: src/model/watchlist/mod.rs
@@ -8828,6 +8853,10 @@ msgstr ""
 #: src/ui/drawing/properties/tests.rs
 #: src/ui/paper/account_sheet.rs
 msgid "Leverage"
+msgstr ""
+
+#: src/ui/fundamentals/labels.rs
+msgid "Liabilities to assets"
 msgstr ""
 
 #: src/pine_studio/library/picker.rs
@@ -9225,6 +9254,7 @@ msgid "Loading"
 msgstr ""
 
 #: src/ui/fundamentals/financials/mod.rs
+#: src/ui/fundamentals/summary/mod.rs
 msgid "Loading filings…"
 msgstr ""
 
@@ -9275,6 +9305,7 @@ msgstr ""
 #: src/pine_studio/debug/panel/tree.rs
 #: src/ui/alert/pine_editor.rs
 #: src/ui/chart/settings/compare.rs
+#: src/ui/fundamentals/summary/mod.rs
 msgid "Loading…"
 msgstr ""
 
@@ -9568,6 +9599,7 @@ msgid "Market"
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
+#: src/ui/fundamentals/summary/model.rs
 msgid "Market capitalization"
 msgstr ""
 
@@ -9902,11 +9934,16 @@ msgid "More cursors"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
+#: src/ui/fundamentals/summary/mod.rs
 msgid "More financials"
 msgstr ""
 
 #: src/ui/workspace/tool_sidebar.rs
 msgid "More forecasting, volume and measurement tools"
+msgstr ""
+
+#: src/ui/fundamentals/summary/mod.rs
+msgid "More info"
 msgstr ""
 
 #: src/ui/workspace/tool_sidebar.rs
@@ -10321,6 +10358,7 @@ msgid "Next dividend"
 msgstr ""
 
 #: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/summary/model.rs
 msgid "Next ex-dividend date"
 msgstr ""
 
@@ -10556,6 +10594,7 @@ msgid "No fees paid"
 msgstr ""
 
 #: src/ui/fundamentals/financials/mod.rs
+#: src/ui/fundamentals/summary/mod.rs
 msgid "No figures to show"
 msgstr ""
 
@@ -12126,6 +12165,10 @@ msgstr ""
 msgid "Payment date"
 msgstr ""
 
+#: src/ui/fundamentals/summary/mod.rs
+msgid "Payout ratio (TTM)"
+msgstr ""
+
 #: src/model/drawings/style.rs
 msgid "Peace"
 msgstr ""
@@ -12717,6 +12760,7 @@ msgid "Price to book"
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
+#: src/ui/fundamentals/summary/model.rs
 msgid "Price to earnings"
 msgstr ""
 
@@ -13965,6 +14009,7 @@ msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
 #: src/ui/fundamentals/financials/overview.rs
+#: src/ui/fundamentals/summary/model.rs
 msgid "Results filed"
 msgstr ""
 
@@ -15143,6 +15188,7 @@ msgid "Shareholders' equity"
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
+#: src/ui/fundamentals/summary/model.rs
 msgid "Shares outstanding"
 msgstr ""
 

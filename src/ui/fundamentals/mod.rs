@@ -1,9 +1,13 @@
 //! Views over the fundamentals service's data.
 
 pub mod event_popover;
+mod figures;
 pub mod financials;
 pub mod labels;
 pub mod message;
+#[cfg(test)]
+pub(crate) mod sample;
+pub mod summary;
 
 use crate::i18n::datetime;
 use crate::ui::kit::{self, size};

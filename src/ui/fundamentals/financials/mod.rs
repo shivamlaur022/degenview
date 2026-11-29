@@ -10,15 +10,13 @@ mod overview;
 mod tests;
 
 use crate::i18n::tr;
-use crate::model::chart::events::text;
-use crate::model::watchlist::quote::compact_number;
 use crate::ui::fundamentals::{labels, message};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, TabItem, size};
 use crate::ui::theme;
 use degenview_fundamentals::{
-    CompanyFacts, CompanyFilings, Day, Industry, MetricId, MetricUnit, PeriodKind, Snapshot,
-    Statement, StatementTable,
+    CompanyFacts, CompanyFilings, Day, Industry, MetricId, PeriodKind, Snapshot, Statement,
+    StatementTable,
 };
 use eframe::egui::{Align, Id, Layout, Ui};
 use std::sync::Arc;
@@ -81,6 +79,28 @@ impl Page {
     }
 }
 
+/// Where in the window to be: a page, and for the statements which one.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct Place {
+    pub page: Page,
+    /// Which statement the Statements page shows.
+    pub statement: usize,
+}
+
+impl Place {
+    pub fn page(page: Page) -> Self {
+        Self { page, statement: 0 }
+    }
+
+    /// The Statements page at one of the three statements.
+    pub fn statement(statement: usize) -> Self {
+        Self {
+            page: Page::Statements,
+            statement,
+        }
+    }
+}
+
 /// What the view is given each frame.
 #[derive(Clone, Copy)]
 pub struct Input<'a> {
@@ -117,6 +137,14 @@ pub struct FinancialsState {
 }
 
 impl FinancialsState {
+    /// Turns to `place`.
+    pub fn go(&mut self, place: Place) {
+        self.page = place.page;
+        self.statement = place.statement;
+        self.chosen = None;
+        self.scroll_to_newest = true;
+    }
+
     /// Forgets what belongs to the company that was shown.
     pub fn reset(&mut self) {
         self.chosen = None;
@@ -326,23 +354,6 @@ fn waiting(ui: &mut Ui, loading: bool, error: Option<&degenview_fundamentals::Er
             &message::error(error),
         ),
         _ => kit::loading::message(ui, ui.available_rect_before_wrap(), tr!("Loading filings…")),
-    }
-}
-
-/// A metric's figure as it is written.
-fn figure(metric: MetricId, value: f64) -> String {
-    let signed = |text: String| {
-        if value < 0.0 {
-            format!("−{text}")
-        } else {
-            text
-        }
-    };
-    match metric.unit() {
-        MetricUnit::MoneyPerShare => signed(text::amount(value.abs())),
-        MetricUnit::Money | MetricUnit::Shares => signed(compact_number(value.abs())),
-        MetricUnit::Percent => signed(format!("{:.2}%", value.abs())),
-        MetricUnit::Times => signed(format!("{:.2}", value.abs())),
     }
 }
 

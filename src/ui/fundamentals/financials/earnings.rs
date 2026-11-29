@@ -1,9 +1,8 @@
 //! Results releases: when each period's figures became public, and what they were.
 
-use super::figure;
 use crate::i18n::tr;
 use crate::model::chart::events::new_york;
-use crate::ui::fundamentals::{date, labels, link};
+use crate::ui::fundamentals::{date, figures, labels, link};
 use crate::ui::kit::table::{self, col};
 use crate::ui::kit::{self, column_chart, size};
 use crate::ui::theme;
@@ -39,7 +38,7 @@ pub(super) fn show(ui: &mut Ui, company: &CompanyFilings, facts: &CompanyFacts) 
                     quarter.fiscal_part,
                 ),
                 value: Some(quarter.value()),
-                text: figure(MetricId::EpsDiluted, quarter.value()),
+                text: figures::metric(MetricId::EpsDiluted, quarter.value()),
             })
             .collect();
         column_chart::show(ui, &columns, CHART_HEIGHT, theme::UP);
@@ -65,7 +64,7 @@ pub(super) fn show(ui: &mut Ui, company: &CompanyFilings, facts: &CompanyFacts) 
             let value = |series: &HashMap<Day, Observation>, metric: MetricId| {
                 period
                     .and_then(|end| series.get(&end))
-                    .map_or_else(|| "—".to_owned(), |o| figure(metric, o.value()))
+                    .map_or_else(|| "—".to_owned(), |o| figures::metric(metric, o.value()))
             };
             let primary = theme::text_primary();
             let secondary = theme::text_secondary();

@@ -7,7 +7,7 @@ use crate::lock::lock;
 use crate::model::InstrumentId;
 use crate::model::chart::events::new_york;
 use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordinator};
-use crate::ui::fundamentals::financials::{self, FinancialsState, Input};
+use crate::ui::fundamentals::financials::{self, FinancialsState, Input, Place};
 use degenview_fundamentals::{Part, Priority};
 use eframe::egui;
 use std::sync::{Arc, Mutex};
@@ -40,12 +40,16 @@ fn viewport_id() -> egui::ViewportId {
 }
 
 impl FinancialsWindow {
-    /// Shows `instrument`'s financials, bringing the window forward if it is already open.
-    pub(super) fn open(&self, ctx: &egui::Context, instrument: InstrumentId) {
+    /// Shows `instrument`'s financials, bringing the window forward if it is already open. With
+    /// no `place` the window stays on the page it was on.
+    pub(super) fn open(&self, ctx: &egui::Context, instrument: InstrumentId, place: Option<Place>) {
         let mut shown = lock(&self.shown);
         if shown.instrument.as_ref() != Some(&instrument) {
             shown.view.reset();
             shown.instrument = Some(instrument);
+        }
+        if let Some(place) = place {
+            shown.view.go(place);
         }
         drop(shown);
         ctx.send_viewport_cmd_to(viewport_id(), egui::ViewportCommand::Focus);

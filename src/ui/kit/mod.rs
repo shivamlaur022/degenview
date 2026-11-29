@@ -34,6 +34,7 @@ pub mod popover;
 pub mod ruler;
 pub mod scroll;
 pub mod search_box;
+pub mod series_chart;
 pub mod sheet;
 pub mod sheet_parts;
 pub mod source_logo;

@@ -10,15 +10,21 @@ use degenview_fundamentals::{Error, Part, Priority};
 use eframe::egui;
 
 impl ChartWorkspace {
-    /// The stocks whose financials an event popover asked for.
+    /// The stocks whose financials an event popover or the watchlist's detail card asked for.
     pub(super) fn take_financials_requests(&mut self) -> Vec<WorkspaceAction> {
+        let from_card = self
+            .watchlist_pane
+            .take_financials_request()
+            .map(|(instrument, place)| WorkspaceAction::OpenFinancials(instrument, Some(place)));
         self.charts
             .iter_mut()
             .filter_map(|chart| {
                 chart.chart.take_financials_request().then(|| {
-                    WorkspaceAction::OpenFinancials(InstrumentId::new(chart.source, &chart.symbol))
+                    let instrument = InstrumentId::new(chart.source, &chart.symbol);
+                    WorkspaceAction::OpenFinancials(instrument, None)
                 })
             })
+            .chain(from_card)
             .collect()
     }
 

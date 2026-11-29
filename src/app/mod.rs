@@ -90,7 +90,10 @@ enum AppAction {
     OpenEditorThemeSettings,
     OpenAlerts,
     /// Show a stock's financials.
-    OpenFinancials(crate::model::InstrumentId),
+    OpenFinancials(
+        crate::model::InstrumentId,
+        Option<crate::ui::fundamentals::financials::Place>,
+    ),
     /// The price-alert sheet in a chart window saved an alert.
     SavePriceAlert {
         alert: Box<crate::model::alert::PriceAlert>,
