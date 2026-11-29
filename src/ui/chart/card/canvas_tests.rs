@@ -98,6 +98,8 @@ pub(super) struct Harness {
     sent: Option<Pos2>,
     /// A press or a release of `held_button` to send with the next frame.
     pub(super) button: Option<bool>,
+    /// The next frame presses and lets go of `held_button` at once, as a trackpad's tap does.
+    pub(super) tap: bool,
     /// The button `button` presses: the primary one unless a test says otherwise.
     pub(super) held_button: egui::PointerButton,
     /// The window's size; `SIZE` unless a test wants a narrower chart.
@@ -127,6 +129,7 @@ impl Harness {
             clock: 0.0,
             sent: None,
             button: None,
+            tap: false,
             held_button: egui::PointerButton::Primary,
             size: SIZE,
             cursor: egui::CursorIcon::Default,
@@ -158,6 +161,20 @@ impl Harness {
                         modifiers: egui::Modifiers::NONE,
                     }
                 }))
+                .chain(
+                    std::mem::take(&mut self.tap)
+                        .then_some(self.pointer)
+                        .flatten()
+                        .into_iter()
+                        .flat_map(|pos| {
+                            [true, false].map(|pressed| egui::Event::PointerButton {
+                                pos,
+                                button: self.held_button,
+                                pressed,
+                                modifiers: egui::Modifiers::NONE,
+                            })
+                        }),
+                )
                 .collect(),
             ..Default::default()
         };

@@ -420,7 +420,6 @@ impl ChartWorkspace {
                     .pine_instances()
                     .iter()
                     .find(|instance| instance.id == instance_id)?;
-                self.selected_indicator = Some((chart_id, Kind::Script(instance_id)));
                 Some(PineSettingsPopover::open(
                     chart_id,
                     instance,
@@ -428,6 +427,9 @@ impl ChartWorkspace {
                     anchor,
                 ))
             });
+        if self.script_popover.is_some() {
+            self.select_indicator(chart_id, Kind::Script(instance_id));
+        }
     }
 
     /// Draws the script popover, if one is up, and applies what it returns.

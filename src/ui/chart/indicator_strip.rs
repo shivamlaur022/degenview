@@ -265,9 +265,9 @@ pub fn show(
     ui.spacing_mut().item_spacing.x = SPACING;
 
     if !items.is_empty() {
-        // Keep room for one chip's hover controls. A selected chip shows them in the same room:
-        // what is selected or hovered never decides whether the chips fit.
-        let budget = ui.available_width() - CONTROLS_RESERVE;
+        // Room for the controls of two chips, the hovered one and the selected one, kept whether
+        // or not either is there: hovering and selecting never refold the strip or push it out.
+        let budget = ui.available_width() - 2.0 * CONTROLS_RESERVE;
         let inline = items.len().min(VISIBLE_CHIP_LIMIT);
         let pill_width = |label: &str| {
             ui.painter()
@@ -1234,6 +1234,43 @@ mod tests {
         }
         assert_eq!(Screen::truncated_text(&last), Vec::<String>::new());
         screen.save("ema-menu", last);
+    }
+
+    #[test]
+    fn a_hovered_chip_beside_a_selected_one_stays_within_the_strips_room() {
+        use crate::ui::render_tests::Screen;
+        let config = IndicatorConfig::default();
+        for width in (120..420).step_by(4) {
+            let width = width as f32;
+            let mut card = ChartCard::default();
+            let first = card.add_pine_instance(None, "Squeeze Momentum", "plot(close)");
+            card.add_pine_instance(None, "Trend", "plot(close)");
+            card.set_selected_indicator(Some(Kind::Script(first)));
+            let mut screen = Screen::new(egui::vec2(width, 120.0));
+            // One frame: what it drew, and how far the strip's right edge is past its room.
+            let frame = |screen: &mut Screen, events: Vec<egui::Event>| {
+                let mut past = 0.0;
+                let output = screen.run(events, |ui| {
+                    let room = ui.max_rect().right();
+                    let strip = ui.horizontal(|ui| {
+                        show(ui, &card, &config, 1);
+                    });
+                    past = strip.response.rect.right() - room;
+                });
+                (output, past)
+            };
+            frame(&mut screen, Vec::new());
+            let (last, _) = frame(&mut screen, Vec::new());
+            let Some(other) = text_pos(&last, "Trend") else {
+                continue;
+            };
+            frame(&mut screen, vec![egui::Event::PointerMoved(other)]);
+            let mut past = 0.0;
+            for _ in 0..20 {
+                past = frame(&mut screen, Vec::new()).1;
+            }
+            assert!(past <= 0.5, "{width}: {past} past its room");
+        }
     }
 
     #[test]

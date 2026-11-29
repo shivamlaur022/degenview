@@ -314,3 +314,21 @@ fn the_click_that_shuts_a_menu_picks_no_point() {
     window.click(PLOT);
     assert!(window.shows("Set the “End time” time"));
 }
+
+#[test]
+fn opening_a_scripts_settings_lets_go_of_the_selected_drawing() {
+    let mut window = Window::new();
+    let source = "//@version=6\nindicator(\"Plain\", overlay = true)\nplot(close)";
+    window
+        .workspace
+        .add_script(window.chart, NewScript::new(None, "Plain", source));
+    window.settle();
+    let id = window.scripts()[0].id;
+    window.workspace.tools.select(window.chart, vec![1]);
+    let anchor = egui::Rect::from_min_size(Pos2::new(100.0, 60.0), vec2(40.0, 20.0));
+    window
+        .workspace
+        .toggle_script_popover(window.chart, id, anchor);
+    assert!(window.workspace.tools.selection().is_none());
+    assert_eq!(window.workspace.marked_script(window.chart), Some(id));
+}

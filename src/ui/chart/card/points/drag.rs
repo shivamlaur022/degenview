@@ -169,18 +169,21 @@ impl ChartCard {
             self.marker_drag = None;
             return false;
         };
-        let (pressed, down, other_button, at, origin) = ui.input(|input| {
+        let (pressed, released, down, other_button, at, origin) = ui.input(|input| {
             (
                 input.pointer.primary_pressed(),
+                input.pointer.primary_released(),
                 input.pointer.primary_down(),
                 input.pointer.secondary_down() || input.pointer.middle_down(),
                 input.pointer.interact_pos(),
                 input.pointer.press_origin(),
             )
         });
+        // A tap that is pressed and let go within one frame leaves the button down on nothing:
+        // the chart's click says the press was its own.
         if pressed
-            && chart.is_pointer_button_down_on()
-            && let Some(from) = origin
+            && (chart.is_pointer_button_down_on() || chart.clicked())
+            && let Some(from) = origin.or(at)
             && let Some((index, _)) = marker_at(&marked, projection, from)
         {
             self.marker_drag = Some(MarkerDrag {
@@ -243,7 +246,9 @@ impl ChartCard {
         }
         if !down {
             drag.released = true;
-            if !drag.cancelled && drag.value != point {
+            // Only a release the chart saw drops the point: one that happened while the chart was
+            // not drawn leaves it where it was.
+            if released && !drag.cancelled && drag.value != point {
                 self.point_moves.push(PointMove {
                     instance: drag.instance,
                     index: drag.index,

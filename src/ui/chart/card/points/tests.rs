@@ -514,3 +514,15 @@ fn a_folded_pane_shows_no_points_to_drag() {
         assert_eq!(harness.card.take_point_moves(), [], "at {y}");
     }
 }
+
+#[test]
+fn a_tap_within_one_frame_on_a_marked_line_is_the_points_too() {
+    let (mut harness, line, _) = marked();
+    harness.pointer = Some(line);
+    harness.frame();
+    harness.frame();
+    harness.tap = true;
+    let (_, pointer) = harness.frame();
+    assert!(!pointer.clicked, "a click that would deselect the script");
+    assert_eq!(harness.card.take_point_moves(), []);
+}

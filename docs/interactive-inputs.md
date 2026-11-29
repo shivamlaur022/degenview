@@ -63,7 +63,8 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
 - Esc during a drag lets the point go back.
 - Only a drag moves a point: a click on a marker changes nothing and keeps the script selected.
   The other buttons are the chart's, so a right-click there opens the chart menu.
-- Opening a script's settings selects it, so its markers outlive the popover: a press on one
+- Opening a script's settings selects it (letting go of any selected drawing), so its markers
+  outlive the popover: a press on one
   shuts the popover.
 
 ## How it is built
