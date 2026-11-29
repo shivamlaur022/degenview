@@ -35,7 +35,7 @@ One window (`app/financials`), showing whichever stock was last asked for: from 
 | Where | What |
 | --- | --- |
 | `ui/fundamentals/financials/` | Pages: overview (valuation at the last price, income, returns, latest results, next announced dividend), statements, statistics (ratios), earnings, dividends, filings |
-| `model/financials/` | The table of a statement: metrics against periods, change from a year before. Built when facts or page change, never per frame |
+| `ui/kit/table.rs` | The earnings, dividends and filings tables (also paper and live trading) |
 | `ui/fundamentals/labels.rs` | Words for every metric (exhaustive `match`) |
 | `ui/kit/column_chart.rs` | The columns |
 
@@ -44,9 +44,13 @@ period headings; parts fold under their row; hovering a figure shows its concept
 whether it was derived or restated. The last price is the Alpaca quote, leased while the window
 draws. A figure that cannot be given soundly shows why (`labels::unavailable`).
 
-Which metrics and periods exist is the crate's (`MetricId`, `Statement::rows` by industry,
-`CompanyFacts::series`). Only periods with figures are offered. A figure not reported is a dash,
-never zero.
+What the figures are is the crate's: which metrics and periods exist (`MetricId`,
+`Statement::rows` by industry), a statement's table with its change from a year before
+(`CompanyFacts::table`, built when the facts or page change, never per frame), the overview's
+latest figures (`CompanyFacts::latest`: twelve months or a year, never one quarter), the figures
+a release reported (`by_period_end`) and the dividend totals
+(`CorporateActions::dividend_summary`). Only periods with figures are offered. A figure not
+reported is a dash, never zero.
 
 ## Rules
 

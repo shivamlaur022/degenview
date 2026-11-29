@@ -11,7 +11,6 @@ mod tests;
 
 use crate::i18n::tr;
 use crate::model::chart::events::text;
-use crate::model::financials::{self, Table};
 use crate::model::watchlist::quote::compact_number;
 use crate::ui::fundamentals::{labels, message};
 use crate::ui::icons::Icon;
@@ -19,11 +18,13 @@ use crate::ui::kit::{self, TabItem, size};
 use crate::ui::theme;
 use degenview_fundamentals::{
     CompanyFacts, CompanyFilings, Day, Industry, MetricId, MetricUnit, PeriodKind, Snapshot,
-    Statement,
+    Statement, StatementTable,
 };
 use eframe::egui::{Align, Id, Layout, Ui};
 use std::sync::Arc;
 
+/// The most periods a statement is shown with.
+const MAX_COLUMNS: usize = 20;
 const KINDS: [PeriodKind; 4] = [
     PeriodKind::Quarter,
     PeriodKind::HalfYear,
@@ -110,7 +111,7 @@ pub struct FinancialsState {
     chosen: Option<MetricId>,
     /// Rows whose parts are folded away.
     folded: Vec<MetricId>,
-    built: Option<(Built, Vec<(PeriodKind, Table)>)>,
+    built: Option<(Built, Vec<(PeriodKind, StatementTable)>)>,
     /// The table starts at its newest periods once.
     scroll_to_newest: bool,
 }
@@ -131,7 +132,7 @@ impl FinancialsState {
         facts: &Arc<CompanyFacts>,
         statement: Statement,
         industry: Industry,
-    ) -> &[(PeriodKind, Table)] {
+    ) -> &[(PeriodKind, StatementTable)] {
         let key = Built {
             facts: Arc::as_ptr(facts) as usize,
             statement,
@@ -141,7 +142,7 @@ impl FinancialsState {
             let rows = statement.rows(industry);
             let tables = KINDS
                 .into_iter()
-                .map(|kind| (kind, financials::build(facts, rows, kind)))
+                .map(|kind| (kind, facts.table(rows, kind, MAX_COLUMNS)))
                 .filter(|(_, table)| !table.is_empty())
                 .collect();
             self.built = Some((key, tables));

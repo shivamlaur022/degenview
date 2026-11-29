@@ -3,15 +3,13 @@
 use super::{Input, percent, waiting};
 use crate::i18n::tr;
 use crate::model::chart::events::text;
-use crate::model::financials::dividends;
 use crate::ui::fundamentals::{date, labels};
 use crate::ui::icons::Icon;
+use crate::ui::kit::table::{self, col};
 use crate::ui::kit::{self, column_chart, size};
 use crate::ui::theme;
-use degenview_fundamentals::{CashCharacter, Dividend, Payment};
-use eframe::egui::{self, Align2, FontId, Sense, Ui, pos2, vec2};
+use eframe::egui::Ui;
 
-const ROW_HEIGHT: f32 = 30.0;
 const CHART_HEIGHT: f32 = 150.0;
 const CHART_YEARS: usize = 12;
 
@@ -44,7 +42,7 @@ pub(super) fn show(ui: &mut Ui, input: &Input) {
         );
         return;
     }
-    let summary = dividends::summary(&actions, input.today);
+    let summary = actions.dividend_summary(input.today);
     ui.horizontal_top(|ui| {
         fact(
             ui,
@@ -92,90 +90,31 @@ pub(super) fn show(ui: &mut Ui, input: &Input) {
         column_chart::show(ui, &columns, CHART_HEIGHT, theme::UP);
         ui.add_space(10.0);
     }
-    heading(ui);
-    let newest_first: Vec<&Dividend> = actions.dividends.iter().rev().collect();
-    egui::ScrollArea::vertical()
-        .id_salt("financials-dividends")
-        .auto_shrink([false, false])
-        .show_rows(ui, ROW_HEIGHT, newest_first.len(), |ui, range| {
-            for dividend in &newest_first[range] {
-                row(ui, dividend);
-            }
-        });
-}
-
-const COLUMNS: [f32; 4] = [0.0, 130.0, 360.0, 400.0];
-
-fn cells(ui: &mut Ui, height: f32, words: [String; 4], size: f32, colour: egui::Color32) {
-    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
-    for (index, word) in words.into_iter().enumerate() {
-        let align = if index == 2 {
-            Align2::RIGHT_CENTER
-        } else {
-            Align2::LEFT_CENTER
-        };
-        ui.painter().text(
-            pos2(rect.left() + COLUMNS[index], rect.center().y),
-            align,
-            word,
-            FontId::proportional(size),
-            colour,
-        );
-    }
-    ui.painter()
-        .hline(rect.x_range(), rect.bottom(), (1.0, theme::separator()));
-}
-
-fn heading(ui: &mut Ui) {
-    let titles = [
-        tr!("Ex-dividend date"),
-        tr!("Payment date"),
-        tr!("Amount"),
-        tr!("Type"),
+    let columns = [
+        col(tr!("Ex-dividend date"), 120.0, 1.0, false),
+        col(tr!("Payment date"), 120.0, 1.0, false),
+        col(tr!("Amount"), 110.0, 1.0, true),
+        col(tr!("Type"), 180.0, 2.0, false),
     ];
-    cells(
+    let count = actions.dividends.len();
+    table::fill(
         ui,
-        22.0,
-        titles.map(str::to_owned),
-        size::SUBHEADLINE,
-        theme::text_tertiary(),
-    );
-}
-
-fn row(ui: &mut Ui, dividend: &Dividend) {
-    let (amount, kind) = match &dividend.payment {
-        Payment::Cash {
-            amount,
-            special,
-            character,
-            ..
-        } => (
-            text::amount(*amount),
-            match (character, special) {
-                (CashCharacter::ReturnOfCapital, _) => tr!("Return of capital"),
-                (CashCharacter::Interest, _) => tr!("Interest"),
-                (CashCharacter::Dividend, true) => tr!("Special cash dividend"),
-                (CashCharacter::Dividend, false) => tr!("Cash dividend"),
-            },
-        ),
-        Payment::Stock { shares_per_share } => (
-            tr!(
-                "{shares} shares per share",
-                shares = text::amount(*shares_per_share)
-            ),
-            tr!("Stock dividend"),
-        ),
-    };
-    cells(
-        ui,
-        ROW_HEIGHT,
-        [
-            date(dividend.ex_date),
-            dividend.payable_date.map_or_else(|| "—".to_owned(), date),
-            amount,
-            kind.to_owned(),
-        ],
-        size::CALLOUT,
-        theme::text_primary(),
+        "financials-dividends",
+        &columns,
+        count,
+        |ui, row, column| {
+            // Newest first; the provider's list is oldest first.
+            let dividend = &actions.dividends[count - 1 - row];
+            let primary = theme::text_primary();
+            match column {
+                0 => table::text_cell(ui, &date(dividend.ex_date), primary),
+                1 => {
+                    let paid = dividend.payable_date.map_or_else(|| "—".to_owned(), date);
+                    table::text_cell(ui, &paid, primary);
+                }
+                2 => table::figure(ui, &labels::dividend_amount(&dividend.payment), primary),
+                _ => table::text_cell(ui, labels::dividend_kind(&dividend.payment), primary),
+            }
+        },
     );
 }

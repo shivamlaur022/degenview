@@ -3,12 +3,11 @@
 
 use super::{figure, percent};
 use crate::i18n::tr;
-use crate::model::financials::{Cell, Table};
 use crate::ui::fundamentals::{date, labels};
 use crate::ui::icons::{self, Icon};
 use crate::ui::kit::{self, column_chart, size};
 use crate::ui::theme;
-use degenview_fundamentals::{MetricId, PeriodKind};
+use degenview_fundamentals::{MetricId, PeriodKind, StatementTable, TableCell};
 use eframe::egui::{self, Align2, FontId, Id, Rect, Sense, Ui, pos2, vec2};
 
 const LABEL_WIDTH: f32 = 232.0;
@@ -17,7 +16,12 @@ const ROW_HEIGHT: f32 = 38.0;
 const HEADER_HEIGHT: f32 = 26.0;
 const CHART_HEIGHT: f32 = 168.0;
 
-pub(super) fn chart(ui: &mut Ui, table: &Table, kind: PeriodKind, chosen: Option<MetricId>) {
+pub(super) fn chart(
+    ui: &mut Ui,
+    table: &StatementTable,
+    kind: PeriodKind,
+    chosen: Option<MetricId>,
+) {
     let Some(row) = table
         .rows
         .iter()
@@ -51,7 +55,7 @@ pub(super) fn chart(ui: &mut Ui, table: &Table, kind: PeriodKind, chosen: Option
 /// scroll under them.
 pub(super) fn grid(
     ui: &mut Ui,
-    table: &Table,
+    table: &StatementTable,
     kind: PeriodKind,
     chosen: &mut Option<MetricId>,
     folded: &mut Vec<MetricId>,
@@ -220,7 +224,7 @@ fn value(
     visible: Rect,
     slot: Rect,
     metric: MetricId,
-    cell: Option<&Cell>,
+    cell: Option<&TableCell>,
     id: (MetricId, usize),
 ) {
     let painter = ui.painter().with_clip_rect(visible);
@@ -264,7 +268,7 @@ fn value(
 }
 
 /// Where a figure came from.
-fn provenance(ui: &mut Ui, metric: MetricId, cell: &Cell) {
+fn provenance(ui: &mut Ui, metric: MetricId, cell: &TableCell) {
     let observation = &cell.observation;
     ui.set_max_width(320.0);
     ui.label(tr!(

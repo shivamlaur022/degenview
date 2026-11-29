@@ -4,14 +4,13 @@
 use super::{Input, figure};
 use crate::i18n::tr;
 use crate::model::chart::events::{new_york, text};
-use crate::model::financials::dividends;
 use crate::model::watchlist::quote::compact_number;
 use crate::ui::fundamentals::{date, labels};
 use crate::ui::kit::{self, size};
 use crate::ui::theme;
 use degenview_fundamentals::{
-    CompanyFacts, CompanyFilings, Industry, MetricId, Payment, PeriodKind, Unavailable,
-    ValuationId, ValuationInput, valuation,
+    CompanyFacts, CompanyFilings, Industry, MetricId, Unavailable, ValuationId, ValuationInput,
+    valuation,
 };
 use eframe::egui::{self, Align, Layout, Ui, vec2};
 
@@ -69,24 +68,11 @@ fn heading(ui: &mut Ui, words: &str) {
     kit::divider(ui);
 }
 
-/// The latest value of a metric over twelve months, else its latest year, else its latest
-/// quarter's balance.
-fn latest(facts: &CompanyFacts, metric: MetricId) -> Option<f64> {
-    [
-        PeriodKind::TrailingTwelveMonths,
-        PeriodKind::Year,
-        PeriodKind::Quarter,
-    ]
-    .into_iter()
-    .filter_map(|kind| facts.series(metric, kind).pop())
-    .max_by_key(|observation| observation.end)
-    .map(|observation| observation.value())
-}
-
 fn metric_rows(ui: &mut Ui, facts: &CompanyFacts, metrics: &[MetricId]) {
     for &metric in metrics {
-        let value = latest(facts, metric)
-            .map(|value| figure(metric, value))
+        let value = facts
+            .latest(metric)
+            .map(|latest| figure(metric, latest.value()))
             .ok_or_else(|| labels::unavailable(Unavailable::NotReported));
         row(ui, labels::metric(metric), value);
     }
@@ -175,13 +161,15 @@ pub(super) fn show(
                     }
                     // Only what has been announced; a pattern of past dates is not a date.
                     if let Some(next) =
-                        actions.and_then(|actions| dividends::summary(actions, input.today).next)
+                        actions.and_then(|actions| actions.dividend_summary(input.today).next)
                     {
                         heading(ui, tr!("Next dividend"));
                         row(ui, tr!("Ex-dividend date"), Ok(date(next.ex_date)));
-                        if let Payment::Cash { amount, .. } = next.payment {
-                            row(ui, tr!("Amount"), Ok(text::amount(amount)));
-                        }
+                        row(
+                            ui,
+                            tr!("Amount"),
+                            Ok(labels::dividend_amount(&next.payment)),
+                        );
                     }
                 });
             });

@@ -21763,3 +21763,11 @@ msgstr "Abschlüsse"
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Valuation"
 msgstr "Bewertung"
+
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Filed"
+msgstr "Eingereicht"
+
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Form"
+msgstr "Formular"

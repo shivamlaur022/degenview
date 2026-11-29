@@ -3,10 +3,10 @@
 use crate::i18n::{tr, tr_n};
 use crate::model::chart::events::{EventKind, EventRef, new_york, text};
 use crate::model::market::session;
-use crate::ui::fundamentals::{date, link};
+use crate::ui::fundamentals::{date, labels, link};
 use crate::ui::{kit, theme};
 use degenview_fundamentals::{
-    CashCharacter, CompanyFilings, CorporateActions, Day, Dividend, Payment, ResultsRelease, Split,
+    CompanyFilings, CorporateActions, Day, Dividend, ResultsRelease, Split,
 };
 use eframe::egui::{Align, Layout, Ui};
 
@@ -193,35 +193,12 @@ fn results(ui: &mut Ui, company: Option<&CompanyFilings>, release: &ResultsRelea
 }
 
 fn dividend(ui: &mut Ui, dividend: &Dividend) {
-    let (amount, kind) = match &dividend.payment {
-        Payment::Cash {
-            amount,
-            currency,
-            special,
-            character,
-        } => {
-            let amount = match currency {
-                Some(currency) => format!("{} {currency}", text::amount(*amount)),
-                None => text::amount(*amount),
-            };
-            let kind = match (character, special) {
-                (CashCharacter::ReturnOfCapital, _) => tr!("Return of capital"),
-                (CashCharacter::Interest, _) => tr!("Interest"),
-                (CashCharacter::Dividend, true) => tr!("Special cash dividend"),
-                (CashCharacter::Dividend, false) => tr!("Cash dividend"),
-            };
-            (amount, kind)
-        }
-        Payment::Stock { shares_per_share } => (
-            tr!(
-                "{shares} shares per share",
-                shares = text::amount(*shares_per_share)
-            ),
-            tr!("Stock dividend"),
-        ),
-    };
-    row(ui, tr!("Amount"), &amount);
-    row(ui, tr!("Type"), kind);
+    row(
+        ui,
+        tr!("Amount"),
+        &labels::dividend_amount(&dividend.payment),
+    );
+    row(ui, tr!("Type"), labels::dividend_kind(&dividend.payment));
     row(ui, tr!("Ex-dividend date"), &date(dividend.ex_date));
     // Alpaca's corporate actions carry no declaration date.
     row(ui, tr!("Declaration date"), &not_provided());

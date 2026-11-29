@@ -23446,3 +23446,11 @@ msgstr "Отчётность"
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Valuation"
 msgstr "Оценка"
+
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Filed"
+msgstr "Подано"
+
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Form"
+msgstr "Форма"

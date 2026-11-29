@@ -2846,8 +2846,7 @@ msgstr ""
 msgid "Cash & equivalents"
 msgstr ""
 
-#: src/ui/fundamentals/event_popover.rs
-#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
 msgid "Cash dividend"
 msgstr ""
 
@@ -5293,6 +5292,7 @@ msgid "Describe a change to {script}."
 msgstr ""
 
 #: src/ui/chart/symbol_picker/results.rs
+#: src/ui/fundamentals/financials/filings.rs
 #: src/ui/webhook/editor.rs
 msgid "Description"
 msgstr ""
@@ -5322,7 +5322,6 @@ msgstr ""
 msgid "Diagnostics"
 msgstr ""
 
-#: src/ui/fundamentals/financials/earnings.rs
 #: src/ui/fundamentals/labels.rs
 msgid "Diluted EPS"
 msgstr ""
@@ -6750,6 +6749,10 @@ msgstr ""
 msgid "File Error"
 msgstr ""
 
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Filed"
+msgstr ""
+
 #: src/ui/fundamentals/event_popover.rs
 msgid "Filing date"
 msgstr ""
@@ -7128,6 +7131,10 @@ msgstr ""
 
 #: src/ui/drawing/properties/templates.rs
 msgid "Forget my default"
+msgstr ""
+
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Form"
 msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
@@ -8263,8 +8270,7 @@ msgstr ""
 msgid "Integer and decimal literals."
 msgstr ""
 
-#: src/ui/fundamentals/event_popover.rs
-#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
 #: src/ui/portfolio/transactions.rs
 msgid "Interest"
 msgstr ""
@@ -12178,6 +12184,7 @@ msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
 #: src/ui/fundamentals/financials/earnings.rs
+#: src/ui/fundamentals/financials/filings.rs
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Period ending"
 msgstr ""
@@ -13997,8 +14004,7 @@ msgstr ""
 msgid "Return"
 msgstr ""
 
-#: src/ui/fundamentals/event_popover.rs
-#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
 msgid "Return of capital"
 msgstr ""
 
@@ -15618,8 +15624,7 @@ msgstr ""
 msgid "Source: {source}"
 msgstr ""
 
-#: src/ui/fundamentals/event_popover.rs
-#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
 msgid "Special cash dividend"
 msgstr ""
 
@@ -15884,8 +15889,7 @@ msgid ""
 "Stock candles come from Alpaca. Add your keys in Settings to test on stocks."
 msgstr ""
 
-#: src/ui/fundamentals/event_popover.rs
-#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
 msgid "Stock dividend"
 msgstr ""
 
@@ -18244,7 +18248,6 @@ msgstr ""
 msgid "Total liabilities"
 msgstr ""
 
-#: src/ui/fundamentals/financials/earnings.rs
 #: src/ui/fundamentals/labels.rs
 msgid "Total revenue"
 msgstr ""
@@ -22004,8 +22007,7 @@ msgstr ""
 msgid "{sessions} sessions, {first} to {last} · {hours}"
 msgstr ""
 
-#: src/ui/fundamentals/event_popover.rs
-#: src/ui/fundamentals/financials/dividends.rs
+#: src/ui/fundamentals/labels.rs
 msgid "{shares} shares per share"
 msgstr ""
 

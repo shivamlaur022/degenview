@@ -2,8 +2,10 @@
 //! name in every language.
 
 use crate::i18n::tr;
-use crate::model::financials::dividends::Frequency;
-use degenview_fundamentals::{MetricId, PeriodKind, Statement, Unavailable, ValuationId};
+use crate::model::chart::events::text;
+use degenview_fundamentals::{
+    CashCharacter, Frequency, MetricId, Payment, PeriodKind, Statement, Unavailable, ValuationId,
+};
 
 pub fn metric(metric: MetricId) -> &'static str {
     use MetricId as M;
@@ -135,5 +137,35 @@ pub fn frequency(frequency: Frequency) -> &'static str {
         Frequency::Quarterly => tr!("Quarterly"),
         Frequency::SemiAnnual => tr!("Semiannual"),
         Frequency::Annual => tr!("Annual"),
+    }
+}
+
+/// What a dividend pays per share, with its currency when the provider names one.
+pub fn dividend_amount(payment: &Payment) -> String {
+    match payment {
+        Payment::Cash {
+            amount, currency, ..
+        } => match currency {
+            Some(currency) => format!("{} {currency}", text::amount(*amount)),
+            None => text::amount(*amount),
+        },
+        Payment::Stock { shares_per_share } => tr!(
+            "{shares} shares per share",
+            shares = text::amount(*shares_per_share)
+        ),
+    }
+}
+
+pub fn dividend_kind(payment: &Payment) -> &'static str {
+    match payment {
+        Payment::Cash {
+            special, character, ..
+        } => match (character, special) {
+            (CashCharacter::ReturnOfCapital, _) => tr!("Return of capital"),
+            (CashCharacter::Interest, _) => tr!("Interest"),
+            (CashCharacter::Dividend, true) => tr!("Special cash dividend"),
+            (CashCharacter::Dividend, false) => tr!("Cash dividend"),
+        },
+        Payment::Stock { .. } => tr!("Stock dividend"),
     }
 }

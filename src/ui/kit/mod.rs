@@ -40,6 +40,7 @@ pub mod source_logo;
 pub mod sparkline;
 pub mod split;
 mod tab_bar;
+pub mod table;
 mod text;
 mod ticker_icon;
 pub mod time_text;

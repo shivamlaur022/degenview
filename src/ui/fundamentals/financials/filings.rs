@@ -2,55 +2,63 @@
 
 use crate::i18n::tr;
 use crate::ui::fundamentals::{date, link};
+use crate::ui::kit::table::{self, CELL_PAD, col};
 use crate::ui::kit::{self, size};
 use crate::ui::theme;
-use degenview_fundamentals::{CompanyFilings, Filing};
-use eframe::egui::{self, Align, Layout, Sense, Ui, pos2, vec2};
+use degenview_fundamentals::CompanyFilings;
+use eframe::egui::Ui;
 
-const ROW_HEIGHT: f32 = 38.0;
+/// Between the two links of a row.
+const LINK_GAP: f32 = 12.0;
 
 /// The filings, newest first, each opening on sec.gov.
 pub(super) fn show(ui: &mut Ui, company: &CompanyFilings) {
-    egui::ScrollArea::vertical()
-        .id_salt("financials-filings")
-        .auto_shrink([false, false])
-        .show_rows(ui, ROW_HEIGHT, company.filings.len(), |ui, range| {
-            for filing in &company.filings[range] {
-                filing_row(ui, company, filing);
-            }
-        });
-}
-
-fn filing_row(ui: &mut Ui, company: &CompanyFilings, filing: &Filing) {
-    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), ROW_HEIGHT), Sense::hover());
-    ui.painter()
-        .hline(rect.x_range(), rect.bottom(), (1.0, theme::separator()));
-    let mut row = ui.new_child(
-        egui::UiBuilder::new()
-            .max_rect(rect.shrink2(vec2(4.0, 0.0)))
-            .layout(Layout::left_to_right(Align::Center)),
-    );
-    let cell = |ui: &mut Ui, width: f32, words: String, colour| {
-        let (slot, _) = ui.allocate_exact_size(vec2(width, ROW_HEIGHT), Sense::hover());
-        let galley = kit::galley(ui, &words, size::CALLOUT, kit::REGULAR, colour, width - 8.0);
-        ui.painter().galley(
-            pos2(slot.left(), slot.center().y - galley.size().y / 2.0),
-            galley,
+    let (document, exhibits) = (tr!("Document"), tr!("Exhibits"));
+    // The links are as long as their words in the language in use.
+    let width = |words: &str| {
+        let colour = theme::text_secondary();
+        kit::galley(
+            ui,
+            words,
+            size::CALLOUT,
+            kit::REGULAR,
             colour,
-        );
+            f32::INFINITY,
+        )
+        .size()
+        .x
     };
-    cell(&mut row, 104.0, date(filing.filed), theme::text_primary());
-    cell(&mut row, 64.0, filing.form.clone(), theme::text_primary());
-    let period = filing.period.map_or_else(|| "—".to_owned(), date);
-    cell(&mut row, 104.0, period, theme::text_secondary());
-    let about = (row.available_width() - 150.0).max(60.0);
-    cell(
-        &mut row,
-        about,
-        filing.description.clone(),
-        theme::text_secondary(),
+    let links = width(document) + LINK_GAP + width(exhibits) + 3.0 * CELL_PAD;
+    let columns = [
+        col(tr!("Filed"), 110.0, 0.0, false),
+        col(tr!("Form"), 70.0, 0.0, false),
+        col(tr!("Period ending"), 110.0, 0.0, false),
+        col(tr!("Description"), 120.0, 1.0, false),
+        col("", links, 0.0, false),
+    ];
+    table::fill(
+        ui,
+        "financials-filings",
+        &columns,
+        company.filings.len(),
+        |ui, row, column| {
+            let filing = &company.filings[row];
+            let primary = theme::text_primary();
+            let secondary = theme::text_secondary();
+            match column {
+                0 => table::text_cell(ui, &date(filing.filed), primary),
+                1 => table::text_cell(ui, &filing.form, primary),
+                2 => {
+                    let period = filing.period.map_or_else(|| "—".to_owned(), date);
+                    table::text_cell(ui, &period, secondary);
+                }
+                3 => table::text_cell(ui, &filing.description, secondary),
+                _ => {
+                    link(ui, document, &filing.document_url(company.cik));
+                    ui.add_space(LINK_GAP - ui.spacing().item_spacing.x);
+                    link(ui, exhibits, &filing.index_url(company.cik));
+                }
+            }
+        },
     );
-    link(&mut row, tr!("Document"), &filing.document_url(company.cik));
-    row.add_space(12.0);
-    link(&mut row, tr!("Exhibits"), &filing.index_url(company.cik));
 }

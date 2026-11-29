@@ -21701,3 +21701,11 @@ msgstr "Estados financieros"
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Valuation"
 msgstr "Valoración"
+
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Filed"
+msgstr "Presentado"
+
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Form"
+msgstr "Formulario"

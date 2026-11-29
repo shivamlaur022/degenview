@@ -21506,3 +21506,11 @@ msgstr "财务报表"
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Valuation"
 msgstr "估值"
+
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Filed"
+msgstr "提交日期"
+
+#: src/ui/fundamentals/financials/filings.rs
+msgid "Form"
+msgstr "表格类型"
