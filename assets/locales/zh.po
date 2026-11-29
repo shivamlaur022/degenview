@@ -20788,10 +20788,6 @@ msgstr "请选择 TradingView 的数据文件夹：通常是主文件夹中的 s
 msgid "A D on each day the shares first trade without a dividend."
 msgstr "在股票首个除息交易日标注 D。"
 
-#: src/ui/fundamentals/message.rs
-msgid "Add your {provider} keys in Settings to load dividends and splits."
-msgstr "请在设置中添加 {provider} 密钥以加载股息和拆股信息。"
-
 #: src/ui/chart/settings/events.rs
 msgid "An S on each day the shares first trade split."
 msgstr "在拆股后的首个交易日标注 S。"
@@ -20915,3 +20911,105 @@ msgstr "即将发生"
 #: src/ui/fundamentals/event_popover.rs
 msgid "{shares} shares per share"
 msgstr "每股送 {shares} 股"
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your email under Settings ▸ SEC EDGAR to load earnings and filings."
+msgstr "请在设置 ▸ SEC EDGAR 中填写邮箱以加载财报和申报文件。"
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your {provider} keys in Settings to load corporate events."
+msgstr "请在设置中添加 {provider} 密钥以加载公司事件。"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Address saved"
+msgstr "已保存邮箱"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "After market close"
+msgstr "盘后"
+
+#: src/ui/chart/settings/events.rs
+msgid "An E on each day a company's results became public."
+msgstr "在公司业绩公开当日标注 E。"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Annual report"
+msgstr "年报"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Before market open"
+msgstr "盘前"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "During market hours"
+msgstr "盘中"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/chart/settings/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Earnings"
+msgstr "财报"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Earnings dates and company filings come from the SEC's public EDGAR system. No account or key is needed."
+msgstr "财报日期和公司申报文件来自美国证监会公开的 EDGAR 系统，无需账户或密钥。"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Email"
+msgstr "邮箱"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Enter an email address, such as name@example.com."
+msgstr "请输入邮箱地址，例如 name@example.com。"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Filing date"
+msgstr "申报日期"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Interim report"
+msgstr "中期报告"
+
+#: src/ui/settings/window.rs
+msgid "Load earnings dates and company filings from the SEC."
+msgstr "从美国证监会加载财报日期和公司申报文件。"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Not yet reported"
+msgstr "尚未披露"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Open SEC filing ({form})"
+msgstr "打开 SEC 申报文件（{form}）"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Period ending"
+msgstr "报告期末"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Report date"
+msgstr "公布日期"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Results filed"
+msgstr "业绩已申报"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC lists no company under this ticker."
+msgstr "美国证监会没有以此代码登记的公司。"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC lists this ticker under another company's name, so no filings are shown."
+msgstr "美国证监会将此代码登记在另一家公司名下，因此不显示申报文件。"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "The SEC requires automated requests to say who to write to. DegenView sends this to sec.gov with each request, and nowhere else."
+msgstr "美国证监会要求自动请求注明联系人。DegenView 仅在向 sec.gov 发送请求时附带此邮箱，不发往别处。"
+
+#: src/ui/fundamentals/message.rs
+msgid "The company the SEC lists no longer claims this ticker, so no filings are shown."
+msgstr "美国证监会登记的公司已不再声明此代码，因此不显示申报文件。"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Your contact address"
+msgstr "您的联系邮箱"

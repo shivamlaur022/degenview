@@ -42,7 +42,7 @@ fn draw_in(
                     card,
                     scale_mode: PriceScaleMode::Regular,
                     store: &store,
-                    events_error: None,
+                    events_errors: &[],
                 },
             );
         });
@@ -130,7 +130,7 @@ fn the_compare_page_lists_every_market_however_many_and_says_what_is_wrong_with_
                     card: &mut card,
                     scale_mode: PriceScaleMode::Percent,
                     store: &store,
-                    events_error: None,
+                    events_errors: &[],
                 },
             );
         });
@@ -333,7 +333,7 @@ fn appearance_text(source: DataSource) -> String {
                     card: &mut card,
                     scale_mode: PriceScaleMode::Regular,
                     store: &store,
-                    events_error: None,
+                    events_errors: &[],
                 },
             );
         });
@@ -444,7 +444,7 @@ fn gallery_of_the_scripts_page() {
                         card: &mut card,
                         scale_mode: PriceScaleMode::Regular,
                         store: &store,
-                        events_error: None,
+                        events_errors: &[],
                     },
                 );
             }));
@@ -560,7 +560,7 @@ fn gallery_of_the_compare_page() {
                         card: &mut card,
                         scale_mode: mode,
                         store: &store,
-                        events_error: None,
+                        events_errors: &[],
                     },
                 );
             }));
@@ -615,7 +615,7 @@ fn every_page_draws_in_the_pseudo_locale() {
                                 card: &mut card,
                                 scale_mode: PriceScaleMode::Regular,
                                 store: &store,
-                                events_error: None,
+                                events_errors: &[],
                             },
                         );
                     }));

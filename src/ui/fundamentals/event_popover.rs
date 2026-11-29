@@ -1,10 +1,13 @@
 //! What a dividend or split marker says when pointed at: every event it stands for, newest first.
 
 use crate::i18n::{datetime, tr, tr_n};
-use crate::model::chart::events::{EventKind, EventRef, text};
+use crate::model::chart::events::{EventKind, EventRef, new_york, text};
+use crate::model::market::session;
 use crate::ui::{kit, theme};
-use degenview_fundamentals::{CashCharacter, CorporateActions, Day, Dividend, Payment, Split};
-use eframe::egui::{Align, Layout, Ui};
+use degenview_fundamentals::{
+    CashCharacter, CompanyFilings, CorporateActions, Day, Dividend, Payment, ResultsRelease, Split,
+};
+use eframe::egui::{self, Align, Layout, Ui};
 
 /// How wide the popover is.
 pub const WIDTH: f32 = 248.0;
@@ -14,9 +17,18 @@ pub const PADDING: i8 = 12;
 /// separates them.
 const MAX_SHOWN: usize = 3;
 
+/// What the events of a marker are read from.
+#[derive(Clone, Copy)]
+pub struct Known<'a> {
+    pub actions: Option<&'a CorporateActions>,
+    pub company: Option<&'a CompanyFilings>,
+    pub results: &'a [ResultsRelease],
+}
+
 /// The body for a marker's `events`. `newest_bar` is the New York date of the chart's last bar:
-/// an event after it is still to come.
-pub fn body(ui: &mut Ui, actions: &CorporateActions, events: &[EventRef], newest_bar: Day) {
+/// an event after it is still to come. Only a `pinned` popover can be clicked, so only it offers
+/// links.
+pub fn body(ui: &mut Ui, known: &Known, events: &[EventRef], newest_bar: Day, pinned: bool) {
     for (at, event) in events.iter().rev().take(MAX_SHOWN).enumerate() {
         if at > 0 {
             ui.add_space(8.0);
@@ -25,14 +37,22 @@ pub fn body(ui: &mut Ui, actions: &CorporateActions, events: &[EventRef], newest
         }
         let upcoming = event.day > newest_bar;
         match event.kind {
+            EventKind::Earnings => {
+                if let Some(release) = known.results.get(event.index) {
+                    title(ui, results_title(release), upcoming);
+                    results(ui, known.company, release, pinned);
+                }
+            }
             EventKind::Dividend => {
-                if let Some(dividend) = actions.dividends.get(event.index) {
+                let found = known.actions.and_then(|a| a.dividends.get(event.index));
+                if let Some(dividend) = found {
                     title(ui, tr!("Dividend"), upcoming);
                     self::dividend(ui, dividend);
                 }
             }
             EventKind::Split => {
-                if let Some(split) = actions.splits.get(event.index) {
+                let found = known.actions.and_then(|a| a.splits.get(event.index));
+                if let Some(split) = found {
                     title(ui, tr!("Split"), upcoming);
                     self::split(ui, split);
                 }
@@ -109,6 +129,77 @@ fn optional(day: Option<Day>) -> String {
 
 fn not_provided() -> String {
     tr!("Not provided").to_owned()
+}
+
+/// Results announced by an 8-K are earnings; without one only a filing is known, and it is not
+/// called an announcement.
+fn results_title(release: &ResultsRelease) -> &'static str {
+    if release.announcement.is_some() {
+        tr!("Earnings")
+    } else {
+        tr!("Results filed")
+    }
+}
+
+/// When in the trading day the SEC accepted it.
+fn session_part(ms: i64) -> &'static str {
+    let day = session::local_day(ms);
+    if !session::is_weekday(day) {
+        tr!("Market closed")
+    } else if ms < session::open_ms(day) {
+        tr!("Before market open")
+    } else if ms < session::close_ms(day) {
+        tr!("During market hours")
+    } else {
+        tr!("After market close")
+    }
+}
+
+fn results(ui: &mut Ui, company: Option<&CompanyFilings>, release: &ResultsRelease, pinned: bool) {
+    let public = release.public_ms();
+    let reported = date(new_york(public).0);
+    if release.announcement.is_some() {
+        row(ui, tr!("Report date"), &reported);
+        row(ui, tr!("Time"), session_part(public));
+    } else {
+        row(ui, tr!("Filing date"), &reported);
+    }
+    let period = release
+        .period_end()
+        .map_or_else(|| tr!("Not yet reported").to_owned(), date);
+    row(ui, tr!("Period ending"), &period);
+    if let Some(annual) = release.is_annual() {
+        let kind = if annual {
+            tr!("Annual report")
+        } else {
+            tr!("Interim report")
+        };
+        row(ui, tr!("Report"), kind);
+    }
+    let filing = release.report.as_ref().or(release.announcement.as_ref());
+    if let (true, Some(company), Some(filing)) = (pinned, company, filing) {
+        ui.add_space(3.0);
+        let url = filing.document_url(company.cik);
+        let link = tr!("Open SEC filing ({form})", form = filing.form);
+        let response = ui
+            .add(
+                egui::Label::new(
+                    kit::text(
+                        link,
+                        kit::size::CALLOUT,
+                        kit::REGULAR,
+                        theme::text_secondary(),
+                    )
+                    .underline(),
+                )
+                .sense(egui::Sense::click()),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(&url);
+        if response.clicked() {
+            ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+        }
+    }
 }
 
 fn dividend(ui: &mut Ui, dividend: &Dividend) {

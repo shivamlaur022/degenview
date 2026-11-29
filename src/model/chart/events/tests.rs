@@ -96,6 +96,7 @@ fn event(kind: EventKind, day_number: i32, index: usize) -> EventRef {
     EventRef {
         kind,
         day: Day::from_epoch_days(day_number),
+        after_close: false,
         index,
     }
 }
@@ -161,11 +162,46 @@ fn the_setting_picks_which_kinds_are_marked() {
     let only_splits = EventMarkers {
         dividends: false,
         splits: true,
+        earnings: false,
     };
-    let kinds: Vec<EventKind> = events(&actions, only_splits)
+    let kinds: Vec<EventKind> = events(Some(&actions), &[], only_splits)
         .iter()
         .map(|e| e.kind)
         .collect();
     assert_eq!(kinds, [EventKind::Split]);
-    assert_eq!(events(&actions, EventMarkers::default()).len(), 2);
+    assert_eq!(
+        events(Some(&actions), &[], EventMarkers::default()).len(),
+        2
+    );
+}
+
+#[test]
+fn a_release_after_the_close_marks_the_next_session_only_on_bars_shorter_than_a_day() {
+    let release = |utc_hour: i64| degenview_fundamentals::ResultsRelease {
+        announcement: Some(degenview_fundamentals::Filing {
+            accession: "a".into(),
+            form: "8-K".into(),
+            filed: day("2024-08-08"),
+            period: None,
+            accepted_ms: day("2024-08-08").midnight_utc_ms() + utc_hour * HOUR_MS,
+            document: String::new(),
+            description: String::new(),
+            items: vec!["2.02".into()],
+        }),
+        report: None,
+    };
+    // 20:30 UTC is 16:30 in New York in August; 11:00 UTC is before the open.
+    for (utc_hour, after_close, intraday) in [(21, true, "2024-08-09"), (11, false, "2024-08-08")] {
+        let events = events(None, &[release(utc_hour)], EventMarkers::default());
+        assert_eq!(events[0].day, day("2024-08-08"));
+        assert_eq!(events[0].after_close, after_close);
+        assert_eq!(
+            marked_day(&events[0], calendar(Timeframe::HOUR_1)),
+            day(intraday)
+        );
+        assert_eq!(
+            marked_day(&events[0], calendar(Timeframe::DAY_1)),
+            day("2024-08-08")
+        );
+    }
 }

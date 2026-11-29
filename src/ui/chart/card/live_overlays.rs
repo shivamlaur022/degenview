@@ -168,13 +168,13 @@ impl Overlays for LiveOverlays<'_> {
             self.navigation = Some(action);
         }
         // After the other plot widgets: a marker is the smallest target, so it wins the pointer.
-        if let Some(actions) = self.card.actions.as_deref() {
+        if !markers.is_empty() {
             self.events = events::pointer(
                 self.ui,
                 self.chart_id,
                 plot,
                 markers,
-                actions,
+                &self.card.known_events(),
                 events::newest_bar(data),
                 self.card.event_pin,
                 !self.replay.selecting

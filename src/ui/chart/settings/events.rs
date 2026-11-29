@@ -22,6 +22,15 @@ pub(super) fn events_page(ui: &mut Ui, c: &mut ChartSettingsContext) {
     card::card(
         ui,
         Icon::Calendar,
+        tr!("Earnings"),
+        Some(tr!("An E on each day a company's results became public.")),
+        |ui| {
+            card::switch(ui, &mut events.earnings);
+        },
+    );
+    card::card(
+        ui,
+        Icon::Calendar,
         tr!("Dividends"),
         Some(tr!(
             "A D on each day the shares first trade without a dividend."
@@ -39,13 +48,16 @@ pub(super) fn events_page(ui: &mut Ui, c: &mut ChartSettingsContext) {
             card::switch(ui, &mut events.splits);
         },
     );
-    if let Some(error) = c.events_error {
+    for error in c.events_errors {
         ui.add_space(6.0);
-        ui.label(kit::text(
-            message::error(error),
-            kit::size::CALLOUT,
-            kit::REGULAR,
-            theme::text_secondary(),
-        ));
+        ui.add(
+            eframe::egui::Label::new(kit::text(
+                message::error(error),
+                kit::size::CALLOUT,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ))
+            .wrap(),
+        );
     }
 }

@@ -936,6 +936,11 @@ msgstr ""
 msgid "Add your Oanda credentials to search forex, metals and index CFDs."
 msgstr ""
 
+#: src/ui/fundamentals/message.rs
+msgid ""
+"Add your email under Settings ▸ SEC EDGAR to load earnings and filings."
+msgstr ""
+
 #: src/ui/chart/symbol_picker/notice.rs
 msgid "Add your free Alpaca API keys to search and chart US stocks."
 msgstr ""
@@ -945,7 +950,7 @@ msgid "Add your {provider} API key to start"
 msgstr ""
 
 #: src/ui/fundamentals/message.rs
-msgid "Add your {provider} keys in Settings to load dividends and splits."
+msgid "Add your {provider} keys in Settings to load corporate events."
 msgstr ""
 
 #: src/ui/chart/symbol_picker/mod.rs
@@ -996,6 +1001,10 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
+#: src/ui/settings/sec_edgar.rs
+msgid "Address saved"
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid ""
 "Adds the bar's volume on an up close and subtracts it on a down close, with a "
@@ -1012,6 +1021,10 @@ msgid "After line {line}: {count} line deleted since last save"
 msgid_plural "After line {line}: {count} lines deleted since last save"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "After market close"
+msgstr ""
 
 #: src/pine_studio/debug/mod.rs
 msgid "After the nth hit"
@@ -1370,6 +1383,10 @@ msgstr ""
 msgid "An API key has no spaces and is at most 128 plain characters."
 msgstr ""
 
+#: src/ui/chart/settings/events.rs
+msgid "An E on each day a company's results became public."
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid "An EMA with bands a multiple of the ATR away."
 msgstr ""
@@ -1438,6 +1455,10 @@ msgstr ""
 
 #: src/ui/fundamentals/event_popover.rs
 msgid "Announcement date"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Annual report"
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -2093,6 +2114,10 @@ msgstr ""
 
 #: src/ui/chart/card/values_tooltip.rs
 msgid "Bearish flip"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Before market open"
 msgstr ""
 
 #: src/model/alert/draft/mod.rs
@@ -5611,6 +5636,10 @@ msgstr ""
 msgid "Duplicate, including its transactions"
 msgstr ""
 
+#: src/ui/fundamentals/event_popover.rs
+msgid "During market hours"
+msgstr ""
+
 #: src/ui/chart/settings/indicators.rs
 msgid "EMA"
 msgstr ""
@@ -5679,6 +5708,18 @@ msgstr ""
 
 #: src/ui/mcp/activity.rs
 msgid "Earlier activity was deleted"
+msgstr ""
+
+#: src/ui/chart/card/events.rs
+#: src/ui/chart/settings/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Earnings"
+msgstr ""
+
+#: src/ui/settings/sec_edgar.rs
+msgid ""
+"Earnings dates and company filings come from the SEC's public EDGAR system. No"
+" account or key is needed."
 msgstr ""
 
 #: src/pine_studio/ai/prompt.rs
@@ -5838,6 +5879,10 @@ msgstr ""
 msgid "Ellipse"
 msgstr ""
 
+#: src/ui/settings/sec_edgar.rs
+msgid "Email"
+msgstr ""
+
 #: src/ui/drawing/properties/style.rs
 msgid "Emoji"
 msgstr ""
@@ -5994,6 +6039,10 @@ msgstr ""
 
 #: src/ui/trade/order_sheet/status.rs
 msgid "Enter an amount."
+msgstr ""
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Enter an email address, such as name@example.com."
 msgstr ""
 
 #: src/model/broker/ticket.rs
@@ -6526,6 +6575,10 @@ msgstr ""
 
 #: src/workspace/watchlist.rs
 msgid "File Error"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Filing date"
 msgstr ""
 
 #: src/ui/drawing/properties/style.rs
@@ -7989,6 +8042,10 @@ msgstr ""
 msgid "Interface language"
 msgstr ""
 
+#: src/ui/fundamentals/event_popover.rs
+msgid "Interim report"
+msgstr ""
+
 #: src/model/pattern/elliott.rs
 msgid "Intermediate"
 msgstr ""
@@ -8897,6 +8954,10 @@ msgstr ""
 msgid "Load a chart with data first."
 msgstr ""
 
+#: src/ui/settings/window.rs
+msgid "Load earnings dates and company filings from the SEC."
+msgstr ""
+
 #: src/ui/broker/panel.rs
 msgid "Load more"
 msgstr ""
@@ -9246,6 +9307,7 @@ msgstr ""
 
 #: src/model/watchlist/quote.rs
 #: src/ui/chart/symbol_picker/detail/mod.rs
+#: src/ui/fundamentals/event_popover.rs
 msgid "Market closed"
 msgstr ""
 
@@ -10522,6 +10584,7 @@ msgid "Not compiled"
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
+#: src/ui/settings/sec_edgar.rs
 msgid "Not configured"
 msgstr ""
 
@@ -10598,6 +10661,10 @@ msgstr ""
 
 #: src/ui/alert/center.rs
 msgid "Not watching here"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Not yet reported"
 msgstr ""
 
 #: src/model/drawings/tool.rs
@@ -11119,6 +11186,10 @@ msgstr ""
 #: src/ui/chart/indicator_picker/mod.rs
 #: src/ui/chart/settings/scripts/mod.rs
 msgid "Open Pine Studio"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Open SEC filing ({form})"
 msgstr ""
 
 #: src/pine_studio/menu_bar/file.rs
@@ -11751,6 +11822,10 @@ msgstr ""
 
 #: src/ui/drawing/properties/fib_pages.rs
 msgid "Percents"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Period ending"
 msgstr ""
 
 #: src/ui/chart/symbol_picker/columns.rs
@@ -13213,7 +13288,12 @@ msgid "Replay stopped: no {timeframe} history to replay."
 msgstr ""
 
 #: src/pine_studio/drawer/mod.rs
+#: src/ui/fundamentals/event_popover.rs
 msgid "Report"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Report date"
 msgstr ""
 
 #: src/ui/portfolio/tab/bar.rs
@@ -13456,6 +13536,10 @@ msgstr ""
 
 #: src/ui/chart/indicator_picker/sections.rs
 msgid "Results"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Results filed"
 msgstr ""
 
 #: src/ui/alert/center.rs
@@ -16030,6 +16114,22 @@ msgid ""
 "Choose Reset MCP Access again."
 msgstr ""
 
+#: src/ui/fundamentals/message.rs
+msgid "The SEC lists no company under this ticker."
+msgstr ""
+
+#: src/ui/fundamentals/message.rs
+msgid ""
+"The SEC lists this ticker under another company's name, so no filings are "
+"shown."
+msgstr ""
+
+#: src/ui/settings/sec_edgar.rs
+msgid ""
+"The SEC requires automated requests to say who to write to. DegenView sends "
+"this to sec.gov with each request, and nowhere else."
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid "The Stochastic formula applied to RSI."
 msgstr ""
@@ -16245,6 +16345,12 @@ msgstr ""
 
 #: src/ui/settings/pine_studio/mod.rs
 msgid "The colors of the code, the gutter and the editor around them."
+msgstr ""
+
+#: src/ui/fundamentals/message.rs
+msgid ""
+"The company the SEC lists no longer claims this ticker, so no filings are "
+"shown."
 msgstr ""
 
 #: src/ui/tradingview/words.rs
@@ -17468,6 +17574,7 @@ msgstr ""
 #: src/ui/broker/panel.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/fundamentals/event_popover.rs
 #: src/ui/kit/date_picker.rs
 #: src/ui/market_flow/book/tape.rs
 #: src/ui/market_flow/mod.rs
@@ -19188,6 +19295,10 @@ msgstr ""
 
 #: src/ui/workspace/layout_prompts.rs
 msgid "Your changes will be lost if you switch layouts without saving."
+msgstr ""
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Your contact address"
 msgstr ""
 
 #: src/ui/settings/sync.rs

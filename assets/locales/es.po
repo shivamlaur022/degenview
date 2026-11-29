@@ -20982,10 +20982,6 @@ msgstr "Elige la carpeta de datos de TradingView: normalmente snap/tradingview/c
 msgid "A D on each day the shares first trade without a dividend."
 msgstr "Una D en cada día en que las acciones empiezan a cotizar sin dividendo."
 
-#: src/ui/fundamentals/message.rs
-msgid "Add your {provider} keys in Settings to load dividends and splits."
-msgstr "Añade tus claves de {provider} en Ajustes para cargar dividendos y desdoblamientos."
-
 #: src/ui/chart/settings/events.rs
 msgid "An S on each day the shares first trade split."
 msgstr "Una S en cada día en que las acciones empiezan a cotizar desdobladas."
@@ -21110,3 +21106,105 @@ msgstr "Próximo"
 #: src/ui/fundamentals/event_popover.rs
 msgid "{shares} shares per share"
 msgstr "{shares} acciones por acción"
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your email under Settings ▸ SEC EDGAR to load earnings and filings."
+msgstr "Añade tu correo en Ajustes ▸ SEC EDGAR para cargar resultados y documentos presentados."
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your {provider} keys in Settings to load corporate events."
+msgstr "Añade tus claves de {provider} en Ajustes para cargar los eventos corporativos."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Address saved"
+msgstr "Dirección guardada"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "After market close"
+msgstr "Tras el cierre del mercado"
+
+#: src/ui/chart/settings/events.rs
+msgid "An E on each day a company's results became public."
+msgstr "Una E en cada día en que se publicaron los resultados de la empresa."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Annual report"
+msgstr "Informe anual"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Before market open"
+msgstr "Antes de la apertura del mercado"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "During market hours"
+msgstr "Durante la sesión"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/chart/settings/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Earnings"
+msgstr "Resultados"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Earnings dates and company filings come from the SEC's public EDGAR system. No account or key is needed."
+msgstr "Las fechas de resultados y los documentos presentados proceden del sistema público EDGAR de la SEC. No hace falta cuenta ni clave."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Email"
+msgstr "Correo electrónico"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Enter an email address, such as name@example.com."
+msgstr "Introduce una dirección de correo, como nombre@example.com."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Filing date"
+msgstr "Fecha de presentación"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Interim report"
+msgstr "Informe intermedio"
+
+#: src/ui/settings/window.rs
+msgid "Load earnings dates and company filings from the SEC."
+msgstr "Carga fechas de resultados y documentos presentados desde la SEC."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Not yet reported"
+msgstr "Aún sin presentar"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Open SEC filing ({form})"
+msgstr "Abrir documento de la SEC ({form})"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Period ending"
+msgstr "Fin del periodo"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Report date"
+msgstr "Fecha de publicación"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Results filed"
+msgstr "Resultados presentados"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC lists no company under this ticker."
+msgstr "La SEC no incluye ninguna empresa con este ticker."
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC lists this ticker under another company's name, so no filings are shown."
+msgstr "La SEC asigna este ticker a una empresa con otro nombre, por lo que no se muestran documentos."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "The SEC requires automated requests to say who to write to. DegenView sends this to sec.gov with each request, and nowhere else."
+msgstr "La SEC exige que las solicitudes automatizadas indiquen a quién escribir. DegenView envía este correo a sec.gov en cada solicitud, y a ningún otro sitio."
+
+#: src/ui/fundamentals/message.rs
+msgid "The company the SEC lists no longer claims this ticker, so no filings are shown."
+msgstr "La empresa que figura en la SEC ya no declara este ticker, por lo que no se muestran documentos."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Your contact address"
+msgstr "Tu dirección de contacto"

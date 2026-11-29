@@ -1,11 +1,12 @@
-//! Corporate events on this tab's stock charts: handing each card its security's actions from the
-//! shared service, and what the settings sheet says when they cannot be loaded.
+//! Corporate events on this tab's stock charts: handing each card its security's dividends, splits
+//! and results from the shared service, and what the settings sheet says when they cannot be had.
 
 use super::ChartWorkspace;
 use crate::host::fundamentals::FundamentalsHost;
 use crate::model::InstrumentId;
+use crate::model::chart::events::EventMarkers;
 use crate::ui::ChartCard;
-use degenview_fundamentals::{Error, Priority};
+use degenview_fundamentals::{Error, Part, Priority};
 use eframe::egui;
 
 impl ChartWorkspace {
@@ -17,8 +18,14 @@ impl ChartWorkspace {
     }
 }
 
-/// Gives a card the actions of its market. Asks only while the chart marks something, so a chart
-/// with every marker off costs no request.
+/// What a chart marking `shown` needs, so that a chart with every marker off costs no request.
+fn parts(shown: EventMarkers) -> Vec<Part> {
+    let actions = shown.actions().then_some(Part::Actions);
+    let filings = shown.earnings.then_some(Part::Filings);
+    actions.into_iter().chain(filings).collect()
+}
+
+/// Gives a card what is known of its market.
 pub(super) fn feed(
     host: Option<&FundamentalsHost>,
     ctx: &egui::Context,
@@ -31,19 +38,40 @@ pub(super) fn feed(
     } else {
         Priority::Visible
     };
-    let actions = host
-        .filter(|_| card.appearance().canvas.events.any())
-        .and_then(|host| host.view(ctx, instrument, priority))
-        .and_then(|snapshot| snapshot.actions)
-        .map(|dataset| dataset.value);
-    card.set_corporate_actions(actions);
+    let parts = parts(card.appearance().canvas.events);
+    let snapshot = host
+        .filter(|_| !parts.is_empty())
+        .and_then(|host| host.view(ctx, instrument, &parts, priority));
+    let (actions, company) = snapshot.map_or((None, None), |snapshot| {
+        (
+            snapshot.actions.data.map(|dataset| dataset.value),
+            snapshot.filings.data.map(|dataset| dataset.value),
+        )
+    });
+    card.set_corporate_events(actions, company);
 }
 
-/// Why `instrument`'s events could not be loaded, for the page that explains it.
-pub(super) fn load_error(
+/// Why `instrument`'s events could not be loaded, for the page that explains it: each reason
+/// once.
+pub(super) fn load_errors(
     host: Option<&FundamentalsHost>,
     ctx: &egui::Context,
     instrument: &InstrumentId,
-) -> Option<Error> {
-    host?.view(ctx, instrument, Priority::Interactive)?.error
+) -> Vec<Error> {
+    let parts = [Part::Actions, Part::Filings];
+    let Some(snapshot) =
+        host.and_then(|host| host.view(ctx, instrument, &parts, Priority::Interactive))
+    else {
+        return Vec::new();
+    };
+    let mut errors: Vec<Error> = Vec::new();
+    for error in [snapshot.actions.error, snapshot.filings.error]
+        .into_iter()
+        .flatten()
+    {
+        if !errors.contains(&error) {
+            errors.push(error);
+        }
+    }
+    errors
 }

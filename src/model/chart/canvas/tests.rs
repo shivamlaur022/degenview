@@ -113,7 +113,7 @@ fn event_markers_are_written_only_when_changed_and_default_to_shown() {
     let written = key(changed).expect("written");
     assert_eq!(written["splits"], serde_json::Value::Bool(false));
     let restored: ChartCanvas = serde_json::from_str("{}").expect("decode");
-    assert!(restored.events.dividends && restored.events.splits);
+    assert!(restored.events.dividends && restored.events.splits && restored.events.earnings);
 }
 
 #[test]

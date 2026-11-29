@@ -7,17 +7,44 @@ mod tests;
 mod transport;
 
 use crate::service::keychain::api_keys;
-use degenview_fundamentals::{AlpacaCredentials, AlpacaKeys, Config, Fundamentals, SystemClock};
+use degenview_fundamentals::{
+    AlpacaCredentials, AlpacaKeys, Config, Fundamentals, SecContact, SystemClock,
+};
 use std::path::PathBuf;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, OnceLock, RwLock};
+
+/// The setting the SEC contact address is kept in. It is this computer's: it is not synced.
+pub const CONTACT_KEY: &str = "sec.contact";
+/// Overrides nothing: used while no address is saved, for development.
+const CONTACT_ENV: &str = "DEGENVIEW_SEC_CONTACT";
 
 static RUNNING: OnceLock<Fundamentals> = OnceLock::new();
+static CONTACT: RwLock<String> = RwLock::new(String::new());
 
 struct SavedKeys;
 
 impl AlpacaCredentials for SavedKeys {
     fn keys(&self) -> Option<AlpacaKeys> {
         api_keys::alpaca_credentials().map(|(key_id, secret)| AlpacaKeys { key_id, secret })
+    }
+}
+
+struct SavedContact;
+
+impl SecContact for SavedContact {
+    fn contact(&self) -> Option<String> {
+        let saved = crate::lock::read(&CONTACT).clone();
+        Some(saved)
+            .filter(|contact| !contact.is_empty())
+            .or_else(|| std::env::var(CONTACT_ENV).ok())
+    }
+}
+
+/// Takes the saved SEC contact address, empty for none, and lets what waited for it be asked.
+pub fn set_contact(contact: &str) {
+    contact.clone_into(&mut crate::lock::write(&CONTACT));
+    if let Some(service) = RUNNING.get() {
+        service.retry();
     }
 }
 
@@ -30,6 +57,8 @@ pub fn start(directory: PathBuf, on_change: Arc<dyn Fn() + Send + Sync>) -> Fund
                 cache_dir: directory,
                 transport: Arc::new(transport::NetTransport),
                 alpaca: Arc::new(SavedKeys),
+                sec: Arc::new(SavedContact),
+                product: format!("DegenView/{}", crate::build_info::VERSION),
                 clock: Arc::new(SystemClock),
                 on_change,
             })

@@ -286,6 +286,9 @@ pub struct ChartCard {
     series_cutoff: Option<i64>,
     /// The dividends and splits of the stock shown, handed in by the workspace.
     actions: Option<Arc<degenview_fundamentals::CorporateActions>>,
+    /// The stock's company and filings, and the results releases worked out from them once.
+    company: Option<Arc<degenview_fundamentals::CompanyFilings>>,
+    results: Vec<degenview_fundamentals::ResultsRelease>,
     /// The event marker a click pinned open. View state, not saved.
     event_pin: Option<crate::model::chart::events::MarkerKey>,
     /// Where the event markers were at the last frame: a press there is a marker's, not the
@@ -438,6 +441,8 @@ impl Default for ChartCard {
             series: Vec::new(),
             series_cutoff: None,
             actions: None,
+            company: None,
+            results: Vec::new(),
             event_pin: None,
             event_hits: Vec::new(),
             overlay: overlays::OverlayState::default(),

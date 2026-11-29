@@ -20,7 +20,7 @@ impl ChartWorkspace {
             return Vec::new();
         };
         let title = chart.display_title();
-        let events_error = events::load_error(
+        let events_errors = events::load_errors(
             self.fundamentals.as_ref(),
             ctx,
             &InstrumentId::new(chart.source, &chart.symbol),
@@ -36,7 +36,7 @@ impl ChartWorkspace {
                 card: &mut chart.chart,
                 scale_mode: chart.scale_mode,
                 store: &self.store,
-                events_error: events_error.as_ref(),
+                events_errors: &events_errors,
             },
         );
         let mut actions = Vec::new();

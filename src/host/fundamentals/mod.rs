@@ -4,7 +4,7 @@
 
 use crate::lock::lock;
 use crate::model::{DataSource, InstrumentId};
-use degenview_fundamentals::{Fundamentals, Priority, Snapshot, Symbol};
+use degenview_fundamentals::{Fundamentals, Part, Priority, Snapshot, Symbol};
 use eframe::egui;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
@@ -19,8 +19,10 @@ pub struct FundamentalsHost {
 }
 
 impl FundamentalsHost {
-    /// Starts the app's service, or nothing when there is no folder to cache in.
-    pub fn start(ctx: &egui::Context) -> Option<Self> {
+    /// Starts the app's service with the saved SEC contact, or nothing when there is no folder to
+    /// cache in.
+    pub fn start(ctx: &egui::Context, sec_contact: &str) -> Option<Self> {
+        crate::service::fundamentals::set_contact(sec_contact);
         let directory = crate::service::cache::disk::global()
             .directory(crate::service::cache::disk::Kind::Fundamentals)?;
         let viewers = Viewers::default();
@@ -36,17 +38,20 @@ impl FundamentalsHost {
         })
     }
 
-    /// What is known about `instrument`, asking for it to be refreshed if stale. `None` for a
-    /// market that has no corporate actions.
+    /// What is known about `instrument`, asking for `parts` to be refreshed if stale. `None` for
+    /// a market that is not a security.
     pub fn view(
         &self,
         ctx: &egui::Context,
         instrument: &InstrumentId,
+        parts: &[Part],
         priority: Priority,
     ) -> Option<Snapshot> {
         let symbol = security(instrument)?;
         lock(&self.viewers).insert(ctx.viewport_id());
-        self.service.request(&symbol, priority);
+        for &part in parts {
+            self.service.request(&symbol, part, priority);
+        }
         Some(self.service.snapshot(&symbol))
     }
 }

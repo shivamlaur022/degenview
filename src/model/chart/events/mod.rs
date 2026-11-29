@@ -9,7 +9,7 @@ use crate::model::Kline;
 use crate::model::chart::synthetic::SyntheticBar;
 use crate::model::market::bucket::Calendar;
 use crate::model::market::session;
-use degenview_fundamentals::{CorporateActions, Day};
+use degenview_fundamentals::{CorporateActions, Day, ResultsRelease};
 use serde::{Deserialize, Serialize};
 
 const DAY_MS: i64 = 86_400_000;
@@ -20,6 +20,7 @@ const DAY_MS: i64 = 86_400_000;
 pub struct EventMarkers {
     pub dividends: bool,
     pub splits: bool,
+    pub earnings: bool,
 }
 
 impl Default for EventMarkers {
@@ -27,17 +28,20 @@ impl Default for EventMarkers {
         Self {
             dividends: true,
             splits: true,
+            earnings: true,
         }
     }
 }
 
 impl EventMarkers {
-    pub fn any(self) -> bool {
+    /// Whether a marker needs the corporate actions.
+    pub fn actions(self) -> bool {
         self.dividends || self.splits
     }
 
     pub fn shows(self, kind: EventKind) -> bool {
         match kind {
+            EventKind::Earnings => self.earnings,
             EventKind::Dividend => self.dividends,
             EventKind::Split => self.splits,
         }
@@ -47,42 +51,78 @@ impl EventMarkers {
 /// The kinds of event, in the order markers of one bar stack from the bottom.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum EventKind {
+    Earnings,
     Dividend,
     Split,
 }
 
-/// One event of a security: its kind, its date and its place in the list of its kind.
+/// One event of a security: its kind, its New York date and its place in the list of its kind.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub struct EventRef {
     pub kind: EventKind,
     pub day: Day,
+    /// It became public after the session closed, so the first bar that could react is the next.
+    pub after_close: bool,
     pub index: usize,
 }
 
-/// The events `shown` asks for, oldest first within each kind.
-pub fn events(actions: &CorporateActions, shown: EventMarkers) -> Vec<EventRef> {
-    let dividends = actions
-        .dividends
-        .iter()
-        .enumerate()
-        .map(|(index, event)| EventRef {
-            kind: EventKind::Dividend,
-            day: event.ex_date,
+/// The New York date of the instant `ms`, and whether it is at or after the session's close.
+pub fn new_york(ms: i64) -> (Day, bool) {
+    let day = session::local_day(ms);
+    (
+        Day::from_epoch_days(day as i32),
+        ms >= session::close_ms(day),
+    )
+}
+
+/// The events `shown` asks for, in stacking order of their kinds.
+pub fn events(
+    actions: Option<&CorporateActions>,
+    results: &[ResultsRelease],
+    shown: EventMarkers,
+) -> Vec<EventRef> {
+    let dated = |kind, day, index| EventRef {
+        kind,
+        day,
+        after_close: false,
+        index,
+    };
+    let earnings = results.iter().enumerate().map(|(index, release)| {
+        let (day, after_close) = new_york(release.public_ms());
+        EventRef {
+            kind: EventKind::Earnings,
+            day,
+            after_close,
             index,
-        });
-    let splits = actions
-        .splits
-        .iter()
-        .enumerate()
-        .map(|(index, event)| EventRef {
-            kind: EventKind::Split,
-            day: event.ex_date,
-            index,
-        });
-    dividends
+        }
+    });
+    let dividends = actions.into_iter().flat_map(|actions| {
+        actions
+            .dividends
+            .iter()
+            .enumerate()
+            .map(move |(index, event)| dated(EventKind::Dividend, event.ex_date, index))
+    });
+    let splits = actions.into_iter().flat_map(|actions| {
+        actions
+            .splits
+            .iter()
+            .enumerate()
+            .map(move |(index, event)| dated(EventKind::Split, event.ex_date, index))
+    });
+    earnings
+        .chain(dividends)
         .chain(splits)
         .filter(|event| shown.shows(event.kind))
         .collect()
+}
+
+/// The date whose bar marks `event`. A chart whose bars are shorter than a day shows a release
+/// made after the close on the next session, since the hours after it are not drawn; a daily or
+/// longer bar keeps the date of the release.
+pub fn marked_day(event: &EventRef, calendar: Calendar) -> Day {
+    let intraday = calendar.timeframe.nominal_ms() < DAY_MS;
+    event.day.plus(i32::from(intraday && event.after_close))
 }
 
 /// The bar, counted from the first of `candles`, that an event dated `day` (a New York date)

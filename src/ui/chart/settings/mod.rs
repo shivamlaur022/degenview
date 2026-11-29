@@ -136,8 +136,8 @@ pub struct ChartSettingsContext<'a> {
     pub scale_mode: PriceScaleMode,
     /// Where chart templates are kept.
     pub store: &'a SharedStore,
-    /// Why the stock's corporate events could not be loaded, if they could not.
-    pub events_error: Option<&'a degenview_fundamentals::Error>,
+    /// Why some of the stock's corporate events could not be loaded.
+    pub events_errors: &'a [degenview_fundamentals::Error],
 }
 
 /// What the sheet asks the workspace to do.

@@ -11,8 +11,8 @@ use crate::model::market::session;
 use crate::ui::fundamentals::event_popover;
 use crate::ui::kit::popover;
 use crate::ui::{accessibility, kit, theme};
-use degenview_fundamentals::{CorporateActions, Day};
-use eframe::egui::{self, Id, Pos2, Rect, Sense, Shape, Stroke, Vec2, pos2};
+use degenview_fundamentals::{CompanyFilings, CorporateActions, Day};
+use eframe::egui::{self, Id, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Vec2, pos2};
 use std::sync::Arc;
 
 /// A marker's diameter.
@@ -40,15 +40,38 @@ pub(super) struct Placed {
 }
 
 impl ChartCard {
-    /// Hands the card its security's corporate actions, or none for a market without any. The
-    /// workspace sets them each frame.
-    pub fn set_corporate_actions(&mut self, actions: Option<Arc<CorporateActions>>) {
+    /// Hands the card its security's corporate actions and company filings, or none for a market
+    /// without any. The workspace sets them each frame.
+    pub fn set_corporate_events(
+        &mut self,
+        actions: Option<Arc<CorporateActions>>,
+        company: Option<Arc<CompanyFilings>>,
+    ) {
         self.actions = actions;
+        let same = match (&self.company, &company) {
+            (Some(held), Some(given)) => Arc::ptr_eq(held, given),
+            (held, given) => held.is_none() && given.is_none(),
+        };
+        if !same {
+            self.results = company
+                .as_deref()
+                .map_or_else(Vec::new, CompanyFilings::results);
+            self.company = company;
+        }
+    }
+
+    /// What the popovers read from.
+    pub(super) fn known_events(&self) -> event_popover::Known<'_> {
+        event_popover::Known {
+            actions: self.actions.as_deref(),
+            company: self.company.as_deref(),
+            results: &self.results,
+        }
     }
 
     /// The markers of the events in view, at the foot of `plot`.
     pub(super) fn event_markers(&self, data: &FrameData, view: &View, plot: Rect) -> Vec<Placed> {
-        let (Some(actions), Some(timeframe)) = (self.actions.as_deref(), self.timeframe) else {
+        let Some(timeframe) = self.timeframe else {
             return Vec::new();
         };
         let calendar = Calendar {
@@ -58,21 +81,36 @@ impl ChartCard {
         // A replay has not reached what lies past its newest bar, and a constructed series has
         // no time slots to put it in.
         let future = self.series_cutoff.is_none() && data.constructed.is_none();
-        let positioned = events::events(actions, self.appearance.canvas.events)
-            .into_iter()
-            .filter_map(|event| {
-                let source = events::bar_of(event.day, data.candles, calendar, future)?;
-                let bar = match data.constructed {
-                    Some(built) => events::constructed_bar_of(source, &built.series.bars)?,
-                    None => source,
-                };
-                let x = plot.left()
-                    + view.slot_width * (bar as f32 - view.start as f32 + 0.5 + view.lead);
-                (plot.left()..=plot.right())
-                    .contains(&x)
-                    .then_some((x, event))
-            })
-            .collect();
+        // A replay knows a release only once the bar it is at has closed after it.
+        let known_ms = self
+            .series_cutoff
+            .and_then(|_| data.candles.last())
+            .map(|candle| candle.close_time);
+        let positioned = events::events(
+            self.actions.as_deref(),
+            &self.results,
+            self.appearance.canvas.events,
+        )
+        .into_iter()
+        .filter(|event| {
+            let public = self.results.get(event.index).map(|r| r.public_ms());
+            event.kind != EventKind::Earnings
+                || known_ms.is_none_or(|known| public.is_some_and(|at| at <= known))
+        })
+        .filter_map(|event| {
+            let day = events::marked_day(&event, calendar);
+            let source = events::bar_of(day, data.candles, calendar, future)?;
+            let bar = match data.constructed {
+                Some(built) => events::constructed_bar_of(source, &built.series.bars)?,
+                None => source,
+            };
+            let x =
+                plot.left() + view.slot_width * (bar as f32 - view.start as f32 + 0.5 + view.lead);
+            (plot.left()..=plot.right())
+                .contains(&x)
+                .then_some((x, event))
+        })
+        .collect();
         events::arrange(positioned, SIZE)
             .into_iter()
             .map(|marker| {
@@ -112,6 +150,7 @@ pub(super) fn strip_height(markers: &[Placed]) -> f32 {
 
 pub(super) fn colour(kind: EventKind) -> egui::Color32 {
     match kind {
+        EventKind::Earnings => theme::event_earnings(),
         EventKind::Dividend => theme::event_dividend(),
         EventKind::Split => theme::event_split(),
     }
@@ -120,6 +159,7 @@ pub(super) fn colour(kind: EventKind) -> egui::Color32 {
 /// The letter a marker carries: TradingView's, in every language.
 pub(super) fn letter(kind: EventKind) -> &'static str {
     match kind {
+        EventKind::Earnings => "E",
         EventKind::Dividend => "D",
         EventKind::Split => "S",
     }
@@ -128,14 +168,18 @@ pub(super) fn letter(kind: EventKind) -> &'static str {
 fn paint_marker(painter: &egui::Painter, kind: EventKind, centre: Pos2, background: egui::Color32) {
     let colour = colour(kind);
     let radius = SIZE / 2.0 - 0.75;
-    // Opaque under the tint, so candles do not show through the letter.
-    painter.circle_filled(centre, radius, background);
-    painter.circle(
-        centre,
-        radius,
-        theme::with_alpha(colour, 0.22),
-        Stroke::new(1.5, colour),
-    );
+    let stroke = Stroke::new(1.5, colour);
+    let tint = theme::with_alpha(colour, 0.22);
+    // Opaque under the tint, so candles do not show through the letter. Results are square, as
+    // TradingView draws a release with no surprise; actions are round.
+    if kind == EventKind::Earnings {
+        let square = Rect::from_center_size(centre, Vec2::splat(radius * 2.0));
+        painter.rect_filled(square, 3.0, background);
+        painter.rect(square, 3.0, tint, stroke, StrokeKind::Middle);
+    } else {
+        painter.circle_filled(centre, radius, background);
+        painter.circle(centre, radius, tint, stroke);
+    }
     let text = kit::galley_on(
         painter,
         letter(kind),
@@ -156,7 +200,7 @@ pub(super) fn pointer(
     chart_id: u64,
     plot: Rect,
     markers: &[Placed],
-    actions: &CorporateActions,
+    known: &event_popover::Known,
     newest_bar: Day,
     pinned: Option<MarkerKey>,
     enabled: bool,
@@ -208,8 +252,9 @@ pub(super) fn pointer(
     let id = Id::new(("chart-event-popover", chart_id));
     // Clear of the marker, which the popover's point would otherwise cover.
     let anchor = shown.rect.expand(2.0);
+    let pinned = open.is_some();
     let body = |ui: &mut egui::Ui| {
-        event_popover::body(ui, actions, &shown.marker.events, newest_bar);
+        event_popover::body(ui, known, &shown.marker.events, newest_bar, pinned);
     };
     if open.is_none() {
         popover::preview(
@@ -236,6 +281,7 @@ pub(super) fn pointer(
 
 fn name(kind: EventKind) -> &'static str {
     match kind {
+        EventKind::Earnings => crate::i18n::tr!("Earnings"),
         EventKind::Dividend => crate::i18n::tr!("Dividend"),
         EventKind::Split => crate::i18n::tr!("Split"),
     }

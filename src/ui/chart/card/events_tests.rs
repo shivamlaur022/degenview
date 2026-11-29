@@ -106,7 +106,9 @@ fn markers_sit_at_the_foot_of_the_plot_without_moving_the_prices() {
     let (plain, rect) = shapes_of(&mut harness);
     assert!(letters(&plain, "D").is_empty());
 
-    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    harness
+        .card
+        .set_corporate_events(Some(Arc::new(actions)), None);
     let (marked, _) = shapes_of(&mut harness);
     let (dividends, splits) = (letters(&marked, "D"), letters(&marked, "S"));
     assert_eq!((dividends.len(), splits.len()), (2, 1));
@@ -123,7 +125,9 @@ fn markers_sit_at_the_foot_of_the_plot_without_moving_the_prices() {
 #[test]
 fn a_replay_shows_nothing_it_has_not_reached() {
     let (mut harness, actions) = stock(ChartCanvas::default());
-    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    harness
+        .card
+        .set_corporate_events(Some(Arc::new(actions)), None);
     harness.candles.truncate(280);
     harness
         .card
@@ -138,7 +142,9 @@ fn a_kind_switched_off_is_not_marked() {
     let mut canvas = ChartCanvas::default();
     canvas.events.dividends = false;
     let (mut harness, actions) = stock(canvas);
-    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    harness
+        .card
+        .set_corporate_events(Some(Arc::new(actions)), None);
     let (drawn, _) = shapes_of(&mut harness);
     assert!(letters(&drawn, "D").is_empty());
     assert_eq!(letters(&drawn, "S").len(), 1);
@@ -147,7 +153,9 @@ fn a_kind_switched_off_is_not_marked() {
 #[test]
 fn a_picture_of_the_chart_has_the_markers() {
     let (mut harness, actions) = stock(ChartCanvas::default());
-    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    harness
+        .card
+        .set_corporate_events(Some(Arc::new(actions)), None);
     let (live, rect) = settled(&mut harness);
     let picture = dumped(&super::snapshot_tests::snapshot_shapes(
         &harness, rect, false,
@@ -192,7 +200,9 @@ fn press(harness: &mut Harness) {
 #[test]
 fn pointing_at_a_marker_shows_it_and_moving_away_puts_it_away() {
     let (mut harness, actions) = stock(ChartCanvas::default());
-    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    harness
+        .card
+        .set_corporate_events(Some(Arc::new(actions)), None);
     let split = marker_at(&mut harness, "S");
     harness.pointer = Some(split);
     // Up from the second frame on, never blinking while it opens.
@@ -218,7 +228,9 @@ fn pointing_at_a_marker_shows_it_and_moving_away_puts_it_away() {
 #[test]
 fn a_click_pins_the_popover_until_escape_or_a_change_of_market() {
     let (mut harness, actions) = stock(ChartCanvas::default());
-    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    harness
+        .card
+        .set_corporate_events(Some(Arc::new(actions)), None);
     let split = marker_at(&mut harness, "S");
     let away = split - eframe::egui::vec2(0.0, 150.0);
     harness.pointer = Some(split);
@@ -234,7 +246,9 @@ fn a_click_pins_the_popover_until_escape_or_a_change_of_market() {
 #[test]
 fn a_drag_that_starts_on_a_marker_does_not_pan_the_chart() {
     let (mut harness, actions) = stock(ChartCanvas::default());
-    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    harness
+        .card
+        .set_corporate_events(Some(Arc::new(actions)), None);
     let split = marker_at(&mut harness, "S");
     harness.pointer = Some(split);
     frames(&mut harness, 2);
@@ -262,7 +276,9 @@ fn gallery_of_event_markers() {
     for (theme, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
         for letter in ["D", "S"] {
             let (mut harness, actions) = stock(ChartCanvas::default());
-            harness.card.set_corporate_actions(Some(Arc::new(actions)));
+            harness
+                .card
+                .set_corporate_events(Some(Arc::new(actions)), None);
             let mut screen = Screen::new(eframe::egui::vec2(760.0, 520.0));
             apply(&screen.ctx, app_theme);
             let mut draw = |screen: &mut Screen, events: Vec<egui::Event>| {
@@ -318,5 +334,75 @@ fn gallery_of_event_markers() {
             screen.save(&format!("events-{theme}-{letter}"), output);
             apply(&screen.ctx, AppTheme::Dark);
         }
+    }
+}
+
+/// A company whose results were announced after the close on the day of `candle`, with the
+/// quarterly report the next morning.
+fn company(candle: &Kline) -> degenview_fundamentals::CompanyFilings {
+    let day = Day::from_unix_ms(candle.open_time);
+    let filing = |form: &str, accepted_ms: i64, items: &[&str]| degenview_fundamentals::Filing {
+        accession: format!("{form}-1"),
+        form: form.into(),
+        filed: Day::from_unix_ms(accepted_ms),
+        period: Some(day.plus(-30)),
+        accepted_ms,
+        document: "doc.htm".into(),
+        description: form.into(),
+        items: items.iter().map(|item| (*item).to_owned()).collect(),
+    };
+    // 21:30 UTC is after the close in New York, summer or winter.
+    let announced = day.midnight_utc_ms() + 21 * 3_600_000 + 1_800_000;
+    let mut release = filing("8-K", announced, &["2.02"]);
+    release.period = Some(day);
+    degenview_fundamentals::CompanyFilings {
+        cik: degenview_fundamentals::Cik::new(320_193),
+        name: "Apple Inc.".into(),
+        industry: None,
+        filings: vec![filing("10-Q", announced + 14 * 3_600_000, &[]), release],
+    }
+}
+
+#[test]
+fn results_are_marked_and_their_popover_names_the_report() {
+    let (mut harness, _) = stock(ChartCanvas::default());
+    let company = company(&harness.candles[280]);
+    harness
+        .card
+        .set_corporate_events(None, Some(Arc::new(company)));
+    let marker = marker_at(&mut harness, "E");
+    harness.pointer = Some(marker);
+    let shown = frames(&mut harness, 3);
+    for words in [
+        "Earnings",
+        "Report date",
+        "After market close",
+        "Interim report",
+    ] {
+        assert!(says(&shown, words), "{words}");
+    }
+    assert!(!says(&shown, "Open SEC filing"), "a preview takes no click");
+    press(&mut harness);
+    assert!(says(&frames(&mut harness, 3), "Open SEC filing (10-Q)"));
+}
+
+#[test]
+fn a_replay_does_not_know_a_release_made_after_its_newest_bar_closed() {
+    let (mut harness, _) = stock(ChartCanvas::default());
+    let mut candles = harness.candles.clone();
+    // A bar closes at 16:00 New York, before the 16:30 release of its day.
+    for candle in &mut candles {
+        candle.close_time = candle.open_time + 16 * 3_600_000;
+    }
+    let company = Arc::new(company(&candles[280]));
+    harness.candles = candles.clone();
+    harness.card.set_corporate_events(None, Some(company));
+    for (shown, bars) in [(0, 281), (1, 282)] {
+        harness.candles = candles[..bars].to_vec();
+        harness
+            .card
+            .set_series_cutoff(Some(harness.candles[bars - 1].open_time));
+        let (drawn, _) = shapes_of(&mut harness);
+        assert_eq!(letters(&drawn, "E").len(), shown, "{bars} bars");
     }
 }

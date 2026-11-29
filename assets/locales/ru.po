@@ -22726,10 +22726,6 @@ msgstr "Файл скрипта оказался бы вне библиотек�
 msgid "A D on each day the shares first trade without a dividend."
 msgstr "Буква D в каждый день, когда акции впервые торгуются без дивиденда."
 
-#: src/ui/fundamentals/message.rs
-msgid "Add your {provider} keys in Settings to load dividends and splits."
-msgstr "Добавьте ключи {provider} в настройках, чтобы загружать дивиденды и сплиты."
-
 #: src/ui/chart/settings/events.rs
 msgid "An S on each day the shares first trade split."
 msgstr "Буква S в каждый день, когда акции впервые торгуются после сплита."
@@ -22855,3 +22851,105 @@ msgstr "Предстоящее"
 #: src/ui/fundamentals/event_popover.rs
 msgid "{shares} shares per share"
 msgstr "{shares} акций на акцию"
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your email under Settings ▸ SEC EDGAR to load earnings and filings."
+msgstr "Укажите свой email в разделе Настройки ▸ SEC EDGAR, чтобы загружать отчётности и документы."
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your {provider} keys in Settings to load corporate events."
+msgstr "Добавьте ключи {provider} в настройках, чтобы загружать корпоративные события."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Address saved"
+msgstr "Адрес сохранён"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "After market close"
+msgstr "После закрытия рынка"
+
+#: src/ui/chart/settings/events.rs
+msgid "An E on each day a company's results became public."
+msgstr "Буква E в каждый день, когда результаты компании стали публичными."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Annual report"
+msgstr "Годовой отчёт"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Before market open"
+msgstr "До открытия рынка"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "During market hours"
+msgstr "Во время торгов"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/chart/settings/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Earnings"
+msgstr "Отчётности"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Earnings dates and company filings come from the SEC's public EDGAR system. No account or key is needed."
+msgstr "Даты отчётностей и документы компаний берутся из открытой системы SEC EDGAR. Учётная запись и ключ не нужны."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Email"
+msgstr "Эл. почта"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Enter an email address, such as name@example.com."
+msgstr "Введите адрес эл. почты, например name@example.com."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Filing date"
+msgstr "Дата подачи"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Interim report"
+msgstr "Промежуточный отчёт"
+
+#: src/ui/settings/window.rs
+msgid "Load earnings dates and company filings from the SEC."
+msgstr "Загружать даты отчётностей и документы компаний из SEC."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Not yet reported"
+msgstr "Ещё не опубликован"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Open SEC filing ({form})"
+msgstr "Открыть документ SEC ({form})"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Period ending"
+msgstr "Конец периода"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Report date"
+msgstr "Дата отчёта"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Results filed"
+msgstr "Результаты поданы"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC lists no company under this ticker."
+msgstr "SEC не указывает компанию под этим тикером."
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC lists this ticker under another company's name, so no filings are shown."
+msgstr "В SEC этот тикер записан за компанией с другим названием, поэтому документы не показываются."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "The SEC requires automated requests to say who to write to. DegenView sends this to sec.gov with each request, and nowhere else."
+msgstr "SEC требует, чтобы автоматические запросы указывали контакт. DegenView отправляет его на sec.gov с каждым запросом и больше никуда."
+
+#: src/ui/fundamentals/message.rs
+msgid "The company the SEC lists no longer claims this ticker, so no filings are shown."
+msgstr "Компания из списка SEC больше не заявляет этот тикер, поэтому документы не показываются."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Your contact address"
+msgstr "Ваш контактный адрес"

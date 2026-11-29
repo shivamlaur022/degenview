@@ -21044,10 +21044,6 @@ msgstr "Wähle den Datenordner von TradingView: meist snap/tradingview/current/.
 msgid "A D on each day the shares first trade without a dividend."
 msgstr "Ein D an jedem Tag, an dem die Aktie erstmals ohne Dividende gehandelt wird."
 
-#: src/ui/fundamentals/message.rs
-msgid "Add your {provider} keys in Settings to load dividends and splits."
-msgstr "Hinterlegen Sie Ihre {provider}-Schlüssel in den Einstellungen, um Dividenden und Splits zu laden."
-
 #: src/ui/chart/settings/events.rs
 msgid "An S on each day the shares first trade split."
 msgstr "Ein S an jedem Tag, an dem die Aktie erstmals nach dem Split gehandelt wird."
@@ -21172,3 +21168,105 @@ msgstr "Bevorstehend"
 #: src/ui/fundamentals/event_popover.rs
 msgid "{shares} shares per share"
 msgstr "{shares} Aktien je Aktie"
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your email under Settings ▸ SEC EDGAR to load earnings and filings."
+msgstr "Geben Sie unter Einstellungen ▸ SEC EDGAR Ihre E-Mail-Adresse an, um Quartalszahlen und Meldungen zu laden."
+
+#: src/ui/fundamentals/message.rs
+msgid "Add your {provider} keys in Settings to load corporate events."
+msgstr "Hinterlegen Sie Ihre {provider}-Schlüssel in den Einstellungen, um Unternehmensereignisse zu laden."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Address saved"
+msgstr "Adresse gespeichert"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "After market close"
+msgstr "Nach Börsenschluss"
+
+#: src/ui/chart/settings/events.rs
+msgid "An E on each day a company's results became public."
+msgstr "Ein E an jedem Tag, an dem die Geschäftszahlen eines Unternehmens veröffentlicht wurden."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Annual report"
+msgstr "Jahresbericht"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Before market open"
+msgstr "Vor Börseneröffnung"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "During market hours"
+msgstr "Während der Handelszeit"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/chart/settings/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Earnings"
+msgstr "Quartalszahlen"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Earnings dates and company filings come from the SEC's public EDGAR system. No account or key is needed."
+msgstr "Veröffentlichungstermine und Unternehmensmeldungen stammen aus dem öffentlichen EDGAR-System der SEC. Es ist weder ein Konto noch ein Schlüssel nötig."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Email"
+msgstr "E-Mail"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Enter an email address, such as name@example.com."
+msgstr "Geben Sie eine E-Mail-Adresse ein, etwa name@example.com."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Filing date"
+msgstr "Meldedatum"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Interim report"
+msgstr "Zwischenbericht"
+
+#: src/ui/settings/window.rs
+msgid "Load earnings dates and company filings from the SEC."
+msgstr "Veröffentlichungstermine und Unternehmensmeldungen von der SEC laden."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Not yet reported"
+msgstr "Noch nicht berichtet"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Open SEC filing ({form})"
+msgstr "SEC-Meldung öffnen ({form})"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Period ending"
+msgstr "Periodenende"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Report date"
+msgstr "Veröffentlichungsdatum"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Results filed"
+msgstr "Zahlen eingereicht"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC lists no company under this ticker."
+msgstr "Die SEC führt unter diesem Kürzel kein Unternehmen."
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC lists this ticker under another company's name, so no filings are shown."
+msgstr "Die SEC führt dieses Kürzel unter dem Namen eines anderen Unternehmens, daher werden keine Meldungen angezeigt."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "The SEC requires automated requests to say who to write to. DegenView sends this to sec.gov with each request, and nowhere else."
+msgstr "Die SEC verlangt, dass automatisierte Anfragen eine Kontaktadresse angeben. DegenView sendet sie mit jeder Anfrage an sec.gov und nirgendwo sonst hin."
+
+#: src/ui/fundamentals/message.rs
+msgid "The company the SEC lists no longer claims this ticker, so no filings are shown."
+msgstr "Das von der SEC geführte Unternehmen nennt dieses Kürzel nicht mehr, daher werden keine Meldungen angezeigt."
+
+#: src/ui/settings/sec_edgar.rs
+msgid "Your contact address"
+msgstr "Ihre Kontaktadresse"

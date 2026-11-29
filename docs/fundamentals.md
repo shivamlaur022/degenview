@@ -7,7 +7,12 @@ verified to return.
 
 ## Today
 
-Dividends and splits of US stocks (Alpaca's corporate actions, with the saved Alpaca keys).
+For US stocks:
+
+- dividends and splits (Alpaca's corporate actions, with the saved Alpaca keys),
+- earnings: the days results became public (SEC EDGAR), once an address is saved under
+  Settings ▸ SEC EDGAR (`sec.contact`, this computer only; `DEGENVIEW_SEC_CONTACT` while none is
+  saved). Without it nothing is asked of the SEC.
 
 ## Parts in the app
 
@@ -16,7 +21,8 @@ Dividends and splits of US stocks (Alpaca's corporate actions, with the saved Al
 | `service/fundamentals/` | The one running service: its transport over `service::net` (so the proxy setting applies), the saved keys, clearing |
 | `host/fundamentals/` | `FundamentalsHost`, shared by every window: `view` asks for a security and returns what is known now |
 | `model/chart/events/` | Which bar an event belongs to, and how close markers share a place. Pure |
-| `workspace/events.rs` | Hands each stock chart's card its actions every frame |
+| `workspace/events.rs` | Hands each stock chart's card its actions and company every frame, asking only for what the chart marks |
+| `ui/settings/sec_edgar.rs` | The SEC contact page |
 | `ui/chart/card/events.rs` | The markers: placed and painted with the frame; hover, click and the dashed date line on the live chart only |
 | `ui/fundamentals/event_popover.rs` | What a marker says |
 | `ui/chart/settings/events.rs` | The Events page; the choice is `ChartCanvas::events` |
@@ -34,6 +40,12 @@ Dividends and splits of US stocks (Alpaca's corporate actions, with the saved Al
   comes from `model::market::bucket::Calendar` (weekends skipped, holidays not known).
 - **A replay shows nothing past its newest bar**: Alpaca states no announcement date, so an
   upcoming action cannot be shown as known then.
+- **Earnings**: an `E` is dated by the 8-K item 2.02 that announced the results, else by the
+  periodic report and then called "Results filed", never an announcement. The square is grey:
+  there are no analyst estimates, so no surprise to colour it by, and there are no upcoming dates.
+  Before/after market is read from the SEC's acceptance time. On bars shorter than a day, a
+  release after the close marks the next session; a replay shows a release only once its newest
+  bar closed after it.
 - Price-based chart types place a marker on the constructed bar its candle went into.
 - The cache is the crate's own SQLite file under the cache folder (`disk::Kind::Fundamentals`),
   never the app's store, never synced. Settings ▸ Storage counts and clears it.

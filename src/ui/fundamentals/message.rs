@@ -1,14 +1,19 @@
 //! What the service's errors say to a person.
 
 use crate::i18n::tr;
-use degenview_fundamentals::Error;
+use degenview_fundamentals::{Error, NoCompany};
 
 pub fn error(error: &Error) -> String {
     match error {
         Error::MissingCredentials(provider) => tr!(
-            "Add your {provider} keys in Settings to load dividends and splits.",
+            "Add your {provider} keys in Settings to load corporate events.",
             provider = provider
         ),
+        Error::MissingContact => {
+            tr!("Add your email under Settings ▸ SEC EDGAR to load earnings and filings.")
+                .to_owned()
+        }
+        Error::NoCompany(reason) => no_company(*reason).to_owned(),
         Error::Unauthorized(provider) => tr!(
             "{provider} did not accept the saved keys.",
             provider = provider
@@ -35,5 +40,17 @@ pub fn error(error: &Error) -> String {
             provider = provider
         ),
         Error::Cache(detail) => tr!("Could not use the local cache: {detail}", detail = detail),
+    }
+}
+
+fn no_company(reason: NoCompany) -> &'static str {
+    match reason {
+        NoCompany::NotListed => tr!("The SEC lists no company under this ticker."),
+        NoCompany::NameMismatch => {
+            tr!("The SEC lists this ticker under another company's name, so no filings are shown.")
+        }
+        NoCompany::TickerNotClaimed => {
+            tr!("The company the SEC lists no longer claims this ticker, so no filings are shown.")
+        }
     }
 }

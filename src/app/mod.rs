@@ -393,6 +393,11 @@ impl DegenViewApp {
             },
         ));
         let tabs = TabState::restore(slots, next_id, first_window, tab_title_host, tab_link_host);
+        let sec_contact = lock(&store)
+            .setting::<String>(crate::service::fundamentals::CONTACT_KEY)
+            .unwrap_or_default();
+        let fundamentals =
+            crate::host::fundamentals::FundamentalsHost::start(&creation.egui_ctx, &sec_contact);
         Self {
             tabs,
             store,
@@ -408,7 +413,7 @@ impl DegenViewApp {
             settings_host,
             snapshots,
             liquidations: crate::host::liquidation::LiquidationHost::default(),
-            fundamentals: crate::host::fundamentals::FundamentalsHost::start(&creation.egui_ctx),
+            fundamentals,
             taker_flow: crate::host::taker_flow::TakerFlowHost::default(),
             depth: crate::host::depth::DepthHost::default(),
             editor_themes,

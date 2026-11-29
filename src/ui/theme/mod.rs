@@ -342,8 +342,14 @@ fn pick_alpha(dark: f32, light: f32) -> f32 {
     if is_light() { light } else { dark }
 }
 
-/// Corporate events on a chart, in TradingView's colours: a dividend's marker and a split's.
-/// Data colours, not accents.
+/// Corporate events on a chart, in TradingView's colours: results (grey, as TradingView draws a
+/// release with no surprise to colour it), a dividend and a split. Data colours, not accents.
+pub fn event_earnings() -> Color32 {
+    pick(
+        Color32::from_rgb(165, 170, 180),
+        Color32::from_rgb(98, 104, 114),
+    )
+}
 pub fn event_dividend() -> Color32 {
     pick(
         Color32::from_rgb(74, 144, 255),
