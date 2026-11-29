@@ -3,6 +3,7 @@
 
 #[cfg(test)]
 mod tests;
+pub mod text;
 
 use crate::model::Kline;
 use crate::model::chart::synthetic::SyntheticBar;
@@ -132,6 +133,9 @@ pub fn constructed_bar_of(source: usize, bars: &[SyntheticBar]) -> Option<usize>
     (at < bars.len()).then_some(at)
 }
 
+/// Which marker is meant, across frames: its kind and its newest event's date.
+pub type MarkerKey = (EventKind, Day);
+
 /// A marker to draw: one kind at one place, holding every event that landed there.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Marker {
@@ -142,6 +146,12 @@ pub struct Marker {
     pub row: usize,
     /// Oldest first.
     pub events: Vec<EventRef>,
+}
+
+impl Marker {
+    pub fn key(&self) -> Option<MarkerKey> {
+        self.events.last().map(|event| (self.kind, event.day))
+    }
 }
 
 /// Lays out events at their horizontal positions with markers `width` points wide. Events of one

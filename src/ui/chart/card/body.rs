@@ -2,6 +2,7 @@
 //! what `body_inner` sets up before the layout and settles after the paint. The pure pieces are
 //! plain functions so they can be tested without a UI.
 
+use super::events;
 use super::frame::FrameLayout;
 use super::*;
 use crate::i18n::tr;
@@ -33,6 +34,7 @@ pub(super) struct OverlayResults {
     pub live: Vec<crate::ui::broker::chart_trading::BrokerOverlayAction>,
     pub navigation: Option<buttons::NavAction>,
     pub scale_mode: Option<PriceScaleMode>,
+    pub events: events::PointerOutcome,
 }
 
 /// What a script's `syminfo.*` and `chart.is_*` read for this market and chart type.
@@ -195,7 +197,13 @@ impl ChartCard {
         drawing.long_press_values = self.values_hold_claims_drag();
         // The Zoom In tool and Select portion own the pointer while they are on: nothing is drawn
         // or picked.
-        let held = self.pointer_is_held(layout.main_visible, replay.selecting);
+        // A press on an event marker is the marker's: it neither pans nor picks what lies
+        // under it. An armed tool comes first, as it does over everything else on the plot.
+        let on_marker = drawing.tool == crate::model::Tool::Cursor
+            && ui
+                .input(|input| input.pointer.press_origin().or(input.pointer.hover_pos()))
+                .is_some_and(|at| self.event_hits.iter().any(|hit| hit.contains(at)));
+        let held = on_marker || self.pointer_is_held(layout.main_visible, replay.selecting);
         let zooming = self.zoom_is_live(layout.main_visible, replay.selecting);
         if layout.main_visible
             && let Some(view) = &view
@@ -262,7 +270,8 @@ impl ChartCard {
                 .map_or_else(|| plot.height(), |view| view.scale.height),
             logarithmic: view.as_ref().is_some_and(|view| view.scale.logarithmic),
             // Dragging over bars for the logs pane is not a pan.
-            drawing_claims: self.layer.claims_drag()
+            drawing_claims: on_marker
+                || self.layer.claims_drag()
                 || self.demonstration_claims_drag()
                 || self.values_hold_claims_drag()
                 || self.zoom_claims_drag()
@@ -287,7 +296,10 @@ impl ChartCard {
             live,
             navigation,
             scale_mode,
+            events,
         } = results;
+        self.event_pin = events.pinned;
+        self.event_hits = events.hits;
         for (id, action) in pane_actions {
             self.apply_pane_action(id, action);
         }
@@ -543,6 +555,7 @@ impl ChartCard {
             scale_mode: None,
             overlay_action: None,
             on_overlay_card: false,
+            events: Default::default(),
         };
         self.paint_frame(
             &painter,
@@ -571,6 +584,7 @@ impl ChartCard {
             scale_mode,
             overlay_action,
             on_overlay_card,
+            events,
             ..
         } = overlays;
         pointer.overlay_action = overlay_action;
@@ -591,6 +605,7 @@ impl ChartCard {
                 live,
                 navigation,
                 scale_mode,
+                events,
             },
             bars.len(),
         );

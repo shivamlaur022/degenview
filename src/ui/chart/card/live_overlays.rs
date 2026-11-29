@@ -27,6 +27,7 @@ pub(super) struct LiveOverlays<'a> {
     pub scale_mode: Option<PriceScaleMode>,
     pub overlay_action: Option<indicator_strip::Action>,
     pub on_overlay_card: bool,
+    pub events: events::PointerOutcome,
 }
 
 /// The widest a script tooltip gets before it wraps (inferred: TradingView does not document it).
@@ -124,11 +125,11 @@ impl Overlays for LiveOverlays<'_> {
 
     fn finish(
         &mut self,
-        _data: &FrameData,
+        data: &FrameData,
         layout: &FrameLayout,
         view: &View,
         overlays: &OverlayFrame,
-        events: &[PlacedEvent],
+        markers: &[PlacedEvent],
     ) {
         let (plot, scale) = (layout.plot, &view.scale);
         let alerts = lines::show(
@@ -159,12 +160,28 @@ impl Overlays for LiveOverlays<'_> {
                 self.ui,
                 egui::Id::new(("nav-buttons", self.chart_id)),
                 // Above the event markers, so neither covers the other.
-                plot.with_max_y(plot.bottom() - events::strip_height(events)),
+                plot.with_max_y(plot.bottom() - events::strip_height(markers)),
                 &layout.style,
                 self.chart_hovered,
             )
         {
             self.navigation = Some(action);
+        }
+        // After the other plot widgets: a marker is the smallest target, so it wins the pointer.
+        if let Some(actions) = self.card.actions.as_deref() {
+            self.events = events::pointer(
+                self.ui,
+                self.chart_id,
+                plot,
+                markers,
+                actions,
+                events::newest_bar(data),
+                self.card.event_pin,
+                !self.replay.selecting
+                    && !self
+                        .card
+                        .pointer_is_held(layout.main_visible, self.replay.selecting),
+            );
         }
         let card = self.card.overlay_card(
             self.ui,

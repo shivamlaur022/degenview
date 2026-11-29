@@ -158,3 +158,165 @@ fn a_picture_of_the_chart_has_the_markers() {
         assert!(count(&picture) > 0, "{marker}");
     }
 }
+
+/// Where the marker lettered `letter` was drawn.
+fn marker_at(harness: &mut Harness, letter: &str) -> Pos2 {
+    let (drawn, _) = shapes_of(harness);
+    letters(&drawn, letter)[0]
+}
+
+/// Frames with time passing between them, as it must for a popover to fade in.
+fn frames(harness: &mut Harness, count: usize) -> Drawn {
+    let mut next = || {
+        harness.clock += 0.1;
+        harness.frame()
+    };
+    let mut last = next();
+    for _ in 1..count {
+        last = next();
+    }
+    gather(&last.0)
+}
+
+fn says(drawn: &Drawn, words: &str) -> bool {
+    drawn.texts.iter().any(|(_, text, _)| text.contains(words))
+}
+
+fn press(harness: &mut Harness) {
+    harness.button = Some(true);
+    harness.frame();
+    harness.button = Some(false);
+    harness.frame();
+}
+
+#[test]
+fn pointing_at_a_marker_shows_it_and_moving_away_puts_it_away() {
+    let (mut harness, actions) = stock(ChartCanvas::default());
+    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    let split = marker_at(&mut harness, "S");
+    harness.pointer = Some(split);
+    // Up from the second frame on, never blinking while it opens.
+    frames(&mut harness, 1);
+    for n in 0..8 {
+        let drawn = frames(&mut harness, 1);
+        assert!(says(&drawn, "Forward split"), "frame {n}");
+    }
+    let shown = frames(&mut harness, 3);
+    for words in [
+        "Split",
+        "4:1",
+        "Forward split",
+        "Announcement date",
+        "Not provided",
+    ] {
+        assert!(says(&shown, words), "{words}");
+    }
+    harness.pointer = Some(split - eframe::egui::vec2(0.0, 150.0));
+    assert!(!says(&frames(&mut harness, 3), "Forward split"));
+}
+
+#[test]
+fn a_click_pins_the_popover_until_escape_or_a_change_of_market() {
+    let (mut harness, actions) = stock(ChartCanvas::default());
+    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    let split = marker_at(&mut harness, "S");
+    let away = split - eframe::egui::vec2(0.0, 150.0);
+    harness.pointer = Some(split);
+    frames(&mut harness, 2);
+    press(&mut harness);
+    harness.pointer = Some(away);
+    assert!(says(&frames(&mut harness, 3), "Forward split"));
+
+    harness.card.abort_drawing();
+    assert!(!says(&frames(&mut harness, 3), "Forward split"));
+}
+
+#[test]
+fn a_drag_that_starts_on_a_marker_does_not_pan_the_chart() {
+    let (mut harness, actions) = stock(ChartCanvas::default());
+    harness.card.set_corporate_actions(Some(Arc::new(actions)));
+    let split = marker_at(&mut harness, "S");
+    harness.pointer = Some(split);
+    frames(&mut harness, 2);
+    harness.button = Some(true);
+    harness.frame();
+    harness.pointer = Some(split + eframe::egui::vec2(120.0, -40.0));
+    frames(&mut harness, 3);
+    harness.button = Some(false);
+    harness.frame();
+    harness.pointer = None;
+    frames(&mut harness, 2);
+    assert_eq!(marker_at(&mut harness, "S"), split);
+}
+
+/// Pictures of the markers and their popovers, to look at. Run by hand with
+/// `DEGENVIEW_GALLERY_DIR` set.
+#[test]
+#[ignore = "writes pictures"]
+fn gallery_of_event_markers() {
+    use crate::ui::render_tests::{Screen, gallery_dir};
+    if gallery_dir().is_none() {
+        return;
+    }
+    use crate::ui::theme::{AppTheme, apply};
+    for (theme, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
+        for letter in ["D", "S"] {
+            let (mut harness, actions) = stock(ChartCanvas::default());
+            harness.card.set_corporate_actions(Some(Arc::new(actions)));
+            let mut screen = Screen::new(eframe::egui::vec2(760.0, 520.0));
+            apply(&screen.ctx, app_theme);
+            let mut draw = |screen: &mut Screen, events: Vec<egui::Event>| {
+                let (card, candles) = (&mut harness.card, &harness.candles);
+                let (indicators, source) = (&harness.indicators, harness.source);
+                screen.run(events, |ui| {
+                    let frame = eframe::egui::Frame::new().fill(crate::ui::theme::background());
+                    frame.show(ui, |ui| {
+                        let mut drawing =
+                            DrawingFrame::new(&[], crate::model::Tool::Cursor, None, 1)
+                                .with_view(Timeframe::DAY_1, false);
+                        let mut replay = crate::ui::replay::overlay::ReplayChartFrame {
+                            selecting: false,
+                            active: false,
+                            picked_ms: None,
+                            picked_range: None,
+                        };
+                        card.body(
+                            ui,
+                            "AAPL",
+                            candles,
+                            false,
+                            None,
+                            PriceScaleMode::Regular,
+                            source,
+                            indicators,
+                            None,
+                            1,
+                            &mut drawing,
+                            &mut replay,
+                        );
+                    });
+                })
+            };
+            let mut output = draw(&mut screen, Vec::new());
+            for _ in 0..3 {
+                output = draw(&mut screen, Vec::new());
+            }
+            let at = output
+                .shapes
+                .iter()
+                .find_map(|clipped| match &clipped.shape {
+                    Shape::Text(text) if text.galley.text() == letter => {
+                        Some(text.pos + text.galley.size() / 2.0)
+                    }
+                    _ => None,
+                })
+                .expect("a marker");
+            output = draw(&mut screen, vec![egui::Event::PointerMoved(at)]);
+            for _ in 0..4 {
+                output = draw(&mut screen, Vec::new());
+            }
+            screen.save(&format!("events-{theme}-{letter}"), output);
+            apply(&screen.ctx, AppTheme::Dark);
+        }
+    }
+}

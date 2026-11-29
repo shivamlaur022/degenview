@@ -22778,3 +22778,80 @@ msgstr "{provider} ограничивает запросы. Скоро буде�
 #: src/ui/fundamentals/message.rs
 msgid "{provider} sent an answer DegenView cannot read."
 msgstr "{provider} прислал ответ, который DegenView не может прочитать."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Announcement date"
+msgstr "Дата объявления"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Cash dividend"
+msgstr "Денежный дивиденд"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Declaration date"
+msgstr "Дата объявления дивиденда"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Dividend"
+msgstr "Дивиденд"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Effective date"
+msgstr "Дата вступления в силу"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Ex-dividend date"
+msgstr "Экс-дивидендная дата"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Forward split"
+msgstr "Прямой сплит"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Not provided"
+msgstr "Не указано"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "One earlier event. Zoom in to see it on its own."
+msgid_plural "{count} earlier events. Zoom in to separate them."
+msgstr[0] "{count} более раннее событие. Увеличьте масштаб, чтобы разделить их."
+msgstr[1] "{count} более ранних события. Увеличьте масштаб, чтобы разделить их."
+msgstr[2] "{count} более ранних событий. Увеличьте масштаб, чтобы разделить их."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Payment date"
+msgstr "Дата выплаты"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Record date"
+msgstr "Дата фиксации реестра"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Return of capital"
+msgstr "Возврат капитала"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Reverse split"
+msgstr "Обратный сплит"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Special cash dividend"
+msgstr "Специальный денежный дивиденд"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Split"
+msgstr "Сплит"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Stock dividend"
+msgstr "Дивиденд акциями"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Upcoming"
+msgstr "Предстоящее"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "{shares} shares per share"
+msgstr "{shares} акций на акцию"

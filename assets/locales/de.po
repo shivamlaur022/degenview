@@ -21096,3 +21096,79 @@ msgstr "{provider} begrenzt die Anfragen. Neuer Versuch in Kürze."
 #: src/ui/fundamentals/message.rs
 msgid "{provider} sent an answer DegenView cannot read."
 msgstr "{provider} hat eine Antwort gesendet, die DegenView nicht lesen kann."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Announcement date"
+msgstr "Ankündigungsdatum"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Cash dividend"
+msgstr "Bardividende"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Declaration date"
+msgstr "Beschlussdatum"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Dividend"
+msgstr "Dividende"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Effective date"
+msgstr "Stichtag"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Ex-dividend date"
+msgstr "Ex-Dividendentag"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Forward split"
+msgstr "Aktiensplit"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Not provided"
+msgstr "Nicht angegeben"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "One earlier event. Zoom in to see it on its own."
+msgid_plural "{count} earlier events. Zoom in to separate them."
+msgstr[0] "Ein früheres Ereignis. Hineinzoomen, um es einzeln zu sehen."
+msgstr[1] "{count} frühere Ereignisse. Zum Trennen hineinzoomen."
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Payment date"
+msgstr "Zahltag"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Record date"
+msgstr "Nachweisstichtag"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Return of capital"
+msgstr "Kapitalrückzahlung"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Reverse split"
+msgstr "Aktienzusammenlegung"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Special cash dividend"
+msgstr "Sonderdividende in bar"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Split"
+msgstr "Split"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Stock dividend"
+msgstr "Aktiendividende"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Upcoming"
+msgstr "Bevorstehend"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "{shares} shares per share"
+msgstr "{shares} Aktien je Aktie"

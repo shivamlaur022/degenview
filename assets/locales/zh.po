@@ -20840,3 +20840,78 @@ msgstr "{provider} 正在限制请求频率。稍后重试。"
 #: src/ui/fundamentals/message.rs
 msgid "{provider} sent an answer DegenView cannot read."
 msgstr "{provider} 返回了 DegenView 无法读取的内容。"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Announcement date"
+msgstr "公告日期"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Cash dividend"
+msgstr "现金股息"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Declaration date"
+msgstr "宣布日期"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Dividend"
+msgstr "股息"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Effective date"
+msgstr "生效日期"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Ex-dividend date"
+msgstr "除息日"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Forward split"
+msgstr "正向拆股"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Not provided"
+msgstr "未提供"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "One earlier event. Zoom in to see it on its own."
+msgid_plural "{count} earlier events. Zoom in to separate them."
+msgstr[0] "还有 {count} 个更早的事件。放大图表可分开查看。"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Payment date"
+msgstr "派息日"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Record date"
+msgstr "股权登记日"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Return of capital"
+msgstr "资本返还"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Reverse split"
+msgstr "反向拆股"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Special cash dividend"
+msgstr "特别现金股息"
+
+#: src/ui/chart/card/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Split"
+msgstr "拆股"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Stock dividend"
+msgstr "股票股息"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Upcoming"
+msgstr "即将发生"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "{shares} shares per share"
+msgstr "每股送 {shares} 股"

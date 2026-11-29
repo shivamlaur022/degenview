@@ -1362,6 +1362,7 @@ msgid "Ambiguous Section"
 msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/fundamentals/event_popover.rs
 msgid "Amount"
 msgstr ""
 
@@ -1433,6 +1434,10 @@ msgstr ""
 
 #: src/model/fib/gann.rs
 msgid "Angles"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Announcement date"
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -2764,6 +2769,10 @@ msgstr ""
 
 #: src/trading/broker/backend.rs
 msgid "Cash"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Cash dividend"
 msgstr ""
 
 #: src/ui/chart/symbol_picker/detail/mod.rs
@@ -4790,6 +4799,10 @@ msgstr ""
 msgid "Decimal places of a ratio."
 msgstr ""
 
+#: src/ui/fundamentals/event_popover.rs
+msgid "Declaration date"
+msgstr ""
+
 #: src/pine_studio/drawer/intro.rs
 msgid "Declare one in the script with input.int(), input.bool() and friends."
 msgstr ""
@@ -5285,6 +5298,11 @@ msgstr ""
 
 #: src/model/pine/bundled/mod.rs
 msgid "Distance of the close below the recent high, 0 to -100."
+msgstr ""
+
+#: src/ui/chart/card/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Dividend"
 msgstr ""
 
 #: src/ui/chart/settings/events.rs
@@ -5784,6 +5802,10 @@ msgstr ""
 msgid "Edit…"
 msgstr ""
 
+#: src/ui/fundamentals/event_popover.rs
+msgid "Effective date"
+msgstr ""
+
 #: src/ui/chart/picker_kit/suggestions.rs
 msgid "Election"
 msgstr ""
@@ -6170,6 +6192,10 @@ msgstr ""
 
 #: src/trading/broker/backend.rs
 msgid "Everything held except {currency}, at the latest prices"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Ex-dividend date"
 msgstr ""
 
 #: src/ui/chart/settings/appearance.rs
@@ -6856,6 +6882,10 @@ msgstr ""
 
 #: src/ui/drawing/properties/templates.rs
 msgid "Forget my default"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Forward split"
 msgstr ""
 
 #: src/ui/mcp/activity.rs
@@ -7946,6 +7976,7 @@ msgstr ""
 msgid "Integer and decimal literals."
 msgstr ""
 
+#: src/ui/fundamentals/event_popover.rs
 #: src/ui/portfolio/transactions.rs
 msgid "Interest"
 msgstr ""
@@ -10533,6 +10564,10 @@ msgstr ""
 msgid "Not profiled yet"
 msgstr ""
 
+#: src/ui/fundamentals/event_popover.rs
+msgid "Not provided"
+msgstr ""
+
 #: src/service/update/check.rs
 msgid "Not published as an immutable release, so it needs a manual download."
 msgstr ""
@@ -10934,6 +10969,12 @@ msgid ""
 "One color, or a gradient from top to bottom, behind the plot, its scales and "
 "every pane."
 msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "One earlier event. Zoom in to see it on its own."
+msgid_plural "{count} earlier events. Zoom in to separate them."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/trading/broker/commands.rs
 msgid "One order could not be found (it may already be finished)."
@@ -11654,6 +11695,10 @@ msgstr ""
 
 #: src/pine_studio/debug/panel/mod.rs
 msgid "Pausing…"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Payment date"
 msgstr ""
 
 #: src/model/drawings/style.rs
@@ -12493,6 +12538,7 @@ msgid "Rate limited by the provider"
 msgstr ""
 
 #: src/ui/drawing/properties/levels.rs
+#: src/ui/fundamentals/event_popover.rs
 msgid "Ratio"
 msgstr ""
 
@@ -12669,6 +12715,10 @@ msgstr ""
 
 #: src/ui/portfolio/transaction_editor.rs
 msgid "Record a buy, sell or transfer of this asset."
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Record date"
 msgstr ""
 
 #: src/model/drawings/tool.rs
@@ -13440,6 +13490,10 @@ msgstr ""
 msgid "Return"
 msgstr ""
 
+#: src/ui/fundamentals/event_popover.rs
+msgid "Return of capital"
+msgstr ""
+
 #: src/ui/replay/bar.rs
 msgid "Return to live market"
 msgstr ""
@@ -13466,6 +13520,10 @@ msgstr ""
 
 #: src/ui/paper/tables.rs
 msgid "Reverse Position"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Reverse split"
 msgstr ""
 
 #: src/ui/paper/tables.rs
@@ -15012,6 +15070,10 @@ msgstr ""
 msgid "Source: {source}"
 msgstr ""
 
+#: src/ui/fundamentals/event_popover.rs
+msgid "Special cash dividend"
+msgstr ""
+
 #: src/ui/replay/bar.rs
 msgid "Speed"
 msgstr ""
@@ -15027,6 +15089,11 @@ msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
 msgid "Spend an amount of {unit}"
+msgstr ""
+
+#: src/ui/chart/card/events.rs
+#: src/ui/fundamentals/event_popover.rs
+msgid "Split"
 msgstr ""
 
 #: src/ui/chart/settings/events.rs
@@ -15260,6 +15327,10 @@ msgstr ""
 #: src/pine_studio/preview/chart.rs
 msgid ""
 "Stock candles come from Alpaca. Add your keys in Settings to test on stocks."
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Stock dividend"
 msgstr ""
 
 #: src/pine_studio/preview/market_picker.rs
@@ -17842,6 +17913,7 @@ msgstr ""
 
 #: src/trading/confirm.rs
 #: src/ui/broker/panel.rs
+#: src/ui/fundamentals/event_popover.rs
 #: src/ui/portfolio/asset_detail.rs
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/transactions.rs
@@ -18008,6 +18080,10 @@ msgstr ""
 
 #: src/model/forecast/style.rs
 msgid "Up/Down"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "Upcoming"
 msgstr ""
 
 #: src/ui/window/update_indicator.rs
@@ -21305,6 +21381,10 @@ msgstr ""
 
 #: src/ui/chart/session_stats_view/text.rs
 msgid "{sessions} sessions, {first} to {last} · {hours}"
+msgstr ""
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "{shares} shares per share"
 msgstr ""
 
 #: src/ui/chart/session_stats_view/text.rs

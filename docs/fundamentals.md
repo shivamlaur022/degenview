@@ -17,7 +17,8 @@ Dividends and splits of US stocks (Alpaca's corporate actions, with the saved Al
 | `host/fundamentals/` | `FundamentalsHost`, shared by every window: `view` asks for a security and returns what is known now |
 | `model/chart/events/` | Which bar an event belongs to, and how close markers share a place. Pure |
 | `workspace/events.rs` | Hands each stock chart's card its actions every frame |
-| `ui/chart/card/events.rs` | The markers: placed and painted with the frame |
+| `ui/chart/card/events.rs` | The markers: placed and painted with the frame; hover, click and the dashed date line on the live chart only |
+| `ui/fundamentals/event_popover.rs` | What a marker says |
 | `ui/chart/settings/events.rs` | The Events page; the choice is `ChartCanvas::events` |
 
 ## Rules
@@ -37,6 +38,15 @@ Dividends and splits of US stocks (Alpaca's corporate actions, with the saved Al
 - The cache is the crate's own SQLite file under the cache folder (`disk::Kind::Fundamentals`),
   never the app's store, never synced. Settings ▸ Storage counts and clears it.
 
+## Pointer
+
+- Pointing at a marker shows a preview that takes no pointer (`kit::popover::preview`), with a
+  dashed line down its date. A click pins the popover; Escape, a click elsewhere, a click on the
+  marker or a change of market puts it away.
+- A press on a marker neither pans nor selects what lies under it. An armed drawing tool comes
+  first.
+- A popover spells out at most three events of a crowded marker; zooming in separates them.
+
 ## What the provider does not give
 
 - No declaration or announcement dates.
@@ -45,5 +55,7 @@ Dividends and splits of US stocks (Alpaca's corporate actions, with the saved Al
 
 ## Not verified yet
 
-- Marker shapes, placement, grouping of close events and default visibility against TradingView.
+- Marker shapes, placement, grouping of close events, and hover and click behaviour against
+  TradingView (its popovers did not open for the browser used to look). Default visibility (all
+  on) and the settings order were seen in TradingView.
 - The markers in a real window and against Alpaca's live answers.

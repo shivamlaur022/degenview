@@ -5,11 +5,14 @@
 use super::ChartCard;
 use super::frame::FrameData;
 use super::view::View;
-use crate::model::chart::events::{self, EventKind, Marker};
+use crate::model::chart::events::{self, EventKind, Marker, MarkerKey};
 use crate::model::market::bucket::Calendar;
-use crate::ui::{kit, theme};
-use degenview_fundamentals::CorporateActions;
-use eframe::egui::{self, Pos2, Rect, Stroke, Vec2, pos2};
+use crate::model::market::session;
+use crate::ui::fundamentals::event_popover;
+use crate::ui::kit::popover;
+use crate::ui::{accessibility, kit, theme};
+use degenview_fundamentals::{CorporateActions, Day};
+use eframe::egui::{self, Id, Pos2, Rect, Sense, Shape, Stroke, Vec2, pos2};
 use std::sync::Arc;
 
 /// A marker's diameter.
@@ -17,6 +20,18 @@ const SIZE: f32 = 17.0;
 /// Between stacked markers, and below the lowest.
 const GAP: f32 = 3.0;
 const LETTER_SIZE: f32 = 10.0;
+
+/// The dashes of the line under a pointed marker.
+const DASH: f32 = 4.0;
+
+/// What the pointer did with the markers this frame.
+#[derive(Debug, Default)]
+pub(super) struct PointerOutcome {
+    /// The marker pinned open from now on.
+    pub pinned: Option<MarkerKey>,
+    /// Where the markers are: next frame's presses there are theirs.
+    pub hits: Vec<Rect>,
+}
 
 /// One marker as drawn this frame.
 pub(super) struct Placed {
@@ -130,4 +145,104 @@ fn paint_marker(painter: &egui::Painter, kind: EventKind, centre: Pos2, backgrou
         f32::INFINITY,
     );
     painter.galley(centre - text.size() / 2.0, text, colour);
+}
+
+/// The live chart's side of the markers: pointing at one shows its popover and a line down its
+/// date, and a click pins the popover until Escape, a click elsewhere or on it again. Registered
+/// after the plot, so a press on a marker is the marker's.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn pointer(
+    ui: &mut egui::Ui,
+    chart_id: u64,
+    plot: Rect,
+    markers: &[Placed],
+    actions: &CorporateActions,
+    newest_bar: Day,
+    pinned: Option<MarkerKey>,
+    enabled: bool,
+) -> PointerOutcome {
+    let mut outcome = PointerOutcome::default();
+    if !enabled {
+        return outcome;
+    }
+    let mut hovered = None;
+    for placed in markers {
+        let Some(key) = placed.marker.key() else {
+            continue;
+        };
+        let response = ui.interact(
+            placed.rect,
+            Id::new(("chart-event", chart_id, key.0, key.1.epoch_days())),
+            Sense::click(),
+        );
+        let response = accessibility::label(response, name(placed.marker.kind));
+        outcome.hits.push(placed.rect);
+        if response.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            hovered = Some(placed);
+        }
+        if response.clicked() {
+            outcome.pinned = (pinned != Some(key)).then_some(key);
+        } else if pinned == Some(key) {
+            outcome.pinned = Some(key);
+        }
+    }
+    let open = outcome.pinned.and_then(|key| {
+        markers
+            .iter()
+            .find(|placed| placed.marker.key() == Some(key))
+    });
+    // A pinned popover stays while the pointer passes over other markers.
+    let Some(shown) = open.or(hovered) else {
+        return outcome;
+    };
+    ui.painter_at(plot).extend(Shape::dashed_line(
+        &[
+            pos2(shown.rect.center().x, plot.top()),
+            pos2(shown.rect.center().x, shown.rect.top()),
+        ],
+        Stroke::new(1.0, colour(shown.marker.kind)),
+        DASH,
+        DASH,
+    ));
+    let id = Id::new(("chart-event-popover", chart_id));
+    // Clear of the marker, which the popover's point would otherwise cover.
+    let anchor = shown.rect.expand(2.0);
+    let body = |ui: &mut egui::Ui| {
+        event_popover::body(ui, actions, &shown.marker.events, newest_bar);
+    };
+    if open.is_none() {
+        popover::preview(
+            ui.ctx(),
+            id,
+            anchor,
+            event_popover::WIDTH,
+            event_popover::PADDING,
+            body,
+        );
+    } else if popover::show(
+        ui.ctx(),
+        id,
+        anchor,
+        event_popover::WIDTH,
+        event_popover::PADDING,
+        true,
+        body,
+    ) {
+        outcome.pinned = None;
+    }
+    outcome
+}
+
+fn name(kind: EventKind) -> &'static str {
+    match kind {
+        EventKind::Dividend => crate::i18n::tr!("Dividend"),
+        EventKind::Split => crate::i18n::tr!("Split"),
+    }
+}
+
+/// The New York date of the newest candle: events after it are still to come.
+pub(super) fn newest_bar(data: &FrameData) -> Day {
+    let at = data.candles.last().map_or(0, |candle| candle.open_time);
+    Day::from_epoch_days(session::local_day(at) as i32)
 }
