@@ -62,6 +62,27 @@
   `array.percentile_linear_interpolation` interpolate at the 0-based position `p * n - 0.5` held
   in `[0, n - 1]` (nearest rank is `ceil(p * n)` and already matched). `ta.wvad` on a bar without a range
   is `na`: **not measured** on TradingView.
+- A chart run's output is of one series (`host::pine::chart::Series`: `SymbolInfo` with the market
+  and chart type, the timeframe, a price-based type's `Construction` and bar length). A restart for a
+  new source, inputs or colours keeps the last valid output up; over another series only what the
+  script declares is kept (`Declared`: where it draws and what can be restyled), never what it
+  computed, which is of other bars (bar-index right-aligned, so old plots, candles and drawings would
+  land on the new ones). Until the new run answers there is no output: the chart draws
+  `VisualOutput::placement`, and `status`/`output` say `None`, never an empty result. Whoever reads
+  a run that no frame may have brought up to date says what it has to be of: `last_outputs` takes the
+  series (snapshots), `status_of` the instance and the series (MCP). Anything new the chart passes a
+  run that changes what its bars are goes into `Series`, not into a second check. Whoever hands a
+  card its candles keeps its timeframe theirs, drawn or not (`Chart::note_arrival`, the Studio
+  preview, which drops a fetch in flight when its market or timeframe changes).
+- An output numbers bars from the first one its run saw, and a stopped script's ends early. The
+  host keeps each result with the bars it was computed over (`Computed`) and hands the chart a copy
+  laid on the chart's bars, matched bar by bar by open time (`BarMap`, `VisualOutput::on_bars`),
+  so what draws it takes output bar `i` for chart bar `i`. That covers a stopped run, a kept last
+  valid output after older history was paged in or a gap was filled, and the frames before a new
+  bar's run answers. `status`/`output` stay on the run's own bar numbers (the report, MCP).
+- A stopped script's state ends on a whole bar: `halt` restores the state before the failing one,
+  and where a history replay kept none, `settle_failed_replay` runs the earlier bars again, off the
+  evaluation deadline (cut short, it would leave another half-run bar).
 - Execution-model gaps: [the audit](../reviews/pine-execution-model-audit.md); read it before relying
   on rollback exceptions. Still open: broker orders do not survive a rolled-back tick; runtime errors
   do not halt the script.
@@ -81,6 +102,16 @@
   stashes only the ones that are set: "declared" is "present in the table", so a `var` in a block
   that has not run must leave no entry (not an `na`). TradingView initialises it on the block's
   first run (measured 2026-11-28).
+  - **`for [x, y] in` and outer names** (TradingView, measured 2026-11-28; it looks like a
+    compiler slip there, copied because scripts are written against what runs). Where the nearest
+    `=` declaration or loop variable of a name (parameters not counted: a global wins over a
+    parameter of its name) is an `=` declaration, the body reads that variable;
+    `scopes::resolve` binds it so and lists the loop's slot as `unread`, which the rename turns
+    into `_`. The single form and the counting loop always read their own variable. A `for ... in`
+    name cannot be assigned (`PINE3075`, CE10174). The type checker gives a shadowing pair name the
+    outer variable's type, which is what runs. Not copied: TradingView refuses a use that does not
+    type-check for both the loop's type and the variable's (we check the variable's), and `name[1]`
+    on a `for ... in` name (CE10070).
   - **A call that reads no variable keeps its written name; a variable is held under its slot.**
     `call_binding::is_declared_call` says which, mirroring the chain's order: a builtin
     (`is_builtin_call`: `route_of`, plus the by-value names in `is_by_value`: `request.*`, `log.*`,
@@ -261,7 +292,7 @@
     18 sessions): `"D"` 17, `"240"` 35, `"D"` before noon else `"240"` 35, `"240"`/`"60"`
     alternating 197, `"D"` before noon else `"W"` 31. `""` inside `"D"`, `"W"`, same-timeframe and
     `"720"` requests (Q3) 14, 2, 84 and 28. DegenView gives the same values on the same bar times
-    (`"2W"` on AAPL 1D needs the yearly week anchor of `model::market::bucket`). Not measured: a
+    (`"2W"` on AAPL 1D needs the yearly week anchor of `degenview_market_core::market::bucket`). Not measured: a
     stock's `""`. `ta.*` in a `for` loop still pushes one history entry per run (audit items 20/21),
     which `timeframe.change` does not.
 - `session.*` reads `trading_session::MarketSessions` by `syminfo.type`: crypto 24x7 UTC (session =
