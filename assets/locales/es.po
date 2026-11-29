@@ -21761,3 +21761,7 @@ msgstr "Ver todos los resultados de {symbol}"
 #: src/ui/fundamentals/summary/mod.rs
 msgid "Set up SEC EDGAR"
 msgstr "Configurar SEC EDGAR"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC's figures do not include the {form} filed {date} yet."
+msgstr "Las cifras de la SEC aún no incluyen el {form} presentado el {date}."

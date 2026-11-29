@@ -4,7 +4,7 @@
 use crate::i18n::tr;
 use crate::model::chart::events::new_york;
 use crate::model::watchlist::quote::compact_number;
-use crate::ui::fundamentals::{date, figures, labels};
+use crate::ui::fundamentals::{date, figures, labels, message};
 use crate::ui::kit::series_chart::{Mark, Series};
 use crate::ui::theme;
 use degenview_fundamentals::{
@@ -36,6 +36,8 @@ pub struct Dividends {
 
 #[derive(Default)]
 pub struct Model {
+    /// Said where the figures stop short of the newest report.
+    pub behind: Option<String>,
     /// Empty until the company's figures are known.
     pub stats: Vec<Stat>,
     pub earnings: Chart,
@@ -60,6 +62,10 @@ impl Model {
         let facts = input.snapshot.facts.data.as_ref().map(|d| &*d.value);
         let actions = input.snapshot.actions.data.as_ref().map(|d| &*d.value);
         Self {
+            behind: facts
+                .zip(company)
+                .and_then(|(facts, company)| facts.missing_report(company))
+                .map(message::behind),
             stats: company
                 .zip(facts)
                 .map_or_else(Vec::new, |(company, facts)| {

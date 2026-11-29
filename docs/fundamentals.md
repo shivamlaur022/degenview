@@ -53,6 +53,12 @@ a release reported (`by_period_end`) and the dividend totals
 (`CorporateActions::dividend_summary`). Only periods with figures are offered. A figure not
 reported is a dash, never zero.
 
+## Figures behind the filings
+
+The SEC's facts can trail its filings by weeks or a year (on 2026-11-29: NextEra by two quarters,
+Toyota and TSMC by a year). The Financials window and the watchlist summary then say which report
+is not in them (`CompanyFacts::missing_report`).
+
 ## Watchlist summary
 
 The detail card itself, for every market, is laid out like the top of TradingView's details

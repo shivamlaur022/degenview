@@ -21823,3 +21823,7 @@ msgstr "Alle {symbol}-Quartalszahlen"
 #: src/ui/fundamentals/summary/mod.rs
 msgid "Set up SEC EDGAR"
 msgstr "SEC EDGAR einrichten"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC's figures do not include the {form} filed {date} yet."
+msgstr "Die Zahlen der SEC enthalten den am {date} eingereichten {form} noch nicht."

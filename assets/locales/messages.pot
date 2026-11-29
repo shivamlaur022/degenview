@@ -16678,6 +16678,10 @@ msgid ""
 "this to sec.gov with each request, and nowhere else."
 msgstr ""
 
+#: src/ui/fundamentals/message.rs
+msgid "The SEC's figures do not include the {form} filed {date} yet."
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid "The Stochastic formula applied to RSI."
 msgstr ""

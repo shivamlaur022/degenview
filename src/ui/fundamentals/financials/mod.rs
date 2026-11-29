@@ -337,6 +337,11 @@ fn header(ui: &mut Ui, input: &Input, company: Option<&CompanyFilings>) {
         None => symbol.to_owned(),
     };
     caption(ui, &line);
+    let reported = input.snapshot.facts.data.as_ref().zip(company);
+    if let Some(report) = reported.and_then(|(facts, company)| facts.value.missing_report(company))
+    {
+        caption(ui, &message::behind(report));
+    }
     // A failed refresh leaves the older figures on show, and says so.
     let facts = &input.snapshot.facts;
     if let (true, Some(error)) = (facts.data.is_some(), &facts.error) {

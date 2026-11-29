@@ -23506,3 +23506,7 @@ msgstr "Все отчёты {symbol}"
 #: src/ui/fundamentals/summary/mod.rs
 msgid "Set up SEC EDGAR"
 msgstr "Настроить SEC EDGAR"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC's figures do not include the {form} filed {date} yet."
+msgstr "В данных SEC пока нет отчёта {form}, поданного {date}."

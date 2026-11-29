@@ -174,6 +174,29 @@ fn without_an_sec_address_it_offers_to_set_one_up() {
     assert_eq!(asked, Some(Asked::SecSettings));
 }
 
+#[test]
+fn it_says_when_the_figures_stop_short_of_the_newest_report() {
+    let mut snapshot = snapshot();
+    let mut company = (*snapshot.filings.data.as_ref().expect("company").value).clone();
+    let mut report = company.filings[0].clone();
+    report.form = "10-Q".into();
+    report.filed = day("2026-05-01");
+    report.period = Some(day("2026-03-31"));
+    company.filings.insert(0, report);
+    snapshot.filings.data = Some(Dataset {
+        value: Arc::new(company),
+        fetched_at_ms: 0,
+    });
+    let (output, _) = draw(
+        &mut screen(),
+        &mut SummaryState::default(),
+        &snapshot,
+        vec![],
+    );
+    let said = "The SEC's figures do not include the 10-Q filed May 1, 2026 yet.";
+    assert!(Screen::words(&output).iter().any(|word| word == said));
+}
+
 /// Pictures to look at; written when `DEGENVIEW_GALLERY_DIR` is set.
 #[test]
 fn the_summary_draws_in_both_themes() {

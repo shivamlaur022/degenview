@@ -21566,3 +21566,7 @@ msgstr "查看 {symbol} 全部财报"
 #: src/ui/fundamentals/summary/mod.rs
 msgid "Set up SEC EDGAR"
 msgstr "设置 SEC EDGAR"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC's figures do not include the {form} filed {date} yet."
+msgstr "SEC 的数据尚未包含 {date} 提交的 {form}。"

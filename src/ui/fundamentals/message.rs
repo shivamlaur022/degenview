@@ -1,7 +1,17 @@
 //! What the service's errors say to a person.
 
 use crate::i18n::tr;
-use degenview_fundamentals::{Error, NoCompany};
+use crate::ui::fundamentals::date;
+use degenview_fundamentals::{Error, Filing, NoCompany};
+
+/// That the figures shown stop short of the company's newest report.
+pub fn behind(report: &Filing) -> String {
+    tr!(
+        "The SEC's figures do not include the {form} filed {date} yet.",
+        form = report.form,
+        date = date(report.filed)
+    )
+}
 
 pub fn error(error: &Error) -> String {
     match error {

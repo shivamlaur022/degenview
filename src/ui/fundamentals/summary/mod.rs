@@ -120,6 +120,9 @@ pub fn show(ui: &mut Ui, state: &mut SummaryState, input: &Input) -> Option<Aske
             } else {
                 heading(ui, tr!("Key stats"));
             }
+            if let Some(behind) = &model.behind {
+                caption(ui, behind);
+            }
             if !unset && model.stats.is_empty() {
                 waiting(ui, &snapshot.facts, &snapshot.filings);
             }
