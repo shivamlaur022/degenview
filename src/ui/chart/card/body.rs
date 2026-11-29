@@ -198,7 +198,7 @@ impl ChartCard {
         let zooming = self.zoom_is_live(layout.main_visible, replay.selecting);
         // A script's point being picked takes the clicks: nothing is drawn or selected.
         let picking = self.picking_point(drawing.tool, replay.selecting || held || zooming);
-        // A marked script's points are taken before anything else on the plot.
+        // A press on a marked script's point is taken before anything else on the plot.
         if let Some(view) = &view {
             let format = self.appearance.price_format();
             let projection = view.projection(plot, bars, format, self.bar_calendar(), ui.ctx());
@@ -242,7 +242,8 @@ impl ChartCard {
             self.handle_zoom(ui, response, view.as_ref(), &regions, bars.len(), zooming);
         // A range being picked (replay start, Pine Logs) has the drag to itself: no stroke over the
         // bars it selects, and one begun before the pick started is let go.
-        let marks_allowed = layout.main_visible && !held && !replay.selecting && !picking;
+        let marks_allowed =
+            layout.main_visible && !held && !replay.selecting && !picking && !moving;
         if !marks_allowed {
             let now = ui.input(|input| input.time);
             self.demo.end(now);
@@ -296,6 +297,7 @@ impl ChartCard {
             response,
         };
         drawing.escape_consumed |= self.handle_input(ui, &navigation);
+        self.set_marker_cursor(ui.ctx());
         self.handle_axis_double_click(response, &regions);
         regions
     }
@@ -657,7 +659,7 @@ impl ChartCard {
             time,
         );
 
-        pointer.clicked = response.clicked();
+        pointer.clicked = response.clicked() && !self.marker_claims_drag();
         pointer
     }
 

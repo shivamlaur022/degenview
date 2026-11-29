@@ -9,7 +9,8 @@ use crate::store::{SharedStore, Store};
 use crate::ui::chart::indicator_strip::Kind;
 use crate::ui::render_tests::{Screen, gallery_dir};
 use crate::workspace::test_support::empty_workspace;
-use eframe::egui::{Event, FullOutput, Key, Modifiers, PointerButton, Pos2, vec2};
+use eframe::egui::epaint::Shape;
+use eframe::egui::{self, Event, FullOutput, Key, Modifiers, PointerButton, Pos2, vec2};
 use std::sync::{Arc, Mutex};
 
 const HOUR: i64 = 3_600_000;
@@ -112,6 +113,50 @@ impl Window {
         self.button(true);
         self.button(false);
         self.settle();
+    }
+
+    /// Where `words` are written.
+    fn at(&self, words: &str) -> Pos2 {
+        fn find(shape: &Shape, words: &str) -> Option<Pos2> {
+            match shape {
+                Shape::Text(text) if text.galley.job.text == words => {
+                    Some(text.pos + text.galley.rect.center().to_vec2())
+                }
+                Shape::Vec(shapes) => shapes.iter().find_map(|shape| find(shape, words)),
+                _ => None,
+            }
+        }
+        self.last
+            .shapes
+            .iter()
+            .find_map(|clipped| find(&clipped.shape, words))
+            .unwrap_or_else(|| panic!("{words} is not on screen"))
+    }
+
+    /// A chart with a script's chip on it, its menu opened, and a second script asking for points.
+    fn picking_under_a_menu() -> Self {
+        let mut window = Self::new();
+        let plain = "//@version=6\nindicator(\"Plain\", overlay = true)\nplot(close)";
+        window
+            .workspace
+            .add_script(window.chart, NewScript::new(None, "Plain", plain));
+        window.add(RANGE);
+        let chip = window.at("Plain");
+        window.hover(chip);
+        for pressed in [true, false] {
+            window.frame(vec![Event::PointerButton {
+                pos: chip,
+                button: PointerButton::Secondary,
+                pressed,
+                modifiers: Modifiers::NONE,
+            }]);
+        }
+        window.settle();
+        assert!(
+            egui::Popup::is_any_open(&window.screen.ctx),
+            "the chip's menu"
+        );
+        window
     }
 
     fn escape(&mut self) {
@@ -217,4 +262,55 @@ fn a_pane_script_is_read_from_the_price_chart_and_confirmed_in_the_sheet() {
     window.escape();
     assert!(window.scripts().is_empty());
     assert!(!window.shows("Confirm Inputs"));
+}
+
+#[test]
+fn a_script_stays_marked_when_a_press_shuts_its_settings() {
+    let mut window = Window::new();
+    let source = "//@version=6\nindicator(\"Level\", overlay = true)\n\
+        level = input.price(110, \"Level\")\nplot(close)";
+    window
+        .workspace
+        .add_script(window.chart, NewScript::new(None, "Level", source));
+    window.settle();
+    let id = window.scripts()[0].id;
+    let anchor = egui::Rect::from_min_size(Pos2::new(100.0, 60.0), vec2(40.0, 20.0));
+    window
+        .workspace
+        .toggle_script_popover(window.chart, id, anchor);
+    window.settle();
+    window.hover(PLOT + vec2(300.0, 200.0));
+    window.button(true);
+    window.settle();
+    assert!(
+        window.workspace.script_popover.is_none(),
+        "the press shut it"
+    );
+    assert_eq!(window.workspace.marked_script(window.chart), Some(id));
+}
+
+#[test]
+fn escape_shuts_a_menu_and_leaves_the_setup_under_it() {
+    let mut window = Window::picking_under_a_menu();
+    window.escape();
+    assert!(!egui::Popup::is_any_open(&window.screen.ctx));
+    assert!(
+        window.shows("Set the"),
+        "the script still waits for its points"
+    );
+    window.escape();
+    assert!(!window.shows("Set the"));
+}
+
+#[test]
+fn the_click_that_shuts_a_menu_picks_no_point() {
+    let mut window = Window::picking_under_a_menu();
+    window.click(PLOT);
+    assert!(!egui::Popup::is_any_open(&window.screen.ctx));
+    assert!(
+        window.shows("Set the “start” time and price"),
+        "nothing was picked"
+    );
+    window.click(PLOT);
+    assert!(window.shows("Set the “End time” time"));
 }

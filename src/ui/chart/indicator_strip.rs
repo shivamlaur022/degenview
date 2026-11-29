@@ -265,10 +265,9 @@ pub fn show(
     ui.spacing_mut().item_spacing.x = SPACING;
 
     if !items.is_empty() {
-        // Keep room for one chip's hover controls.
-        // The selected chip keeps its controls too.
-        let held_open = card.selected_indicator().map_or(0.0, |_| CONTROLS_RESERVE);
-        let budget = ui.available_width() - CONTROLS_RESERVE - held_open;
+        // Keep room for one chip's hover controls. A selected chip shows them in the same room:
+        // what is selected or hovered never decides whether the chips fit.
+        let budget = ui.available_width() - CONTROLS_RESERVE;
         let inline = items.len().min(VISIBLE_CHIP_LIMIT);
         let pill_width = |label: &str| {
             ui.painter()
@@ -1235,6 +1234,32 @@ mod tests {
         }
         assert_eq!(Screen::truncated_text(&last), Vec::<String>::new());
         screen.save("ema-menu", last);
+    }
+
+    #[test]
+    fn selecting_a_chip_never_folds_the_strip() {
+        use crate::ui::render_tests::Screen;
+        let config = IndicatorConfig::default();
+        let name = "Squeeze Momentum";
+        let shown = |width: f32, selected: bool| {
+            let mut card = ChartCard::default();
+            let id = card.add_pine_instance(None, name, "plot(close)");
+            card.set_selected_indicator(selected.then_some(Kind::Script(id)));
+            let mut screen = Screen::new(egui::vec2(width, 120.0));
+            let frame = |screen: &mut Screen| {
+                screen.run(Vec::new(), |ui| {
+                    ui.horizontal(|ui| {
+                        show(ui, &card, &config, 1);
+                    });
+                })
+            };
+            frame(&mut screen);
+            text_pos(&frame(&mut screen), name).is_some()
+        };
+        for width in (80..400).step_by(4) {
+            let width = width as f32;
+            assert_eq!(shown(width, false), shown(width, true), "{width}");
+        }
     }
 
     #[test]

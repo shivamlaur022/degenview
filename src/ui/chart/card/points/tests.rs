@@ -440,8 +440,9 @@ fn a_drag_ends_though_the_point_has_left_the_plot_under_it() {
     harness.frame();
     harness.button = Some(false);
     harness.frame();
-    assert!(!harness.card.marker_claims_drag());
     assert_eq!(harness.card.take_point_moves().len(), 1);
+    harness.frame();
+    assert!(!harness.card.marker_claims_drag());
 }
 
 #[test]
@@ -451,5 +452,65 @@ fn only_the_primary_button_drags_a_marked_line() {
         harness.held_button = button;
         drag(&mut harness, line, Vec2::new(-5.0 * slot, 0.0));
         assert_eq!(harness.card.take_point_moves(), [], "{button:?}");
+    }
+}
+
+#[test]
+fn a_click_on_a_marked_line_moves_nothing_and_is_not_the_charts() {
+    let (mut harness, line, _) = marked();
+    for at in [line, line + Vec2::new(3.0, 0.0)] {
+        harness.pointer = Some(at);
+        harness.frame();
+        harness.frame();
+        harness.button = Some(true);
+        harness.frame();
+        harness.button = Some(false);
+        let (_, pointer) = harness.frame();
+        assert_eq!(harness.card.take_point_moves(), [], "{at:?}");
+        assert!(!pointer.clicked, "a click that would deselect the script");
+        harness.draw();
+    }
+}
+
+#[test]
+fn a_right_click_on_a_marked_line_opens_the_charts_menu() {
+    let (mut harness, line, _) = marked();
+    harness.held_button = egui::PointerButton::Secondary;
+    harness.pointer = Some(line);
+    harness.frame();
+    harness.frame();
+    harness.button = Some(true);
+    harness.frame();
+    harness.button = Some(false);
+    let (_, pointer) = harness.frame();
+    assert!(pointer.context.is_some());
+}
+
+#[test]
+fn the_pointer_over_a_marked_line_says_which_way_it_slides() {
+    let (mut harness, line, _) = marked();
+    harness.pointer = Some(line);
+    harness.draw();
+    assert_eq!(harness.cursor, egui::CursorIcon::ResizeHorizontal);
+}
+
+#[test]
+fn a_folded_pane_shows_no_points_to_drag() {
+    let mut harness = Harness::new(ChartCanvas::default());
+    let source = "//@version=6\nindicator(\"Osc\")\n\
+        level = input.price(50, \"Level\")\nplot(close)";
+    let id = harness.card.add_pine_instance(None, "Osc", source);
+    harness.card.set_marked_script(Some(id));
+    harness.draw();
+    harness.pane_button(id, crate::ui::chart::buttons::PaneAction::ToggleCollapse);
+    harness.draw();
+    let plot = harness.card.probe.expect("a plot").plot;
+    for y in (plot.bottom() as i32..harness.size.y as i32).step_by(3) {
+        drag(
+            &mut harness,
+            Pos2::new(plot.center().x, y as f32),
+            Vec2::new(0.0, 12.0),
+        );
+        assert_eq!(harness.card.take_point_moves(), [], "at {y}");
     }
 }

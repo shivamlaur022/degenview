@@ -13,6 +13,7 @@ use crate::model::alert::pine::ChartKey;
 use crate::model::pine::bundled::{self, BundledIndicator};
 use crate::model::pine::command::{NewScript, ScriptChange, ScriptCommand};
 use crate::model::{BuiltIn, EMA_PERIODS, IndicatorConfig, InstrumentId, Timeframe};
+use crate::ui::chart::indicator_strip::Kind;
 use crate::ui::pine::settings_popover::{self, PineSettingsPopover};
 use crate::ui::{self};
 use crate::workspace::pine::setup::AddOutcome;
@@ -419,6 +420,7 @@ impl ChartWorkspace {
                     .pine_instances()
                     .iter()
                     .find(|instance| instance.id == instance_id)?;
+                self.selected_indicator = Some((chart_id, Kind::Script(instance_id)));
                 Some(PineSettingsPopover::open(
                     chart_id,
                     instance,

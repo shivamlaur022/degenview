@@ -26,9 +26,13 @@ pub struct PointMove {
 pub(in crate::ui::chart::card) struct MarkerDrag {
     instance: u64,
     index: usize,
+    /// Where the button went down.
+    from: Pos2,
     value: PointValue,
     /// Esc let the point go: it stays where it was though the button is still down.
     cancelled: bool,
+    /// The button is up again; the press stays the marker's until the frame ends.
+    released: bool,
 }
 
 /// The marked script's points and where they are drawn.
@@ -36,6 +40,40 @@ struct Marked {
     instance: u64,
     surface: Surface,
     points: Vec<PointValue>,
+}
+
+/// The pointer's shape over a point: a handle is grabbed, a line slides.
+fn cursor_for(point: PointValue) -> CursorIcon {
+    match (point.time_ms, point.price) {
+        (Some(_), None) => CursorIcon::ResizeHorizontal,
+        (None, Some(_)) => CursorIcon::ResizeVertical,
+        _ => CursorIcon::Grab,
+    }
+}
+
+/// The marked point under `at`, and the pointer's shape there. Handles of whole points lie over
+/// the lines.
+fn marker_at(marked: &Marked, projection: &Projection, at: Pos2) -> Option<(usize, CursorIcon)> {
+    let rect = marked.surface.rect;
+    let mut order: Vec<usize> = (0..marked.points.len()).collect();
+    order.sort_by_key(|index| {
+        let point = marked.points[*index];
+        point.time_ms.is_some() && point.price.is_some()
+    });
+    order.into_iter().rev().find_map(|index| {
+        let point = marked.points[index];
+        let x = point.time_ms.map(|time_ms| projection.x(time_ms));
+        let y = point.price.map(|price| marked.surface.scale.y(price));
+        let area = match (x, y) {
+            (Some(x), Some(y)) => {
+                Rect::from_center_size(Pos2::new(x, y), Vec2::splat(2.0 * (HANDLE + REACH)))
+            }
+            (Some(x), None) => Rect::from_x_y_ranges(x - REACH..=x + REACH, rect.y_range()),
+            (None, Some(y)) => Rect::from_x_y_ranges(rect.x_range(), y - REACH..=y + REACH),
+            (None, None) => return None,
+        };
+        (rect.contains(at) && area.contains(at)).then(|| (index, cursor_for(point)))
+    })
 }
 
 impl ChartCard {
@@ -51,8 +89,16 @@ impl ChartCard {
         std::mem::take(&mut self.point_moves)
     }
 
+    /// Whether this frame's primary press, drag or click belongs to a marked point.
     pub(in crate::ui::chart::card) fn marker_claims_drag(&self) -> bool {
         self.marker_drag.is_some()
+    }
+
+    /// Shows the pointer's shape over a marked point, over whatever the chart under it asked for.
+    pub(in crate::ui::chart::card) fn set_marker_cursor(&self, ctx: &egui::Context) {
+        if let Some(cursor) = self.marker_cursor {
+            ctx.set_cursor_icon(cursor);
+        }
     }
 
     fn marked(&self, layout: &frame::FrameLayout, view: &View) -> Option<Marked> {
@@ -80,6 +126,9 @@ impl ChartCard {
         let surface = match pane {
             Some(index) => {
                 let rect = *layout.pane_rects.get(index)?;
+                if !scripts::shows_values(rect) {
+                    return None;
+                }
                 let plot = scripts::pane_plot(layout.plot, rect);
                 let shown = view.end.saturating_sub(view.start);
                 let scale = scripts::pane_scale(layout.pane_outputs[index].1, shown, plot);
@@ -98,12 +147,13 @@ impl ChartCard {
         })
     }
 
-    /// Takes the pointer over a marked point before the chart does, so dragging one never pans.
-    /// Returns whether Esc was spent letting a dragged point go.
+    /// Takes the chart's primary button for the marked points: a press on one is the point's, so
+    /// it never pans or draws, and only a drag (egui's: past a click's reach) moves it. The chart
+    /// keeps the other buttons. Returns whether Esc was spent letting a dragged point go.
     #[allow(clippy::too_many_arguments)]
     pub(in crate::ui::chart::card) fn handle_markers(
         &mut self,
-        ui: &mut egui::Ui,
+        ui: &egui::Ui,
         chart: &Response,
         layout: &frame::FrameLayout,
         view: &View,
@@ -111,114 +161,100 @@ impl ChartCard {
         magnet: MagnetMode,
         allowed: bool,
     ) -> bool {
+        self.marker_cursor = None;
+        if self.marker_drag.is_some_and(|drag| drag.released) {
+            self.marker_drag = None;
+        }
         let Some(marked) = allowed.then(|| self.marked(layout, view)).flatten() else {
             self.marker_drag = None;
             return false;
         };
-        let mut escaped = false;
-        if self.marker_drag.is_some_and(|drag| !drag.cancelled)
-            && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape))
+        let (pressed, down, other_button, at, origin) = ui.input(|input| {
+            (
+                input.pointer.primary_pressed(),
+                input.pointer.primary_down(),
+                input.pointer.secondary_down() || input.pointer.middle_down(),
+                input.pointer.interact_pos(),
+                input.pointer.press_origin(),
+            )
+        });
+        if pressed
+            && chart.is_pointer_button_down_on()
+            && let Some(from) = origin
+            && let Some((index, _)) = marker_at(&marked, projection, from)
         {
-            if let Some(drag) = &mut self.marker_drag {
-                drag.cancelled = true;
-            }
+            self.marker_drag = Some(MarkerDrag {
+                instance: marked.instance,
+                index,
+                from,
+                value: marked.points[index],
+                cancelled: false,
+                released: false,
+            });
+        }
+        let held = self
+            .marker_drag
+            .filter(|drag| drag.instance == marked.instance && drag.index < marked.points.len());
+        let Some(mut drag) = held else {
+            self.marker_drag = None;
+            self.marker_cursor = chart
+                .hover_pos()
+                .filter(|_| !down && !other_button)
+                .and_then(|over| marker_at(&marked, projection, over))
+                .map(|(_, cursor)| cursor);
+            return false;
+        };
+        let point = marked.points[drag.index];
+        let mut escaped = false;
+        if !drag.cancelled && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape))
+        {
+            drag.cancelled = true;
             escaped = true;
         }
-        // Handles of whole points go last: they lie over the lines.
-        let mut order: Vec<usize> = (0..marked.points.len()).collect();
-        order.sort_by_key(|index| {
-            let point = marked.points[*index];
-            point.time_ms.is_some() && point.price.is_some()
-        });
-        for index in order {
-            let point = marked.points[index];
-            let rect = marked.surface.rect;
-            let x = point.time_ms.map(|time_ms| projection.x(time_ms));
-            let y = point.price.map(|price| marked.surface.scale.y(price));
-            let (area, cursor) = match (x, y) {
-                (Some(x), Some(y)) => (
-                    Rect::from_center_size(Pos2::new(x, y), Vec2::splat(2.0 * (HANDLE + REACH))),
-                    CursorIcon::Grab,
-                ),
-                (Some(x), None) => (
-                    Rect::from_x_y_ranges(x - REACH..=x + REACH, rect.y_range()),
-                    CursorIcon::ResizeHorizontal,
-                ),
-                (None, Some(y)) => (
-                    Rect::from_x_y_ranges(rect.x_range(), y - REACH..=y + REACH),
-                    CursorIcon::ResizeVertical,
-                ),
-                (None, None) => continue,
+        let dragging = chart.dragged_by(PointerButton::Primary)
+            || chart.drag_stopped_by(PointerButton::Primary);
+        if dragging
+            && let Some(at) = at
+            && (at != drag.from || drag.value != point)
+        {
+            let on_price_chart = !layout
+                .pane_outputs
+                .iter()
+                .any(|(pane, _)| *pane == marked.instance);
+            let magnet = if on_price_chart {
+                magnet.inverted(ui.input(|input| input.modifiers.command))
+            } else {
+                MagnetMode::Off
             };
-            // A point being dragged is followed wherever it stood: the view can carry its old place
-            // off the plot before the button is let go, and the drag still has to end.
-            let dragged = self
-                .marker_drag
-                .is_some_and(|drag| drag.instance == marked.instance && drag.index == index);
-            let area = match area.intersect(rect) {
-                area if area.is_positive() => area,
-                _ if dragged => Rect::from_min_size(rect.min, Vec2::ZERO),
-                _ => continue,
+            let (anchor, snapped) = projection.bar_anchor(at, magnet);
+            let price = if snapped {
+                anchor.price
+            } else {
+                self.appearance
+                    .price_format()
+                    .picked(marked.surface.scale.price(at.y))
             };
-            let id = chart.id.with(("script-point", marked.instance, index));
-            let response = ui
-                .interact(area, id, egui::Sense::drag())
-                .on_hover_and_drag_cursor(cursor);
-            if response.drag_started_by(PointerButton::Primary) {
-                self.marker_drag = Some(MarkerDrag {
-                    instance: marked.instance,
-                    index,
-                    value: point,
-                    cancelled: false,
-                });
-            }
-            let Some(drag) = self
-                .marker_drag
-                .filter(|drag| drag.instance == marked.instance && drag.index == index)
-            else {
-                continue;
+            drag.value = PointValue {
+                time_ms: point.time_ms.map(|_| anchor.time_ms),
+                price: point
+                    .price
+                    .map(|held| if price.is_finite() { price } else { held }),
             };
-            if let Some(at) = response.interact_pointer_pos() {
-                let on_price_chart = !layout
-                    .pane_outputs
-                    .iter()
-                    .any(|(pane, _)| *pane == marked.instance);
-                let magnet = if on_price_chart {
-                    magnet.inverted(ui.input(|input| input.modifiers.command))
-                } else {
-                    MagnetMode::Off
-                };
-                let (anchor, snapped) = projection.bar_anchor(at, magnet);
-                let price = if snapped {
-                    anchor.price
-                } else {
-                    self.appearance
-                        .price_format()
-                        .picked(marked.surface.scale.price(at.y))
-                };
-                let moved = PointValue {
-                    time_ms: point.time_ms.map(|_| anchor.time_ms),
-                    price: point
-                        .price
-                        .map(|held| if price.is_finite() { price } else { held }),
-                };
-                self.marker_drag = Some(MarkerDrag {
-                    value: moved,
-                    ..drag
-                });
-            }
-            if response.drag_stopped() {
-                let drag = self.marker_drag.take();
-                if let Some(drag) = drag.filter(|drag| !drag.cancelled && drag.value != point) {
-                    self.point_moves.push(PointMove {
-                        instance: drag.instance,
-                        index,
-                        time_ms: drag.value.time_ms.unwrap_or_default(),
-                        price: drag.value.price.unwrap_or_default(),
-                    });
-                }
-            }
         }
+        if !down {
+            drag.released = true;
+            if !drag.cancelled && drag.value != point {
+                self.point_moves.push(PointMove {
+                    instance: drag.instance,
+                    index: drag.index,
+                    time_ms: drag.value.time_ms.unwrap_or_default(),
+                    price: drag.value.price.unwrap_or_default(),
+                });
+            }
+        } else {
+            self.marker_cursor = Some(cursor_for(point));
+        }
+        self.marker_drag = Some(drag);
         escaped
     }
 

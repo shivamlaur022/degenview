@@ -408,6 +408,8 @@ pub struct ChartCard {
     /// The script whose points show.
     marked: Option<u64>,
     marker_drag: Option<points::MarkerDrag>,
+    /// The pointer's shape over a marked point this frame.
+    marker_cursor: Option<egui::CursorIcon>,
     point_moves: Vec<PointMove>,
     /// The alerts whose pill is open (the rest show only their arrow), and the ones deleted from
     /// their pill since the workspace last took them. Never saved.
@@ -501,6 +503,7 @@ impl Default for ChartCard {
             selected_indicator: None,
             marked: None,
             marker_drag: None,
+            marker_cursor: None,
             point_moves: Vec::new(),
             alert_open: std::collections::HashSet::new(),
             alert_deletes: Vec::new(),

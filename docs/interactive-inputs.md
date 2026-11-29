@@ -61,6 +61,10 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
 - A drag changes the input on release (one undo step), not while it moves: each change starts the
   script's run again. How TradingView recalculates during a drag is not measured.
 - Esc during a drag lets the point go back.
+- Only a drag moves a point: a click on a marker changes nothing and keeps the script selected.
+  The other buttons are the chart's, so a right-click there opens the chart menu.
+- Opening a script's settings selects it, so its markers outlive the popover: a press on one
+  shuts the popover.
 
 ## How it is built
 
@@ -86,8 +90,8 @@ where there are any (scripts, EMA), the eye and the x are as before, and the rig
 the rest (EMA period included). The selection is one per workspace
 (`workspace/pine/selection.rs`), exclusive with the drawing selection; Esc and a click on an empty
 plot let go. A selected Volume, Bollinger or trend-flip chip is only highlighted. Markers are drawn
-live only (never in a snapshot) and take the pointer before the chart does, so dragging one never
-pans.
+live only (never in a snapshot) and claim the chart's own primary press, as drawing and zoom
+gestures do, so dragging one never pans.
 
 ## Not done
 
