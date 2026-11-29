@@ -81,6 +81,8 @@ pub enum WorkspaceAction {
     /// Open the Pine Studio on the source of a Pine logs message.
     OpenPineSource(crate::model::pine::logs_view::SourceTarget),
     OpenAlerts,
+    /// Show a stock's financials, in their window.
+    OpenFinancials(InstrumentId),
     /// The price-alert sheet's Save: queue the alert for the runtime. `baseline` is the price
     /// the sheet last showed.
     SavePriceAlert {
@@ -723,6 +725,7 @@ impl ChartWorkspace {
         self.show_studio(&ctx);
         actions.extend(self.show_context_ui(&ctx, &mut lock(paper)));
         actions.extend(self.take_logs_actions());
+        actions.extend(self.take_financials_requests());
         self.show_replay_date_sheet(&ctx);
         actions
     }

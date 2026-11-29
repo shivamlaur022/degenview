@@ -143,6 +143,8 @@ pub struct Facts {
     pub live: Option<LiveFacts>,
     /// The ticket's default quantity text, empty when it has none (never assumed to be 1).
     pub quantity: String,
+    /// The chart's market is a stock with financials to show.
+    pub financials: bool,
     /// Drawings a Remove would delete (the user's, not the ruler).
     pub drawings: usize,
     /// Applied built-in indicators plus script instances.
@@ -177,6 +179,7 @@ impl Default for Facts {
             paper: PaperAccess::Available,
             live: None,
             quantity: String::new(),
+            financials: false,
             drawings: 0,
             indicators: 0,
             clipboard: false,
@@ -226,6 +229,8 @@ pub enum Command {
     ResetPriceScale,
     SetScaleMode(PriceScaleMode),
     ToggleBarCountdown,
+    /// Show the stock's financials window.
+    OpenFinancials,
     ResetChartView,
     PaneSettings(u64),
     PaneToggle(u64),
@@ -762,12 +767,16 @@ fn background(context: &ChartContext, facts: &Facts) -> Vec<Entry> {
         .disabled_unless(facts.time_locked || context.time_ms.is_some(), no_price()),
     ];
 
-    let utilities = vec![
+    let financials = facts
+        .financials
+        .then(|| Item::new(Command::OpenFinancials, tr!("Financials…")));
+    let mut utilities = vec![
         Item::new(Command::ToggleTable, tr!("Table view")).checked(facts.table_open),
         Item::new(Command::ToggleObjectTree, tr!("Object tree")).checked(facts.tree_open),
         Item::new(Command::ToggleSessionStats, tr!("Session statistics")).checked(facts.stats_open),
         template_submenu(facts),
     ];
+    utilities.extend(financials);
 
     let cleanup = vec![
         Item::new(

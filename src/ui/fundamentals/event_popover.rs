@@ -27,8 +27,14 @@ pub struct Known<'a> {
 
 /// The body for a marker's `events`. `newest_bar` is the New York date of the chart's last bar:
 /// an event after it is still to come. Only a `pinned` popover can be clicked, so only it offers
-/// links.
-pub fn body(ui: &mut Ui, known: &Known, events: &[EventRef], newest_bar: Day, pinned: bool) {
+/// links. Returns whether "More financials" was chosen.
+pub fn body(
+    ui: &mut Ui,
+    known: &Known,
+    events: &[EventRef],
+    newest_bar: Day,
+    pinned: bool,
+) -> bool {
     for (at, event) in events.iter().rev().take(MAX_SHOWN).enumerate() {
         if at > 0 {
             ui.add_space(8.0);
@@ -73,6 +79,12 @@ pub fn body(ui: &mut Ui, known: &Known, events: &[EventRef], newest_bar: Day, pi
             theme::text_secondary(),
         ));
     }
+    let results = events.iter().any(|e| e.kind == EventKind::Earnings);
+    if !(pinned && results && known.company.is_some()) {
+        return false;
+    }
+    ui.add_space(8.0);
+    kit::sheet_button(ui, tr!("More financials"), false, true).clicked()
 }
 
 fn title(ui: &mut Ui, name: &str, upcoming: bool) {

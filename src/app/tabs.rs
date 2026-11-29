@@ -115,6 +115,9 @@ pub(super) fn show_tab(
                     WorkspaceAction::ScriptsImported => AppAction::ScriptsImported,
                     WorkspaceAction::OpenPineSource(target) => AppAction::OpenPineSource(target),
                     WorkspaceAction::OpenAlerts => AppAction::OpenAlerts,
+                    WorkspaceAction::OpenFinancials(instrument) => {
+                        AppAction::OpenFinancials(instrument)
+                    }
                     WorkspaceAction::SavePriceAlert { alert, baseline } => {
                         AppAction::SavePriceAlert { alert, baseline }
                     }

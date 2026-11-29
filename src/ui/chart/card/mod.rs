@@ -294,6 +294,8 @@ pub struct ChartCard {
     /// Where the event markers were at the last frame: a press there is a marker's, not the
     /// chart's.
     event_hits: Vec<Rect>,
+    /// An event popover's "More financials", until the workspace takes it.
+    financials_requested: bool,
     /// The markets compared on this chart: their configuration and candles, handed in by the
     /// workspace. Drawn under the main series on the chart's own time axis.
     overlay: overlays::OverlayState,
@@ -445,6 +447,7 @@ impl Default for ChartCard {
             results: Vec::new(),
             event_pin: None,
             event_hits: Vec::new(),
+            financials_requested: false,
             overlay: overlays::OverlayState::default(),
             viewport: ChartViewport::default(),
             gesture: None,

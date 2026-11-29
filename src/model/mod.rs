@@ -10,6 +10,7 @@ pub mod editor_theme;
 pub mod encoding;
 pub mod exchange;
 pub mod fib;
+pub mod financials;
 pub mod forecast;
 pub mod ids;
 pub mod indicators;

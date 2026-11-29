@@ -1,0 +1,86 @@
+//! The words for metrics, periods and statements. Exhaustive, so a new metric cannot go without a
+//! name in every language.
+
+use crate::i18n::tr;
+use degenview_fundamentals::{MetricId, PeriodKind, Statement};
+
+pub fn metric(metric: MetricId) -> &'static str {
+    use MetricId as M;
+    match metric {
+        M::Revenue => tr!("Total revenue"),
+        M::CostOfRevenue => tr!("Cost of goods sold"),
+        M::GrossProfit => tr!("Gross profit"),
+        M::ResearchAndDevelopment => tr!("Research & development"),
+        M::SellingGeneralAdmin => tr!("Selling, general & admin"),
+        M::OperatingExpenses => tr!("Operating expenses"),
+        M::OperatingIncome => tr!("Operating income"),
+        M::DepreciationAmortization => tr!("Depreciation & amortization"),
+        M::Ebitda => tr!("EBITDA"),
+        M::PretaxIncome => tr!("Pretax income"),
+        M::IncomeTax => tr!("Income taxes"),
+        M::NetIncome => tr!("Net income"),
+        M::EpsBasic => tr!("Basic EPS"),
+        M::EpsDiluted => tr!("Diluted EPS"),
+        M::DilutedShares => tr!("Diluted shares"),
+        M::NetInterestIncome => tr!("Net interest income"),
+        M::NoninterestIncome => tr!("Non-interest income"),
+        M::CreditLossProvision => tr!("Provision for credit losses"),
+        M::NoninterestExpense => tr!("Non-interest expense"),
+        M::PremiumsEarned => tr!("Premiums earned"),
+        M::NetInvestmentIncome => tr!("Net investment income"),
+        M::ClaimsAndBenefits => tr!("Claims & benefits"),
+        M::TotalAssets => tr!("Total assets"),
+        M::Cash => tr!("Cash & equivalents"),
+        M::Receivables => tr!("Receivables"),
+        M::Inventory => tr!("Inventory"),
+        M::CurrentAssets => tr!("Current assets"),
+        M::NonCurrentAssets => tr!("Non-current assets"),
+        M::Loans => tr!("Net loans"),
+        M::Deposits => tr!("Deposits"),
+        M::TotalLiabilities => tr!("Total liabilities"),
+        M::CurrentLiabilities => tr!("Current liabilities"),
+        M::ShortTermDebt => tr!("Short-term debt"),
+        M::LongTermDebt => tr!("Long-term debt"),
+        M::TotalDebt => tr!("Total debt"),
+        M::Equity => tr!("Shareholders' equity"),
+        M::RetainedEarnings => tr!("Retained earnings"),
+        M::SharesOutstanding => tr!("Shares outstanding"),
+        M::OperatingCashFlow => tr!("Cash from operating activities"),
+        M::InvestingCashFlow => tr!("Cash from investing activities"),
+        M::FinancingCashFlow => tr!("Cash from financing activities"),
+        M::CapitalExpenditure => tr!("Capital expenditures"),
+        M::FreeCashFlow => tr!("Free cash flow"),
+        M::DividendsPaid => tr!("Dividends paid"),
+        M::ShareRepurchases => tr!("Share repurchases"),
+        M::NetChangeInCash => tr!("Net change in cash"),
+    }
+}
+
+pub fn period(kind: PeriodKind) -> &'static str {
+    match kind {
+        PeriodKind::Quarter => tr!("Quarterly"),
+        PeriodKind::HalfYear => tr!("Semiannual"),
+        PeriodKind::Year => tr!("Annual"),
+        PeriodKind::TrailingTwelveMonths => tr!("TTM"),
+    }
+}
+
+pub fn statement(statement: Statement) -> &'static str {
+    match statement {
+        Statement::Income => tr!("Income statement"),
+        Statement::BalanceSheet => tr!("Balance sheet"),
+        Statement::CashFlow => tr!("Cash flow"),
+    }
+}
+
+/// A column's heading: "Q3 '26", "H1 '26" or "2026".
+pub fn column(kind: PeriodKind, fiscal_year: i32, part: Option<u8>) -> String {
+    let short = fiscal_year.rem_euclid(100);
+    match (kind, part) {
+        (PeriodKind::HalfYear, Some(part)) => {
+            tr!("H{part} '{year}", part = part, year = format!("{short:02}"))
+        }
+        (_, Some(part)) => tr!("Q{part} '{year}", part = part, year = format!("{short:02}")),
+        (_, None) => fiscal_year.to_string(),
+    }
+}

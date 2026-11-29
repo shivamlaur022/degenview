@@ -148,6 +148,7 @@ impl DegenViewApp {
                     self.open_settings_page(ctx, SettingsHost::open_editor_themes);
                 }
                 AppAction::OpenAlerts => self.alerts.open_window(ctx),
+                AppAction::OpenFinancials(instrument) => self.financials.open(ctx, instrument),
                 AppAction::SavePriceAlert { alert, baseline } => {
                     if let Ok(store) = self.store.lock() {
                         self.alerts

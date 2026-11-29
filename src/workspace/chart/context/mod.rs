@@ -251,7 +251,11 @@ impl ChartWorkspace {
             .filter(|indicator| indicator.applied(&chart.indicators))
             .count();
         let appearance = chart.chart.appearance();
+        let has_financials = self.fundamentals.is_some()
+            && crate::host::fundamentals::security(&InstrumentId::new(chart.source, &chart.symbol))
+                .is_some();
         let mut facts = Facts {
+            financials: has_financials,
             price_format: appearance.price_format(),
             last_price,
             tick: instrument.tick_size,
@@ -504,6 +508,13 @@ impl ChartWorkspace {
             Command::ToggleBarCountdown => {
                 let canvas = &mut self.charts[index].chart.appearance_mut().canvas;
                 canvas.bar_countdown = !canvas.bar_countdown;
+            }
+            Command::OpenFinancials => {
+                let chart = &self.charts[index];
+                return vec![WorkspaceAction::OpenFinancials(InstrumentId::new(
+                    chart.source,
+                    &chart.symbol,
+                ))];
             }
             Command::ResetChartView => self.charts[index].chart.reset_view(),
             Command::PaneSettings(_) => {

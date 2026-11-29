@@ -1,7 +1,7 @@
 //! Corporate events on this tab's stock charts: handing each card its security's dividends, splits
 //! and results from the shared service, and what the settings sheet says when they cannot be had.
 
-use super::ChartWorkspace;
+use super::{ChartWorkspace, WorkspaceAction};
 use crate::host::fundamentals::FundamentalsHost;
 use crate::model::InstrumentId;
 use crate::model::chart::events::EventMarkers;
@@ -10,6 +10,18 @@ use degenview_fundamentals::{Error, Part, Priority};
 use eframe::egui;
 
 impl ChartWorkspace {
+    /// The stocks whose financials an event popover asked for.
+    pub(super) fn take_financials_requests(&mut self) -> Vec<WorkspaceAction> {
+        self.charts
+            .iter_mut()
+            .filter_map(|chart| {
+                chart.chart.take_financials_request().then(|| {
+                    WorkspaceAction::OpenFinancials(InstrumentId::new(chart.source, &chart.symbol))
+                })
+            })
+            .collect()
+    }
+
     /// The service every window shares; without one (no folder to cache in) charts mark nothing.
     pub fn set_fundamentals(&mut self, host: Option<&FundamentalsHost>) {
         if self.fundamentals.is_none() {

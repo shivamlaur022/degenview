@@ -10,6 +10,7 @@ pub mod bar;
 mod button;
 mod card;
 pub mod color_picker;
+pub mod column_chart;
 mod confirm;
 pub mod date_picker;
 pub mod dialog;

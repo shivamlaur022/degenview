@@ -27,6 +27,22 @@ For US stocks:
 | `ui/fundamentals/event_popover.rs` | What a marker says |
 | `ui/chart/settings/events.rs` | The Events page; the choice is `ChartCanvas::events` |
 
+## Financials window
+
+One window (`app/financials`), showing whichever stock was last asked for: from the chart menu's
+"Financials…" or a pinned earnings popover's "More financials".
+
+| Where | What |
+| --- | --- |
+| `ui/fundamentals/financials.rs` | Income statement, balance sheet, cash flow and filings; chart of the chosen row; sticky names and period headings; parts fold under their row; hovering a figure shows its concept, filing and whether it was derived or restated |
+| `model/financials/` | The table of a statement: metrics against periods, change from a year before. Built when facts or page change, never per frame |
+| `ui/fundamentals/labels.rs` | Words for every metric (exhaustive `match`) |
+| `ui/kit/column_chart.rs` | The columns |
+
+Which metrics and periods exist is the crate's (`MetricId`, `Statement::rows` by industry,
+`CompanyFacts::series`). Only periods with figures are offered. A figure not reported is a dash,
+never zero.
+
 ## Rules
 
 - **Asking is the only trigger.** A view calls `FundamentalsHost::view` each frame it shows

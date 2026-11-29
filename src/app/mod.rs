@@ -1,6 +1,7 @@
 mod alert;
 mod background;
 mod commands;
+mod financials;
 mod mcp;
 mod pine;
 mod session;
@@ -88,6 +89,8 @@ enum AppAction {
     /// Open Settings on the Pine Studio page, where the editor's themes are.
     OpenEditorThemeSettings,
     OpenAlerts,
+    /// Show a stock's financials.
+    OpenFinancials(crate::model::InstrumentId),
     /// The price-alert sheet in a chart window saved an alert.
     SavePriceAlert {
         alert: Box<crate::model::alert::PriceAlert>,
@@ -150,6 +153,8 @@ pub struct DegenViewApp {
     snapshots: SnapshotHost,
     /// The forced-liquidation feed every window's panel reads.
     liquidations: crate::host::liquidation::LiquidationHost,
+    /// The Financials window.
+    financials: financials::FinancialsWindow,
     /// Corporate events for every window's stock charts; absent without a cache folder.
     fundamentals: Option<crate::host::fundamentals::FundamentalsHost>,
     /// The taker-flow feed every window's panel reads.
@@ -414,6 +419,7 @@ impl DegenViewApp {
             snapshots,
             liquidations: crate::host::liquidation::LiquidationHost::default(),
             fundamentals,
+            financials: Default::default(),
             taker_flow: crate::host::taker_flow::TakerFlowHost::default(),
             depth: crate::host::depth::DepthHost::default(),
             editor_themes,
@@ -449,6 +455,8 @@ impl eframe::App for DegenViewApp {
         self.sync_viewports(ctx);
         self.sync_settings_viewport(ctx);
         self.sync_alerts_viewport(ctx);
+        self.financials
+            .sync_viewport(ctx, self.fundamentals.as_ref());
         self.tick_alerts();
         // Runs once per frame (not in `ui`, which also fires for the root viewport).
         self.tick_pine(ctx);

@@ -21013,3 +21013,299 @@ msgstr "美国证监会登记的公司已不再声明此代码，因此不显示
 #: src/ui/settings/sec_edgar.rs
 msgid "Your contact address"
 msgstr "您的联系邮箱"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Accession {number}"
+msgstr "文件编号 {number}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Annual"
+msgstr "年度"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Approximate: share counts differ between periods"
+msgstr "近似值：各期股数不同"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Balance sheet"
+msgstr "资产负债表"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Basic EPS"
+msgstr "基本每股收益"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Capital expenditures"
+msgstr "资本支出"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash & equivalents"
+msgstr "现金及现金等价物"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash flow"
+msgstr "现金流量"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash from financing activities"
+msgstr "筹资活动现金流量"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash from investing activities"
+msgstr "投资活动现金流量"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash from operating activities"
+msgstr "经营活动现金流量"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Claims & benefits"
+msgstr "赔付及给付"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cost of goods sold"
+msgstr "销售成本"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Current assets"
+msgstr "流动资产"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Current liabilities"
+msgstr "流动负债"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Deposits"
+msgstr "存款"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Depreciation & amortization"
+msgstr "折旧与摊销"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Derived from year-to-date figures"
+msgstr "由年初至今数据推算"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Diluted EPS"
+msgstr "稀释每股收益"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Diluted shares"
+msgstr "稀释股数"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends paid"
+msgstr "支付股息"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Document"
+msgstr "文件"
+
+#: src/ui/fundamentals/labels.rs
+msgid "EBITDA"
+msgstr "EBITDA"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Exhibits"
+msgstr "附件"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Figures in {currency}"
+msgstr "单位：{currency}"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Filings"
+msgstr "申报文件"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Financials unavailable"
+msgstr "无法获取财务数据"
+
+#: src/model/chart/context/mod.rs
+msgid "Financials…"
+msgstr "财务数据…"
+
+#: src/ui/fundamentals/financials.rs
+msgid "First reported as {value}"
+msgstr "首次披露值：{value}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow"
+msgstr "自由现金流"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Gross profit"
+msgstr "毛利润"
+
+#: src/ui/fundamentals/labels.rs
+msgid "H{part} '{year}"
+msgstr "'{year} H{part}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Income statement"
+msgstr "利润表"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Income taxes"
+msgstr "所得税"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Inventory"
+msgstr "存货"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Loading filings…"
+msgstr "正在加载申报文件…"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Long-term debt"
+msgstr "长期债务"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "More financials"
+msgstr "更多财务数据"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net change in cash"
+msgstr "现金净变动"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net income"
+msgstr "净利润"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net interest income"
+msgstr "净利息收入"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net investment income"
+msgstr "投资净收益"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net loans"
+msgstr "贷款净额"
+
+#: src/ui/fundamentals/financials.rs
+msgid "No figures to show"
+msgstr "暂无数据"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Non-current assets"
+msgstr "非流动资产"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Non-interest expense"
+msgstr "非利息支出"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Non-interest income"
+msgstr "非利息收入"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Operating expenses"
+msgstr "营业费用"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Operating income"
+msgstr "营业利润"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Period {start} to {end}"
+msgstr "期间：{start} 至 {end}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Premiums earned"
+msgstr "已赚保费"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Pretax income"
+msgstr "税前利润"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Provision for credit losses"
+msgstr "信用损失准备"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Quarterly"
+msgstr "季度"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Q{part} '{year}"
+msgstr "{year}年Q{part}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Receivables"
+msgstr "应收账款"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Research & development"
+msgstr "研发费用"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Retained earnings"
+msgstr "留存收益"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Selling, general & admin"
+msgstr "销售及管理费用"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Semiannual"
+msgstr "半年度"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Share repurchases"
+msgstr "股票回购"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Shareholders' equity"
+msgstr "股东权益"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Shares outstanding"
+msgstr "流通股数"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Short-term debt"
+msgstr "短期债务"
+
+#: src/ui/fundamentals/labels.rs
+msgid "TTM"
+msgstr "近十二个月"
+
+#: src/ui/fundamentals/financials.rs
+msgid "The company's filings hold none of this statement's figures."
+msgstr "该公司的申报文件中没有此报表的数据。"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Total assets"
+msgstr "资产总计"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Total debt"
+msgstr "总债务"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Total liabilities"
+msgstr "负债合计"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Total revenue"
+msgstr "营业总收入"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Worked out from other figures"
+msgstr "由其他数据计算"
+
+#: src/ui/fundamentals/financials.rs
+msgid "{form} filed {date}"
+msgstr "{form} 申报于 {date}"
+
+#: src/app/financials/mod.rs
+msgid "{symbol} financials"
+msgstr "{symbol} 财务数据"
+
+#: src/ui/fundamentals/financials.rs
+msgid "{symbol} · {industry}"
+msgstr "{symbol} · {industry}"

@@ -31,6 +31,8 @@ pub(super) struct PointerOutcome {
     pub pinned: Option<MarkerKey>,
     /// Where the markers are: next frame's presses there are theirs.
     pub hits: Vec<Rect>,
+    /// "More financials" was chosen.
+    pub financials: bool,
 }
 
 /// One marker as drawn this frame.
@@ -58,6 +60,11 @@ impl ChartCard {
                 .map_or_else(Vec::new, CompanyFilings::results);
             self.company = company;
         }
+    }
+
+    /// Whether a popover asked for the stock's financials since this was last read.
+    pub fn take_financials_request(&mut self) -> bool {
+        std::mem::take(&mut self.financials_requested)
     }
 
     /// What the popovers read from.
@@ -253,8 +260,9 @@ pub(super) fn pointer(
     // Clear of the marker, which the popover's point would otherwise cover.
     let anchor = shown.rect.expand(2.0);
     let pinned = open.is_some();
+    let mut more = false;
     let body = |ui: &mut egui::Ui| {
-        event_popover::body(ui, known, &shown.marker.events, newest_bar, pinned);
+        more = event_popover::body(ui, known, &shown.marker.events, newest_bar, pinned);
     };
     if open.is_none() {
         popover::preview(
@@ -274,6 +282,11 @@ pub(super) fn pointer(
         true,
         body,
     ) {
+        outcome.pinned = None;
+    }
+    if more {
+        outcome.financials = true;
+        // The window takes over; the popover has done its job.
         outcome.pinned = None;
     }
     outcome

@@ -22953,3 +22953,299 @@ msgstr "Компания из списка SEC больше не заявляе�
 #: src/ui/settings/sec_edgar.rs
 msgid "Your contact address"
 msgstr "Ваш контактный адрес"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Accession {number}"
+msgstr "Номер подачи {number}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Annual"
+msgstr "Годовые"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Approximate: share counts differ between periods"
+msgstr "Приблизительно: число акций различается по периодам"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Balance sheet"
+msgstr "Баланс"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Basic EPS"
+msgstr "Базовая прибыль на акцию"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Capital expenditures"
+msgstr "Капитальные затраты"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash & equivalents"
+msgstr "Денежные средства и эквиваленты"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash flow"
+msgstr "Денежные потоки"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash from financing activities"
+msgstr "Денежный поток от финансовой деятельности"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash from investing activities"
+msgstr "Денежный поток от инвестиционной деятельности"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cash from operating activities"
+msgstr "Денежный поток от операционной деятельности"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Claims & benefits"
+msgstr "Выплаты по страховым случаям"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Cost of goods sold"
+msgstr "Себестоимость продаж"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Current assets"
+msgstr "Оборотные активы"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Current liabilities"
+msgstr "Краткосрочные обязательства"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Deposits"
+msgstr "Депозиты"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Depreciation & amortization"
+msgstr "Амортизация"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Derived from year-to-date figures"
+msgstr "Рассчитано из данных нарастающим итогом"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Diluted EPS"
+msgstr "Разводнённая прибыль на акцию"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Diluted shares"
+msgstr "Разводнённое число акций"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends paid"
+msgstr "Выплаченные дивиденды"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Document"
+msgstr "Документ"
+
+#: src/ui/fundamentals/labels.rs
+msgid "EBITDA"
+msgstr "EBITDA"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Exhibits"
+msgstr "Приложения"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Figures in {currency}"
+msgstr "Суммы в {currency}"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Filings"
+msgstr "Документы"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Financials unavailable"
+msgstr "Финансовые данные недоступны"
+
+#: src/model/chart/context/mod.rs
+msgid "Financials…"
+msgstr "Финансовые данные…"
+
+#: src/ui/fundamentals/financials.rs
+msgid "First reported as {value}"
+msgstr "Первоначально заявлено: {value}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Free cash flow"
+msgstr "Свободный денежный поток"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Gross profit"
+msgstr "Валовая прибыль"
+
+#: src/ui/fundamentals/labels.rs
+msgid "H{part} '{year}"
+msgstr "{part} пг. '{year}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Income statement"
+msgstr "Отчёт о прибылях и убытках"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Income taxes"
+msgstr "Налог на прибыль"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Inventory"
+msgstr "Запасы"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Loading filings…"
+msgstr "Загрузка документов…"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Long-term debt"
+msgstr "Долгосрочный долг"
+
+#: src/ui/fundamentals/event_popover.rs
+msgid "More financials"
+msgstr "Подробнее о финансах"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net change in cash"
+msgstr "Чистое изменение денежных средств"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net income"
+msgstr "Чистая прибыль"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net interest income"
+msgstr "Чистый процентный доход"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net investment income"
+msgstr "Чистый инвестиционный доход"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Net loans"
+msgstr "Кредиты, нетто"
+
+#: src/ui/fundamentals/financials.rs
+msgid "No figures to show"
+msgstr "Нет данных для показа"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Non-current assets"
+msgstr "Внеоборотные активы"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Non-interest expense"
+msgstr "Непроцентные расходы"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Non-interest income"
+msgstr "Непроцентные доходы"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Operating expenses"
+msgstr "Операционные расходы"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Operating income"
+msgstr "Операционная прибыль"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Period {start} to {end}"
+msgstr "Период с {start} по {end}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Premiums earned"
+msgstr "Заработанные премии"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Pretax income"
+msgstr "Прибыль до налогов"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Provision for credit losses"
+msgstr "Резервы на потери по кредитам"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Quarterly"
+msgstr "Квартальные"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Q{part} '{year}"
+msgstr "{part} кв. '{year}"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Receivables"
+msgstr "Дебиторская задолженность"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Research & development"
+msgstr "Исследования и разработки"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Retained earnings"
+msgstr "Нераспределённая прибыль"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Selling, general & admin"
+msgstr "Коммерческие и управленческие расходы"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Semiannual"
+msgstr "Полугодовые"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Share repurchases"
+msgstr "Выкуп акций"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Shareholders' equity"
+msgstr "Собственный капитал"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Shares outstanding"
+msgstr "Акции в обращении"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Short-term debt"
+msgstr "Краткосрочный долг"
+
+#: src/ui/fundamentals/labels.rs
+msgid "TTM"
+msgstr "За 12 месяцев"
+
+#: src/ui/fundamentals/financials.rs
+msgid "The company's filings hold none of this statement's figures."
+msgstr "В документах компании нет данных этого отчёта."
+
+#: src/ui/fundamentals/labels.rs
+msgid "Total assets"
+msgstr "Всего активов"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Total debt"
+msgstr "Общий долг"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Total liabilities"
+msgstr "Всего обязательств"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Total revenue"
+msgstr "Общая выручка"
+
+#: src/ui/fundamentals/financials.rs
+msgid "Worked out from other figures"
+msgstr "Рассчитано из других показателей"
+
+#: src/ui/fundamentals/financials.rs
+msgid "{form} filed {date}"
+msgstr "{form} подан {date}"
+
+#: src/app/financials/mod.rs
+msgid "{symbol} financials"
+msgstr "Финансы {symbol}"
+
+#: src/ui/fundamentals/financials.rs
+msgid "{symbol} · {industry}"
+msgstr "{symbol} · {industry}"
