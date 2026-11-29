@@ -93,6 +93,14 @@ impl ChartCard {
         std::mem::take(&mut self.script_commands)
     }
 
+    /// Does what the card's own controls asked for, at once: for a card no workspace owns, which
+    /// keeps no history (the Pine Studio's preview).
+    pub fn run_script_commands(&mut self) {
+        for command in self.take_script_commands() {
+            self.apply_script_command(&command);
+        }
+    }
+
     /// Moves an instance to `index` (clamped); draw order follows list order.
     pub fn move_pine_instance(&mut self, id: u64, index: usize) {
         if let Some(from) = self.instances.iter().position(|i| i.id == id) {

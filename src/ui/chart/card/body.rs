@@ -449,7 +449,7 @@ impl ChartCard {
             self.appearance.style.effective_type(source)
         };
         self.drawn_type = chart_type;
-        self.grid = source.grid();
+        self.clock = source.bar_clock();
         let constructed = self.constructed_series(candles, chart_type);
         // Editing a price-based type's construction (box size, reversal) rebuilds its bars, which
         // is a different series for a stored view as much as another type is.

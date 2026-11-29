@@ -260,7 +260,7 @@ fn card(
     override_value: Option<&InputValue>,
     active: bool,
 ) -> Option<InputValue> {
-    let title = input.title.clone().unwrap_or_else(|| input.id.clone());
+    let title = input.label().to_owned();
     let current = override_value.unwrap_or(&input.default_value).clone();
     let icon = match (&input.kind, &current) {
         (_, InputValue::Bool(_)) => Icon::Switch,

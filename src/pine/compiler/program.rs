@@ -80,6 +80,15 @@ pub struct InputDefinition {
     pub active: Option<Expression>,
 }
 
+impl InputDefinition {
+    /// What the settings call the input: its title, or the variable it is declared as.
+    pub fn label(&self) -> &str {
+        self.title
+            .as_deref()
+            .unwrap_or_else(|| crate::pine::syntax::rename::display_name(&self.id))
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct InputSchema {
     pub inputs: Vec<InputDefinition>,
@@ -369,7 +378,7 @@ pub struct CompiledProgram {
     pub statements: Vec<Statement>,
     pub declaration: DeclarationMetadata,
     pub input_schema: InputSchema,
-    /// The `input.*` calls of the schema: call-site number to the variable each declares.
+    /// The `input.*` calls of the schema: call-site number to the id of the input each declares.
     pub input_sites: HashMap<usize, String>,
     pub diagnostics: Vec<Diagnostic>,
     /// Names declared with `method`, which `value.name(…)` resolves ahead of builtins.
