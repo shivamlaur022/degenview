@@ -576,7 +576,8 @@ fn follow_drag(
         }
     } else if response.drag_stopped() {
         ctx.data_mut(|data| data.remove::<f32>(drag_key));
-        if ui.input(|input| input.key_pressed(Key::Escape)) {
+        // The press is spent on the drag: nothing else answers it.
+        if ui.input_mut(|input| input.consume_key(egui::Modifiers::NONE, Key::Escape)) {
             return;
         }
         let Some(pos) = response.interact_pointer_pos() else {
@@ -1096,6 +1097,10 @@ mod tests {
         // egui ends the drag on Esc and reports it as a stop; that is not a drop.
         let (esc_frame, _) = pointer.frame(vec![escape()]);
         assert!(esc_frame.moves.is_empty());
+        assert!(
+            !pointer.ctx.input(|input| input.key_pressed(Key::Escape)),
+            "spent on the drag: nothing else answers it"
+        );
         let key = Id::new(("alert-line", 1)).with("y");
         assert!(pointer.ctx.data(|data| data.get_temp::<f32>(key)).is_none());
         pointer.moved(Pos2::new(Pointer::tag().x, 200.0));

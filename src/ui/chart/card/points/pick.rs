@@ -131,10 +131,13 @@ impl ChartCard {
             // A point is drawn where it was read: a price from the price chart stays there.
             self.paint_point(painter, &surface, projection, layout, *point);
         }
-        let Some(at) = response
-            .hover_pos()
-            .filter(|position| surface.rect.contains(*position))
-        else {
+        // A finger leaves the screen with its tap: the click has a place, though nothing hovers.
+        let over = if response.clicked() {
+            response.interact_pointer_pos()
+        } else {
+            response.hover_pos()
+        };
+        let Some(at) = over.filter(|position| surface.rect.contains(*position)) else {
             return;
         };
         if pick.pane.is_some() && pick.axes.price().is_some() {
