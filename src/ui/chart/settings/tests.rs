@@ -5,11 +5,12 @@ use crate::model::chart::price_format::MAX_DECIMALS;
 use crate::model::chart::price_scale::PriceScaleMode;
 use crate::model::pine::command::{NewScript, ScriptCommand};
 use crate::model::pine::script::{LocalScript, ScriptType};
-use crate::model::{DataSource, IndicatorConfig, PriceFormat, SmallPrices};
+use crate::model::{IndicatorConfig, PriceFormat, SmallPrices};
 use crate::store::SharedStore;
 use crate::store::Store;
 use crate::ui::chart::card::ChartCard;
 use crate::ui::pine::script_catalog;
+use degenview_market_core::DataSource;
 use eframe::egui;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -89,13 +90,13 @@ fn the_sheet_draws_each_page_empty_and_with_scripts() {
 fn the_compare_page_lists_every_market_however_many_and_says_what_is_wrong_with_one() {
     use crate::model::overlay::OverlayList;
     use crate::model::overlay::feed::{OverlayFeed, OverlayStatus};
-    let main = crate::model::InstrumentId::new(DataSource::Binance, "BTCUSDT");
+    let main = degenview_market_core::InstrumentId::new(DataSource::Binance, "BTCUSDT");
     let mut list = OverlayList::new();
     let mut feeds = Vec::new();
     for n in 0..40 {
         list.add(
             &main,
-            crate::model::InstrumentId::new(DataSource::Binance, format!("S{n}USDT")),
+            degenview_market_core::InstrumentId::new(DataSource::Binance, format!("S{n}USDT")),
             None,
         );
         feeds.push(OverlayFeed::empty(match n {
@@ -444,7 +445,7 @@ fn gallery_of_the_scripts_page() {
 fn card_with_overlays(count: usize) -> ChartCard {
     use crate::model::overlay::feed::{OverlayFeed, OverlayStatus};
     use crate::model::overlay::{OverlayCommand, OverlayList, ScaleChoice};
-    let main = crate::model::InstrumentId::new(DataSource::Binance, "BTCUSDT");
+    let main = degenview_market_core::InstrumentId::new(DataSource::Binance, "BTCUSDT");
     let names = [
         "ETHUSDT",
         "SOLUSDT",
@@ -466,7 +467,7 @@ fn card_with_overlays(count: usize) -> ChartCard {
             .map_or_else(|| format!("COIN{n}USDT"), |name| (*name).to_owned());
         list.add(
             &main,
-            crate::model::InstrumentId::new(DataSource::Binance, name),
+            degenview_market_core::InstrumentId::new(DataSource::Binance, name),
             None,
         );
     }
@@ -494,7 +495,7 @@ fn card_with_overlays(count: usize) -> ChartCard {
                 7 => OverlayStatus::Blocked("Same market as the chart".into()),
                 _ => OverlayStatus::Ready,
             });
-            feed.candles = std::sync::Arc::new(vec![crate::model::Kline {
+            feed.candles = std::sync::Arc::new(vec![degenview_market_core::Kline {
                 open_time: 0,
                 close_time: 1,
                 open: 1.0,
