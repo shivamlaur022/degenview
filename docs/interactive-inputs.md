@@ -43,12 +43,13 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
   is dropped.
 - A second script added meanwhile waits its turn.
 - Right-click is unchanged while picking.
+- A click that shuts a menu or popover picks nothing.
 - Esc gives up the setup only when nothing lies on top of the chart (picker, popover, sheet,
   drawing properties, text field, open menu) and no tool is in hand, one thing per press. In the
   Confirm Inputs sheet it likewise closes the sheet's own menu or ends typing first.
 - Reset points shows a hidden script (an undo step of its own) and opens its folded pane first. A
-  click is read only on the scale the point is asked on: hide or fold that pane meanwhile and
-  clicks do nothing until it is back.
+  click is read only on the scale the point is asked on: hide that pane meanwhile, or shrink it
+  to its title strip (folded, or beside a maximized one), and clicks do nothing until it is back.
 - Taking up a drawing tool suspends picking until it is put down.
 - Markers and tags are neutral, not TradingView's blue.
 

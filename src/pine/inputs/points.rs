@@ -128,7 +128,7 @@ pub fn points(schema: &InputSchema) -> Vec<PointInput> {
         if paired.contains(&input.id.as_str()) {
             continue;
         }
-        let title = || input.title.clone().unwrap_or_else(|| input.id.clone());
+        let title = || input.label().to_owned();
         points.push(match partner(schema, input) {
             Some(other) => {
                 paired.push(&other.id);

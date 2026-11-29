@@ -976,7 +976,7 @@ mod tests {
         let mut workspace = empty_workspace(16);
         let chart = chart_with_drawings(&mut workspace, "BTCUSDT", &[]);
         let id = workspace
-            .add_script(
+            .insert_script(
                 chart,
                 crate::model::pine::command::NewScript::new(None, "Mine", "plot(close)"),
             )

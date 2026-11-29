@@ -178,6 +178,8 @@ pub struct ChartWorkspace {
     script_popover: Option<PineSettingsPopover>,
     /// Scripts being set up by clicking their chart.
     script_setups: pine::setup::ScriptSetups,
+    /// What lay over the charts when the last frame ended: what the user saw as they pressed.
+    over_charts: grid::OverCharts,
     /// The settings of a compared market, up beside its row on the chart's overlay card.
     overlay_popover: Option<OverlaySettingsPopover>,
     /// The armed tool, the strip's options, the selection and the dialogs about drawings.
@@ -318,6 +320,7 @@ impl ChartWorkspace {
             settings_chart: None,
             script_popover: None,
             script_setups: Default::default(),
+            over_charts: Default::default(),
             overlay_popover: None,
             tools: DrawingTools::default(),
             removing_chart: None,
@@ -578,6 +581,7 @@ impl ChartWorkspace {
         let ctx = ui.ctx().clone();
         // Everything below the tab strip: the favorites bar may be moved over all of it.
         let window = ui.max_rect();
+        self.note_press(&ctx);
         self.update_market_data(&ctx);
         {
             let mut host = lock(paper);
@@ -725,6 +729,7 @@ impl ChartWorkspace {
         actions.extend(self.take_logs_actions());
         self.show_replay_date_sheet(&ctx);
         ui::kit::focus::note_typing(&ctx, self.typing_id());
+        self.note_over_charts(&ctx);
         actions
     }
 }

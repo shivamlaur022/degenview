@@ -308,6 +308,11 @@ impl ChartCard {
     }
 }
 
+/// Whether a script pane drawn in `rect` shows its values, and is not shrunk to its title strip.
+pub(super) fn shows_values(rect: egui::Rect) -> bool {
+    rect.height() > crate::model::chart::canvas::COLLAPSED_PANE_HEIGHT
+}
+
 /// The value labels a script pane writes on its axis, with the value each stands at. The painter
 /// and the axis width both read this, so the axis is as wide as the labels it draws.
 pub(super) fn pane_labels(
