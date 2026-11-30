@@ -23480,6 +23480,14 @@ msgid "Not used for this industry"
 msgstr "Не применяется в этой отрасли"
 
 #: src/ui/fundamentals/labels.rs
+msgid "Splits not loaded"
+msgstr "Сплиты не загружены"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends not loaded"
+msgstr "Дивиденды не загружены"
+
+#: src/ui/fundamentals/labels.rs
 msgid "Operating margin"
 msgstr "Операционная маржа"
 

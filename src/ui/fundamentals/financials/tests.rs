@@ -173,3 +173,25 @@ fn earnings_releases_show_though_the_figures_could_not_be_loaded() {
         assert!(words.iter().any(|word| word == expected), "{expected}");
     }
 }
+
+#[test]
+fn figures_waiting_for_the_corporate_actions_say_so() {
+    use crate::ui::fundamentals::labels::valuation_reason;
+    use degenview_fundamentals::{Unavailable, ValuationId};
+    let waiting = |id, loading| valuation_reason(id, Unavailable::ActionsUnknown, loading);
+    assert_eq!(waiting(ValuationId::MarketCap, false), "Splits not loaded");
+    assert_eq!(waiting(ValuationId::MarketCap, true), "Loading…");
+    // The sample reports no share count, so only the yield gets as far as the actions.
+    for (loading, reason) in [(true, "Loading…"), (false, "Dividends not loaded")] {
+        let mut snapshot = snapshot();
+        snapshot.actions.data = None;
+        snapshot.actions.loading = loading;
+        let mut screen = Screen::new(vec2(920.0, 700.0));
+        let mut state = FinancialsState::default();
+        let words = Screen::words(&draw_of(&mut screen, &mut state, &snapshot));
+        assert!(
+            words.iter().any(|word| word == reason),
+            "{reason}: {words:?}"
+        );
+    }
+}

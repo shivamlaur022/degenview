@@ -115,7 +115,9 @@ fn stats(
             name,
             value: value
                 .map(|value| figures::valuation(wanted, value))
-                .map_err(labels::unavailable),
+                .map_err(|reason| {
+                    labels::valuation_reason(wanted, reason, input.snapshot.actions.loading)
+                }),
         }
     };
     let latest = |metric: MetricId, name: &'static str| Stat {

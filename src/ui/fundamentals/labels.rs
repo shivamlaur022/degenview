@@ -120,6 +120,18 @@ pub fn valuation(id: ValuationId) -> &'static str {
 }
 
 /// Why a figure is not shown, in few enough words to stand where the figure would.
+/// Why the figure `id` is not given: what it waits for is on its way while the corporate actions
+/// are `loading`.
+pub fn valuation_reason(id: ValuationId, reason: Unavailable, loading: bool) -> &'static str {
+    match reason {
+        Unavailable::ActionsUnknown if loading => tr!("Loading…"),
+        Unavailable::ActionsUnknown if id == ValuationId::DividendYield => {
+            tr!("Dividends not loaded")
+        }
+        reason => unavailable(reason),
+    }
+}
+
 pub fn unavailable(reason: Unavailable) -> &'static str {
     match reason {
         Unavailable::NoPrice => tr!("No price"),
@@ -129,6 +141,7 @@ pub fn unavailable(reason: Unavailable) -> &'static str {
         Unavailable::DepositaryReceipt => tr!("Receipt ratio unknown"),
         Unavailable::CurrencyDiffers => tr!("Currency differs"),
         Unavailable::NotForIndustry => tr!("Not used for this industry"),
+        Unavailable::ActionsUnknown => tr!("Splits not loaded"),
     }
 }
 

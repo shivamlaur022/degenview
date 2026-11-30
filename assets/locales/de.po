@@ -21792,6 +21792,14 @@ msgid "Not used for this industry"
 msgstr "Für diese Branche unüblich"
 
 #: src/ui/fundamentals/labels.rs
+msgid "Splits not loaded"
+msgstr "Splits nicht geladen"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends not loaded"
+msgstr "Dividenden nicht geladen"
+
+#: src/ui/fundamentals/labels.rs
 msgid "Operating margin"
 msgstr "Operative Marge"
 

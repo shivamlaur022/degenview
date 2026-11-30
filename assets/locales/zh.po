@@ -21530,6 +21530,14 @@ msgid "Not used for this industry"
 msgstr "该行业不适用"
 
 #: src/ui/fundamentals/labels.rs
+msgid "Splits not loaded"
+msgstr "拆股数据未加载"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends not loaded"
+msgstr "股息数据未加载"
+
+#: src/ui/fundamentals/labels.rs
 msgid "Operating margin"
 msgstr "营业利润率"
 

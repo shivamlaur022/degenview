@@ -57,6 +57,10 @@ reported is a dash, never zero.
 The releases are the filings' own: the Earnings page and the watchlist panel's last report show
 them when the figures could not be loaded.
 
+A price is set against stated figures only once the splits are known: while the corporate actions
+are loading or could not be had, valuations say so (`Unavailable::ActionsUnknown`) and are never
+worked out as if there had been none.
+
 ## Figures behind the filings
 
 The SEC's facts can trail its filings by weeks or a year (on 2026-11-29: NextEra by two quarters,

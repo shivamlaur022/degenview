@@ -21730,6 +21730,14 @@ msgid "Not used for this industry"
 msgstr "No se usa en este sector"
 
 #: src/ui/fundamentals/labels.rs
+msgid "Splits not loaded"
+msgstr "Desdoblamientos sin cargar"
+
+#: src/ui/fundamentals/labels.rs
+msgid "Dividends not loaded"
+msgstr "Dividendos sin cargar"
+
+#: src/ui/fundamentals/labels.rs
 msgid "Operating margin"
 msgstr "Margen operativo"
 

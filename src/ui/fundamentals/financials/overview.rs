@@ -87,9 +87,13 @@ pub(super) fn show(
                     ui.set_width(width);
                     heading(ui, tr!("Valuation"));
                     for (id, value) in &values {
-                        let value = value
-                            .map(|value| figures::valuation(*id, value))
-                            .map_err(labels::unavailable);
+                        let value =
+                            value
+                                .map(|value| figures::valuation(*id, value))
+                                .map_err(|reason| {
+                                    let loading = input.snapshot.actions.loading;
+                                    labels::valuation_reason(*id, reason, loading)
+                                });
                         row(ui, labels::valuation(*id), value);
                     }
                     heading(ui, tr!("Per share"));

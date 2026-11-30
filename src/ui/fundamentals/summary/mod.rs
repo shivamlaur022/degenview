@@ -32,6 +32,8 @@ const STATEMENTS: [Statement; 3] = [
 #[derive(Clone, Copy, PartialEq)]
 struct Built {
     data: [usize; 3],
+    /// What a figure waiting for the splits says depends on it.
+    actions_loading: bool,
     price: Option<u64>,
     today: degenview_fundamentals::Day,
     statement: Statement,
@@ -68,6 +70,7 @@ impl SummaryState {
                 address(&snapshot.filings),
                 address(&snapshot.facts),
             ],
+            actions_loading: snapshot.actions.loading,
             price: input.price.map(|(price, _)| price.to_bits()),
             today: input.today,
             statement,
