@@ -3,7 +3,7 @@
 use super::{Input, percent, waiting};
 use crate::i18n::tr;
 use crate::model::chart::events::text;
-use crate::ui::fundamentals::{date, labels};
+use crate::ui::fundamentals::{date, dates_width, labels};
 use crate::ui::icons::Icon;
 use crate::ui::kit::table::{self, col};
 use crate::ui::kit::{self, column_chart, size};
@@ -90,11 +90,17 @@ pub(super) fn show(ui: &mut Ui, input: &Input) {
         column_chart::show(ui, &columns, CHART_HEIGHT, theme::UP);
         ui.add_space(10.0);
     }
+    let dated = dates_width(ui);
+    let kinds = actions
+        .dividends
+        .iter()
+        .map(|dividend| labels::dividend_kind(&dividend.payment));
+    let kind = table::texts_width(ui, 140.0, kinds);
     let columns = [
-        col(tr!("Ex-dividend date"), 120.0, 1.0, false),
-        col(tr!("Payment date"), 120.0, 1.0, false),
+        col(tr!("Ex-dividend date"), dated, 1.0, false),
+        col(tr!("Payment date"), dated, 1.0, false),
         col(tr!("Amount"), 110.0, 1.0, true),
-        col(tr!("Type"), 180.0, 2.0, false),
+        col(tr!("Type"), kind, 2.0, false),
     ];
     let count = actions.dividends.len();
     table::fill(

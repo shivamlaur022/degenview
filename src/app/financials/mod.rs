@@ -71,7 +71,7 @@ impl FinancialsWindow {
             egui::ViewportBuilder::default()
                 .with_title(tr!("{symbol} financials", symbol = symbol))
                 .with_inner_size([920.0, 700.0])
-                .with_min_inner_size([720.0, 480.0]),
+                .with_min_inner_size([financials::MIN_WIDTH, 480.0]),
         );
         let window = self.clone();
         ctx.show_viewport_deferred(viewport_id(), builder, move |ui, _class| {

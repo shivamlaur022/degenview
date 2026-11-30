@@ -23,6 +23,8 @@ use std::sync::Arc;
 
 /// The most periods a statement is shown with.
 const MAX_COLUMNS: usize = 20;
+/// The narrowest the window may be: the row of pages fits it in every language.
+pub const MIN_WIDTH: f32 = 860.0;
 const KINDS: [PeriodKind; 4] = [
     PeriodKind::Quarter,
     PeriodKind::HalfYear,

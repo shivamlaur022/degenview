@@ -174,6 +174,20 @@ pub fn tag_width(ui: &Ui, text: &str) -> f32 {
         + 2.0 * CELL_PAD
 }
 
+/// The width a column needs for the widest of `texts` as [`text_cell`] draws them, never less
+/// than `min`: a column is sized from its words in the language in use.
+pub fn texts_width<'a>(ui: &Ui, min: f32, texts: impl IntoIterator<Item = &'a str>) -> f32 {
+    texts
+        .into_iter()
+        .map(|text| {
+            let colour = theme::text_primary();
+            let galley = kit::galley(ui, text, 12.0, MEDIUM, colour, f32::INFINITY);
+            // The first column is padded a little more.
+            galley.size().x + 2.0 * CELL_PAD + 6.0
+        })
+        .fold(min, f32::max)
+}
+
 /// The width of a column that holds the tags `tags` (see [`tag`]): `min`, or what the widest tag needs
 /// in the language in use, whichever is more. A tag column is sized from its words, never from a
 /// number tuned to English.

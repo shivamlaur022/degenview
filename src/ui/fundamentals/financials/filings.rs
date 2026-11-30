@@ -1,7 +1,7 @@
 //! The company's filings, newest first, each opening on sec.gov.
 
 use crate::i18n::tr;
-use crate::ui::fundamentals::{date, link};
+use crate::ui::fundamentals::{date, dates_width, link};
 use crate::ui::kit::table::{self, CELL_PAD, col};
 use crate::ui::kit::{self, size};
 use crate::ui::theme;
@@ -29,10 +29,11 @@ pub(super) fn show(ui: &mut Ui, company: &CompanyFilings) {
         .x
     };
     let links = width(document) + LINK_GAP + width(exhibits) + 3.0 * CELL_PAD;
+    let dated = dates_width(ui);
     let columns = [
-        col(tr!("Filed"), 110.0, 0.0, false),
+        col(tr!("Filed"), dated, 0.0, false),
         col(tr!("Form"), 70.0, 0.0, false),
-        col(tr!("Period ending"), 110.0, 0.0, false),
+        col(tr!("Period ending"), dated, 0.0, false),
         col(tr!("Description"), 120.0, 1.0, false),
         col("", links, 0.0, false),
     ];

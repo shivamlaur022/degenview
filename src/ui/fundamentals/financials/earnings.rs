@@ -2,7 +2,7 @@
 
 use crate::i18n::tr;
 use crate::model::chart::events::new_york;
-use crate::ui::fundamentals::{date, figures, labels, link};
+use crate::ui::fundamentals::{date, dates_width, figures, labels, link};
 use crate::ui::kit::table::{self, col};
 use crate::ui::kit::{self, column_chart, size};
 use crate::ui::theme;
@@ -45,12 +45,14 @@ pub(super) fn show(ui: &mut Ui, company: &CompanyFilings, facts: &CompanyFacts) 
         ui.add_space(10.0);
     }
 
+    let dated = dates_width(ui);
+    let released = table::texts_width(ui, 100.0, [tr!("Announcement"), tr!("Filing only")]);
     let columns = [
-        col(tr!("Reported"), 110.0, 1.0, false),
-        col(tr!("Period ending"), 110.0, 1.0, false),
+        col(tr!("Reported"), dated, 1.0, false),
+        col(tr!("Period ending"), dated, 1.0, false),
         col(labels::metric(MetricId::EpsDiluted), 90.0, 1.0, true),
         col(labels::metric(MetricId::Revenue), 100.0, 1.0, true),
-        col(tr!("Released as"), 110.0, 1.0, false),
+        col(tr!("Released as"), released, 1.0, false),
         col("", 70.0, 0.0, false),
     ];
     table::fill(

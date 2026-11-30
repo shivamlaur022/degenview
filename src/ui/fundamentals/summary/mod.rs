@@ -252,7 +252,7 @@ fn row(ui: &mut Ui, stat: &Stat) {
                 Err(reason) => (*reason, theme::text_tertiary()),
             };
             ui.label(kit::text(words, size::CALLOUT, kit::MEDIUM, colour));
-            // The name gets what the figure leaves, cut with an ellipsis if need be.
+            // The name gets what the figure leaves, on a second line where it is long.
             ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                 ui.add(
                     egui::Label::new(kit::text(
@@ -261,7 +261,7 @@ fn row(ui: &mut Ui, stat: &Stat) {
                         kit::REGULAR,
                         theme::text_secondary(),
                     ))
-                    .truncate(),
+                    .wrap(),
                 );
             });
         },
