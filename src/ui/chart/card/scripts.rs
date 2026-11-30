@@ -351,15 +351,30 @@ pub(super) fn shows_values(rect: egui::Rect) -> bool {
     rect.height() > crate::model::chart::canvas::COLLAPSED_PANE_HEIGHT
 }
 
+/// The hidden scale of an overlay with `scale = scale.none`: fitted to the values it has on the
+/// bars `visible` shows, and laid across the band of the price scale `band` with the chart's own
+/// margins, so the overlay sits where a second price scale would put it. It is linear whatever
+/// the price axis does, and nothing on screen reads it.
+pub(super) fn own_scale(
+    pine: &VisualOutput,
+    visible: VisibleBars,
+    margins: chart::canvas::ChartMargins,
+    band: &PriceScale,
+) -> PriceScale {
+    let (low, high) = crate::ui::pine::geometry::pane_value_range(pine, visible, 0.0);
+    let (minimum, maximum) = chart::canvas::price_range(low, high, margins, false);
+    PriceScale::linear(minimum, maximum, band.top, band.height)
+}
+
 /// The value labels a script pane writes on its axis, with the value each stands at. The painter
 /// and the axis width both read this, so the axis is as wide as the labels it draws.
 pub(super) fn pane_labels(
     pine: &VisualOutput,
-    shown: usize,
+    visible: VisibleBars,
     plot_height: f32,
     style: &CanvasStyle,
 ) -> Vec<(f64, String)> {
-    let (low, high) = crate::ui::pine::geometry::pane_value_range(pine, shown, 0.1);
+    let (low, high) = crate::ui::pine::geometry::pane_value_range(pine, visible, 0.1);
     // A pane is short: its labels sit closer than the price chart's, and it keeps at least two.
     let budget = chart::canvas::tick_budget(plot_height, style.pane_tick_spacing()).max(2);
     let ticks = chart::canvas::price_ticks(low, high, false, budget);
@@ -387,9 +402,9 @@ pub(super) fn pane_plot(price_plot: Rect, pane: Rect) -> Rect {
     )
 }
 
-/// The value scale of a script pane, fitted to what the script draws over the `shown` bars.
-pub(super) fn pane_scale(pine: &VisualOutput, shown: usize, plot: Rect) -> PriceScale {
-    let (low, high) = crate::ui::pine::geometry::pane_value_range(pine, shown, 0.1);
+/// The value scale of a script pane, fitted to what the script draws over the `visible` bars.
+pub(super) fn pane_scale(pine: &VisualOutput, visible: VisibleBars, plot: Rect) -> PriceScale {
+    let (low, high) = crate::ui::pine::geometry::pane_value_range(pine, visible, 0.1);
     PriceScale::linear(low, high, plot.top(), plot.height())
 }
 
@@ -404,7 +419,7 @@ pub(super) fn draw_script_pane(
     price_plot: Rect,
     pine: &VisualOutput,
     shown: &[Kline],
-    tail: usize,
+    visible: VisibleBars,
     slot_width: f32,
     x_for_index: &dyn Fn(i64) -> f32,
     style: &CanvasStyle,
@@ -415,9 +430,9 @@ pub(super) fn draw_script_pane(
     if plot.height() <= 1.0 {
         return None;
     }
-    let scale = pane_scale(pine, shown.len(), plot);
+    let scale = pane_scale(pine, visible, plot);
     let y_for = |value: f64| scale.y(value);
-    let labels = pane_labels(pine, shown.len(), plot.height(), style);
+    let labels = pane_labels(pine, visible, plot.height(), style);
     if let Some(grid) = style.vertical_grid {
         for x in tick_xs {
             if *x >= plot.left() && *x <= plot.right() {
@@ -445,12 +460,14 @@ pub(super) fn draw_script_pane(
     let layer = PineLayer {
         pine,
         candles: shown,
-        tail,
+        tail: visible.tail,
         in_pane: true,
         plot,
         slot_width,
         x_for_index,
         y_for: &y_for,
+        // A pane has no candles and no trades: nothing in it is a price of the chart.
+        price_y: &y_for,
     };
     let clipped = painter.with_clip_rect(plot.expand2(Vec2::new(0.0, 0.0)));
     layer.draw_background(&clipped);
