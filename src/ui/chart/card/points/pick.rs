@@ -67,12 +67,7 @@ impl ChartCard {
     /// Where the asked point is read: the scale of the script's own pane, or of the price chart.
     /// `None` while that is not on screen (hidden or folded): nothing else may stand in for it,
     /// since a level read on another scale is another number.
-    fn pick_surface(
-        &self,
-        layout: &frame::FrameLayout,
-        view: &View,
-        shown: usize,
-    ) -> Option<Surface> {
+    fn pick_surface(&self, layout: &frame::FrameLayout, view: &View) -> Option<Surface> {
         let pick = self.setup.pick.as_ref()?;
         match pick.pane {
             Some(id) => {
@@ -84,12 +79,12 @@ impl ChartCard {
                 let output = layout.pane_outputs[index].1;
                 // A time needs no scale; a price is never read off a placeholder one.
                 let priceless = pick.axes.price().is_some()
-                    && !crate::ui::pine::geometry::pane_has_scale(output, shown);
+                    && !crate::ui::pine::geometry::pane_has_scale(output, view.visible);
                 if !scripts::shows_values(rect) || priceless {
                     return None;
                 }
                 let plot = scripts::pane_plot(layout.plot, rect);
-                let scale = scripts::pane_scale(layout.pane_outputs[index].1, shown, plot);
+                let scale = scripts::pane_scale(layout.pane_outputs[index].1, view.visible, plot);
                 Some(Surface { rect: plot, scale })
             }
             None => layout.main_visible.then(|| Surface {
@@ -128,8 +123,7 @@ impl ChartCard {
         if pick.pane.is_none() {
             paint_pane_hint(painter, layout, &pick);
         }
-        let shown = view.end.saturating_sub(view.start);
-        let Some(surface) = self.pick_surface(layout, view, shown) else {
+        let Some(surface) = self.pick_surface(layout, view) else {
             return;
         };
         for point in &pick.picked {
