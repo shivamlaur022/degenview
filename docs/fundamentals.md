@@ -133,4 +133,7 @@ seasonals, technicals, analyst ratings, bonds and options.
 - Marker shapes, placement, grouping of close events, and hover and click behaviour against
   TradingView (its popovers did not open for the browser used to look). Default visibility (all
   on) and the settings order were seen in TradingView.
-- The markers in a real window and against Alpaca's live answers.
+- In a real window: replay, the offline and bad-key states, markers on intraday bars, and any of it
+  on Windows or Linux. Checked live on macOS (2026-11-30): markers on weekly charts, popovers and
+  their buttons, the Financials pages and the watchlist panel, with Alpaca's dividends and splits
+  (its cash dividends name no currency).
