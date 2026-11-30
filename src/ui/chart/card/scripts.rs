@@ -35,9 +35,18 @@ impl ChartCard {
     }
 
     /// Replaces every instance (restoring a saved chart).
+    /// Replaces the chart's scripts. A script that stays as it was written keeps its run, its
+    /// outputs and its logs: only those that go, or come back with another source, start over.
     pub fn set_pine_instances(&mut self, instances: Vec<PineInstance>) {
+        let stays = |old: &PineInstance| {
+            instances
+                .iter()
+                .any(|new| new.id == old.id && new.source == old.source)
+        };
+        for old in self.instances.iter().filter(|old| !stays(old)) {
+            self.pine.remove(old.id);
+        }
         self.instances = instances;
-        self.pine.reset();
     }
 
     /// Applies a script to the chart, after the ones already there. Returns the new instance's id.
