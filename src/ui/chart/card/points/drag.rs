@@ -126,7 +126,13 @@ impl ChartCard {
         let surface = match pane {
             Some(index) => {
                 let rect = *layout.pane_rects.get(index)?;
-                if !scripts::shows_values(rect) {
+                let shown = view.end.saturating_sub(view.start);
+                if !scripts::shows_values(rect)
+                    || !crate::ui::pine::geometry::pane_has_scale(
+                        layout.pane_outputs[index].1,
+                        shown,
+                    )
+                {
                     return None;
                 }
                 let plot = scripts::pane_plot(layout.plot, rect);

@@ -996,6 +996,27 @@ mod tests {
     }
 
     #[test]
+    fn undoing_a_script_step_keeps_the_runs_of_the_scripts_that_stay() {
+        let ctx = egui::Context::default();
+        let mut workspace = empty_workspace(17);
+        let chart = chart_with_drawings(&mut workspace, "BTCUSDT", &[]);
+        let script =
+            |name: &str| crate::model::pine::command::NewScript::new(None, name, "plot(close)");
+        let kept = workspace
+            .insert_script(chart, script("Kept"))
+            .expect("added");
+        workspace
+            .insert_script(chart, script("Other"))
+            .expect("added");
+        // As the person leaves it after a run: a choice only a run's bookkeeping holds.
+        workspace.charts[0].chart.set_pine_logging(kept, false);
+
+        workspace.undo(&ctx);
+        assert_eq!(workspace.charts[0].chart.pine_instances().len(), 1);
+        assert!(!workspace.charts[0].chart.pine_logging(kept));
+    }
+
+    #[test]
     fn a_script_that_comes_back_has_the_layout_it_was_removed_with() {
         let ctx = egui::Context::default();
         let mut workspace = empty_workspace(15);
