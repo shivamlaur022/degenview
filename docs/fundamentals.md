@@ -68,9 +68,9 @@ The detail card itself, for every market, is laid out like the top of TradingVie
 panel: the row's own logo and the short name, the full name and venue, a stock's industry, the
 price with its change, whether it trades and when it was last updated, and the day's volume against
 its 30-day average. Both volumes come from the same daily candles (`degenview_market_core::market::trend::day_volume`),
-so they compare; the average counts the current day. For US stocks those candles are Alpaca's IEX
-feed, so the figures are a fraction of TradingView's consolidated volume. The sidebar's scroll bars
-are always shown.
+so they compare; the average counts the current day. For US stocks daily candles are Alpaca's
+consolidated (SIP) bars, 15 minutes late on the Basic plan, so the figures are whole-market volume,
+unlike the IEX volume of an intraday chart. The sidebar's scroll bars are always shown.
 
 Under the watchlist's detail card, a US stock (an Alpaca market) is summed up
 (`ui/fundamentals/summary/`): key stats, quarterly diluted EPS, dividends with the payout ratio,

@@ -53,7 +53,10 @@ pub(super) fn show(ui: &mut Ui, company: &CompanyFilings) {
                     let period = filing.period.map_or_else(|| "—".to_owned(), date);
                     table::text_cell(ui, &period, secondary);
                 }
-                3 => table::text_cell(ui, &filing.description, secondary),
+                3 => {
+                    let words = description(&filing.description, &filing.form).unwrap_or("—");
+                    table::text_cell(ui, words, secondary);
+                }
                 _ => {
                     link(ui, document, &filing.document_url(company.cik));
                     ui.add_space(LINK_GAP - ui.spacing().item_spacing.x);
@@ -62,4 +65,15 @@ pub(super) fn show(ui: &mut Ui, company: &CompanyFilings) {
             }
         },
     );
+}
+
+/// A filing's description, when it says more than the Form column: for most reports the SEC's
+/// primary document description is the form's own name ("10-Q", "FORM 8-K").
+pub(super) fn description<'a>(description: &'a str, form: &str) -> Option<&'a str> {
+    let words = description.trim();
+    let named = words
+        .split_at_checked(5)
+        .filter(|(head, _)| head.eq_ignore_ascii_case("form "))
+        .map_or(words, |(_, rest)| rest.trim_start());
+    (!words.is_empty() && !named.eq_ignore_ascii_case(form)).then_some(words)
 }

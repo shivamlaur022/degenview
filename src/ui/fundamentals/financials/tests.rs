@@ -133,3 +133,14 @@ fn the_pages_draw_in_both_themes() {
         }
     }
 }
+
+#[test]
+fn a_filing_description_that_only_names_the_form_is_not_repeated() {
+    use super::filings::description;
+    assert_eq!(description("10-Q", "10-Q"), None);
+    assert_eq!(description("FORM 8-K", "8-K"), None);
+    assert_eq!(description("Form 10-K ", "10-K"), None);
+    assert_eq!(description("", "8-K"), None);
+    assert_eq!(description("ANNUAL REPORT", "10-K"), Some("ANNUAL REPORT"));
+    assert_eq!(description("FORMER AUDITOR", "8-K"), Some("FORMER AUDITOR"));
+}
