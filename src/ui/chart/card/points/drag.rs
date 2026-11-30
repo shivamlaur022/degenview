@@ -130,8 +130,7 @@ impl ChartCard {
                     return None;
                 }
                 let plot = scripts::pane_plot(layout.plot, rect);
-                let shown = view.end.saturating_sub(view.start);
-                let scale = scripts::pane_scale(layout.pane_outputs[index].1, shown, plot);
+                let scale = scripts::pane_scale(layout.pane_outputs[index].1, view.visible, plot);
                 Surface { rect: plot, scale }
             }
             None if declaration.overlay && layout.main_visible => Surface {
@@ -142,8 +141,7 @@ impl ChartCard {
         };
         // On a pane with no values there is no price scale: only the times stand on it.
         let priced = pane.is_none_or(|index| {
-            let shown = view.end.saturating_sub(view.start);
-            crate::ui::pine::geometry::pane_has_scale(layout.pane_outputs[index].1, shown)
+            crate::ui::pine::geometry::pane_has_scale(layout.pane_outputs[index].1, view.visible)
         });
         let points = points
             .into_iter()
