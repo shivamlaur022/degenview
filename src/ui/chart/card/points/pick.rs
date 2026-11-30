@@ -73,7 +73,8 @@ impl ChartCard {
         view: &View,
         shown: usize,
     ) -> Option<Surface> {
-        match self.setup.pick.as_ref()?.pane {
+        let pick = self.setup.pick.as_ref()?;
+        match pick.pane {
             Some(id) => {
                 let index = layout
                     .pane_outputs
@@ -81,9 +82,10 @@ impl ChartCard {
                     .position(|(pane, _)| *pane == id)?;
                 let rect = *layout.pane_rects.get(index)?;
                 let output = layout.pane_outputs[index].1;
-                if !scripts::shows_values(rect)
-                    || !crate::ui::pine::geometry::pane_has_scale(output, shown)
-                {
+                // A time needs no scale; a price is never read off a placeholder one.
+                let priceless = pick.axes.price().is_some()
+                    && !crate::ui::pine::geometry::pane_has_scale(output, shown);
+                if !scripts::shows_values(rect) || priceless {
                     return None;
                 }
                 let plot = scripts::pane_plot(layout.plot, rect);

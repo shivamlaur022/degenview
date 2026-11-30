@@ -367,3 +367,29 @@ fn a_pane_with_nothing_drawn_gives_no_price() {
     );
     assert_eq!(picked(&mut harness), []);
 }
+
+#[test]
+fn a_time_is_picked_on_a_pane_that_has_no_price_scale() {
+    let mut harness = Harness::new(ChartCanvas::default());
+    let source = "//@version=6\nindicator(\"Shade\")\nbgcolor(close > open ? color.green : na)";
+    let asked = harness.card.add_pine_instance(None, "Shade", source);
+    let mut view = asking(Some(asked));
+    view.pick.as_mut().expect("a pick").axes = PointAxes::Time("t".into());
+    harness.card.set_setup_view(view);
+    for _ in 0..200 {
+        harness.draw();
+        if harness.card.pane_ids.len() == 1
+            && !harness.card.pine_busy(asked, std::time::Instant::now())
+        {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(harness.card.pane_ids, [asked]);
+    let plot = harness.card.probe.expect("a plot").plot;
+    click(
+        &mut harness,
+        Pos2::new(plot.center().x, plot.bottom() + 60.0),
+    );
+    assert_eq!(picked(&mut harness).len(), 1);
+}
