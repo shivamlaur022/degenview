@@ -679,7 +679,8 @@ fn arrow_key(ui: &Ui) -> Option<(Direction, Stride)> {
 /// `invalid`.
 fn number_well(ui: &mut Ui, edit_id: Id, text: &mut String, invalid: bool) -> egui::Response {
     let well = ui.painter().add(egui::Shape::Noop);
-    // A long number (a price picked off a chart) widens the well rather than being cut.
+    // A long number (a price picked off a chart) widens the well rather than being cut, as far
+    // as the row has room; past that the field scrolls within it.
     let number = crate::ui::kit::galley(
         ui,
         text,
@@ -688,7 +689,8 @@ fn number_well(ui: &mut Ui, edit_id: Id, text: &mut String, invalid: bool) -> eg
         theme::text_primary(),
         f32::INFINITY,
     );
-    let width = NUMBER_WELL_WIDTH.max(number.size().x.ceil() + 2.0 * NUMBER_WELL_INSET + 2.0);
+    let wanted = NUMBER_WELL_WIDTH.max(number.size().x.ceil() + 2.0 * NUMBER_WELL_INSET + 2.0);
+    let width = wanted.min(ui.available_width().max(NUMBER_WELL_WIDTH));
     let (rect, area) =
         ui.allocate_exact_size(vec2(width, NUMBER_WELL_HEIGHT), egui::Sense::click());
     // The text is inset by hand: egui does not apply a margin to right-aligned text.
@@ -914,6 +916,26 @@ fn time_field(ui: &mut Ui, input: &InputDefinition, ms: i64) -> Option<InputValu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_very_long_number_stays_within_its_row() {
+        use crate::ui::render_tests::Screen;
+        let mut screen = Screen::new(egui::vec2(240.0, 80.0));
+        let mut text = "1234567890".repeat(12);
+        let mut past = 0.0;
+        for _ in 0..3 {
+            screen.run(Vec::new(), |ui| {
+                // As a card lays its control out: from the right, after what is already there.
+                let room = ui.max_rect();
+                ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+                    let response = number_well(ui, Id::new("long"), &mut text, false);
+                    past = (room.left() - response.rect.left())
+                        .max(response.rect.right() - room.right());
+                });
+            });
+        }
+        assert!(past <= 0.5, "{past} past the row");
+    }
 
     #[test]
     fn a_time_field_reads_and_writes_the_charts_time_zone() {

@@ -619,3 +619,15 @@ fn a_time_on_a_pane_with_no_price_scale_is_still_there_to_drag() {
     drag(&mut harness, from, Vec2::new(-5.0 * probe.slot_width, 0.0));
     assert_eq!(harness.card.take_point_moves().len(), 1);
 }
+
+#[test]
+fn the_eraser_and_demonstration_never_drag_a_point() {
+    use crate::model::CursorMode;
+    for mode in CursorMode::ALL {
+        let (mut harness, line, slot) = marked();
+        harness.card.set_cursor_mode(mode);
+        drag(&mut harness, line, Vec2::new(-5.0 * slot, 0.0));
+        let moved = !harness.card.take_point_moves().is_empty();
+        assert_eq!(moved, mode.caps().edits_drawings, "{mode:?}");
+    }
+}

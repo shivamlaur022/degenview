@@ -215,7 +215,8 @@ impl ChartCard {
                 && !replay.selecting
                 && !held
                 && !zooming
-                && drawing.tool == crate::model::Tool::Cursor;
+                && drawing.tool == crate::model::Tool::Cursor
+                && self.cursor.caps().edits_drawings;
             drawing.escape_consumed |= self.handle_markers(
                 ui,
                 response,

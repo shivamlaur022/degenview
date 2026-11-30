@@ -265,8 +265,11 @@ pub fn show(
     ui.spacing_mut().item_spacing.x = SPACING;
 
     if !items.is_empty() {
-        // Keep room for one chip's hover controls.
-        let budget = ui.available_width() - CONTROLS_RESERVE;
+        // Two chips can be open at once, the hovered one and one held open by its settings or by
+        // the keyboard: room for both is kept whether or not they are, so opening one never
+        // refolds the strip or pushes it past its room. A lone chip needs one.
+        let open_at_once = items.len().min(2) as f32;
+        let budget = ui.available_width() - open_at_once * CONTROLS_RESERVE;
         let inline = items.len().min(VISIBLE_CHIP_LIMIT);
         let pill_width = |label: &str| {
             ui.painter()
@@ -1384,6 +1387,54 @@ mod tests {
             second(&frame(&mut screen, &card, Vec::new())).x > rest.x
         });
         assert!(opened, "Tab onto the first chip shows its controls");
+    }
+
+    #[test]
+    fn a_chip_under_the_keyboard_and_one_under_the_pointer_both_fit() {
+        use crate::ui::render_tests::Screen;
+        let config = IndicatorConfig::default();
+        for width in (120..420).step_by(4) {
+            let width = width as f32;
+            let mut card = ChartCard::default();
+            card.add_pine_instance(None, "Trend", "plot(close)");
+            card.add_pine_instance(None, "Squeeze Momentum", "plot(close)");
+            let mut screen = Screen::new(egui::vec2(width, 120.0));
+            let frame = |screen: &mut Screen, events: Vec<egui::Event>| {
+                let mut past = 0.0;
+                let output = screen.run(events, |ui| {
+                    let room = ui.max_rect().right();
+                    let strip = ui.horizontal(|ui| {
+                        show(ui, &card, &config, 1);
+                    });
+                    past = strip.response.rect.right() - room;
+                });
+                (output, past)
+            };
+            frame(&mut screen, Vec::new());
+            let (last, _) = frame(&mut screen, Vec::new());
+            let Some(other) = text_pos(&last, "Trend") else {
+                continue;
+            };
+            // Tab onto the leftmost chip's name, then the pointer onto the other chip.
+            let tab = egui::Event::Key {
+                key: egui::Key::Tab,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            };
+            for _ in 0..2 {
+                frame(&mut screen, vec![tab.clone()]);
+                frame(&mut screen, Vec::new());
+            }
+            let other = text_pos(&frame(&mut screen, Vec::new()).0, "Trend").unwrap_or(other);
+            frame(&mut screen, vec![egui::Event::PointerMoved(other)]);
+            let mut past = 0.0;
+            for _ in 0..20 {
+                past = frame(&mut screen, Vec::new()).1;
+            }
+            assert!(past <= 0.5, "{width}: {past} past its room");
+        }
     }
 
     #[test]
