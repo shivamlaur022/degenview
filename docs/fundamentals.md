@@ -101,7 +101,8 @@ seasonals, technicals, analyst ratings, bonds and options.
   (`adjustment=all`); showing a split or dividend changes no data.
 - **Dates are New York calendar dates.** A candle's date is its stamp's UTC date
   (`session::bar_day`): a folded bar opens at UTC midnight, which read as an instant is the
-  evening before. "Upcoming" is measured from today, a replay's from the close of its newest bar.
+  evening before. "Upcoming" is measured from today, a replay's from when its newest bar stopped
+  trading (`session::traded_until`, not the bar's `close_time`).
   A bar of a day or less takes the first bar trading on or after the date; a longer bar takes the
   one whose period holds it. Past the newest bar, the slot comes from
   `degenview_market_core::market::bucket::Calendar` (weekends skipped, holidays not known).
@@ -112,7 +113,7 @@ seasonals, technicals, analyst ratings, bonds and options.
   there are no analyst estimates, so no surprise to colour it by, and there are no upcoming dates.
   Before/after market is read from the SEC's acceptance time. On bars shorter than a day, a
   release after the close marks the next session; a replay shows a release only once its newest
-  bar closed after it.
+  bar's last session closed after it.
 - Price-based chart types place a marker on the constructed bar its candle went into.
 - The cache is the crate's own SQLite file under the cache folder (`disk::Kind::Fundamentals`),
   never the app's store, never synced. Settings ▸ Storage counts and clears it. While the service

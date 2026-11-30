@@ -68,3 +68,20 @@ fn a_bar_stamped_at_either_midnight_or_in_its_session_keeps_its_date() {
     }
     assert_eq!(local_day(april * DAY_MS), april - 1);
 }
+
+#[test]
+fn a_bar_stops_trading_with_its_last_session_whatever_its_stamp_says() {
+    let day = |month, date| days_from_civil(2026, month, date);
+    // Friday 6 March 2026: a daily bar stamped at New York midnight ends at the next one.
+    let friday = day(3, 6);
+    let daily_end = (friday + 1) * DAY_MS + 5 * HOUR_MS - 1;
+    assert_eq!(traded_until(daily_end), close_ms(friday));
+    // The week of the 2nd, stamped 05:00 UTC, ends 04:59 UTC on Monday the 9th: past New York
+    // midnight, as the clocks went forward in between.
+    let weekly_end = day(3, 9) * DAY_MS + 5 * HOUR_MS - 1;
+    assert_eq!(local_day(weekly_end), day(3, 9));
+    assert_eq!(traded_until(weekly_end), close_ms(friday));
+    // Within a session, the bar's own end.
+    let noon = open_ms(friday) + 2 * HOUR_MS;
+    assert_eq!(traded_until(noon), noon);
+}

@@ -403,9 +403,10 @@ fn results_are_marked_and_their_popover_names_the_report() {
 fn a_replay_does_not_know_a_release_made_after_its_newest_bar_closed() {
     let (mut harness, _) = stock(ChartCanvas::default());
     let mut candles = harness.candles.clone();
-    // A bar closes at 16:00 New York, before the 16:30 release of its day.
+    // As Alpaca gives a daily bar: from New York midnight to the next, past the 16:30 release
+    // of its day.
     for candle in &mut candles {
-        candle.close_time = candle.open_time + 16 * 3_600_000;
+        candle.close_time = candle.open_time + DAY_MS - 1;
     }
     let company = Arc::new(company(&candles[280]));
     harness.candles = candles.clone();

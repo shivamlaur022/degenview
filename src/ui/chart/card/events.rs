@@ -13,6 +13,7 @@ use crate::ui::kit::popover;
 use crate::ui::{accessibility, kit, theme};
 use degenview_fundamentals::{CompanyFilings, CorporateActions, Day};
 use degenview_market_core::market::bucket::Calendar;
+use degenview_market_core::market::session;
 use eframe::egui::{self, Id, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Vec2, pos2};
 use std::sync::Arc;
 
@@ -127,11 +128,12 @@ impl ChartCard {
             .collect()
     }
 
-    /// The moment a replay has reached: the close of the newest bar it shows. `None` when live.
+    /// The moment a replay has reached: when the newest bar it shows stopped trading, so that a
+    /// release after that session's close is not yet known. `None` when live.
     fn replay_clock(&self, data: &FrameData) -> Option<i64> {
         self.series_cutoff
             .and_then(|_| data.candles.last())
-            .map(|candle| candle.close_time)
+            .map(|candle| session::traded_until(candle.close_time))
     }
 
     /// The New York date the chart stands at, a replay's own: events after it are still to come.
