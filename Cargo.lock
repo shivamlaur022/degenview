@@ -1233,6 +1233,8 @@ dependencies = [
 [[package]]
 name = "degenview-fundamentals"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5fe2c18edf3031de99554eeb7183a3bcbde4f54f0c2f74396a736d1e59aadab7"
 dependencies = [
  "rusqlite",
  "serde",
