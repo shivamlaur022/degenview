@@ -65,11 +65,7 @@ impl Model {
             behind: facts
                 .zip(company)
                 .and_then(|(facts, company)| message::behind(facts, company)),
-            stats: company
-                .zip(facts)
-                .map_or_else(Vec::new, |(company, facts)| {
-                    stats(input, company, facts, actions)
-                }),
+            stats: company.map_or_else(Vec::new, |company| stats(input, company, facts, actions)),
             earnings: facts.map_or_else(Chart::default, earnings),
             dividends: actions.map(|actions| dividends(input, actions, facts)),
             statement: facts.map_or_else(Chart::default, |facts| {
@@ -83,12 +79,25 @@ fn reported(value: Option<String>) -> Result<String, &'static str> {
     value.ok_or_else(|| labels::unavailable(Unavailable::NotReported))
 }
 
+/// The newest release's date, from the filings alone, then what needs the figures.
 fn stats(
     input: &Input,
     company: &CompanyFilings,
-    facts: &CompanyFacts,
+    facts: Option<&CompanyFacts>,
     actions: Option<&CorporateActions>,
 ) -> Vec<Stat> {
+    let results = company.results().first().map(|release| Stat {
+        // A filing is never called an announcement.
+        name: if release.announcement.is_some() {
+            tr!("Last earnings report")
+        } else {
+            tr!("Results filed")
+        },
+        value: Ok(date(new_york(release.public_ms()).0)),
+    });
+    let Some(facts) = facts else {
+        return results.into_iter().collect();
+    };
     let values = valuation(&ValuationInput {
         facts,
         filings: company,
@@ -117,15 +126,6 @@ fn stats(
                 .map(|latest| figures::metric(metric, latest.value())),
         ),
     };
-    let results = company.results().first().map(|release| Stat {
-        // A filing is never called an announcement.
-        name: if release.announcement.is_some() {
-            tr!("Last earnings report")
-        } else {
-            tr!("Results filed")
-        },
-        value: Ok(date(new_york(release.public_ms()).0)),
-    });
     results
         .into_iter()
         .chain([

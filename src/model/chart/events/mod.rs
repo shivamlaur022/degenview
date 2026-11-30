@@ -136,19 +136,19 @@ pub fn marked_day(event: &EventRef, calendar: Calendar) -> Day {
 pub fn bar_of(day: Day, candles: &[Kline], calendar: Calendar, future: bool) -> Option<usize> {
     let day = i64::from(day.epoch_days());
     let last = candles.last()?;
-    let local = |candle: &Kline| session::local_day(candle.open_time);
+    let dated = |candle: &Kline| session::bar_day(candle.open_time);
     if calendar.timeframe.nominal_ms() > DAY_MS {
-        let after = candles.partition_point(|candle| local(candle) <= day);
+        let after = candles.partition_point(|candle| dated(candle) <= day);
         if after == 0 {
             return None;
         }
-        let ends = session::local_day(calendar.after(last.open_time, 1.0));
+        let ends = session::bar_day(calendar.after(last.open_time, 1.0));
         if after < candles.len() || day < ends {
             return Some(after - 1);
         }
     } else {
-        let at = candles.partition_point(|candle| local(candle) < day);
-        if at == 0 && local(&candles[0]) > day {
+        let at = candles.partition_point(|candle| dated(candle) < day);
+        if at == 0 && dated(&candles[0]) > day {
             return None;
         }
         if at < candles.len() {

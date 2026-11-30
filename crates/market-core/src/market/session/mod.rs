@@ -42,6 +42,14 @@ pub fn local_day(t_ms: i64) -> i64 {
     (t_ms + eastern_offset_ms(t_ms)).div_euclid(DAY_MS)
 }
 
+/// The trading date (days since the epoch) of the bar stamped `open_time`. A US stock's bar is
+/// stamped at New York midnight (Alpaca's day, week and month), at UTC midnight (a length folded
+/// from them, like `3M`) or inside its session, and all three fall on the bar's date in UTC. Not
+/// [`local_day`]: a UTC midnight is still the evening before in New York.
+pub fn bar_day(open_time: i64) -> i64 {
+    open_time.div_euclid(DAY_MS)
+}
+
 /// Whether the New York day `day` is a weekday. 1970-01-01 was a Thursday.
 pub fn is_weekday(day: i64) -> bool {
     (day + 3).rem_euclid(7) < 5

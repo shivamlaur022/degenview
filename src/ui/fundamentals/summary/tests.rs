@@ -212,3 +212,22 @@ fn the_summary_draws_in_both_themes() {
         }
     }
 }
+
+#[test]
+fn the_last_release_shows_though_the_figures_could_not_be_loaded() {
+    let mut snapshot = snapshot();
+    snapshot.facts.data = None;
+    snapshot.facts.loading = false;
+    snapshot.facts.error = Some(Error::Cache("full".into()));
+    let (output, _) = draw(
+        &mut screen(),
+        &mut SummaryState::default(),
+        &snapshot,
+        vec![],
+    );
+    let words = Screen::words(&output);
+    for expected in ["Last earnings report", "Jan 29, 2026"] {
+        assert!(words.iter().any(|word| word == expected), "{expected}");
+    }
+    assert!(!words.iter().any(|word| word == "Market capitalization"));
+}

@@ -58,3 +58,13 @@ fn the_new_york_day_is_not_the_utc_day() {
         days_from_civil(2026, 11, 25)
     );
 }
+
+#[test]
+fn a_bar_stamped_at_either_midnight_or_in_its_session_keeps_its_date() {
+    let april = days_from_civil(2026, 4, 1);
+    // Folded (UTC midnight), Alpaca's own (New York midnight), and the session's open.
+    for stamp in [april * DAY_MS, april * DAY_MS + 4 * HOUR_MS, open_ms(april)] {
+        assert_eq!(bar_day(stamp), april);
+    }
+    assert_eq!(local_day(april * DAY_MS), april - 1);
+}

@@ -15,7 +15,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{self, TabItem, size};
 use crate::ui::theme;
 use degenview_fundamentals::{
-    CompanyFacts, CompanyFilings, Day, Industry, MetricId, PeriodKind, Snapshot, Statement,
+    CompanyFacts, CompanyFilings, Day, Industry, MetricId, PeriodKind, Slot, Snapshot, Statement,
     StatementTable,
 };
 use eframe::egui::{Align, Id, Layout, Ui};
@@ -220,7 +220,17 @@ pub fn show(ui: &mut Ui, state: &mut FinancialsState, input: &Input) {
         filings::show(ui, &company);
         return;
     }
-    let Some(facts) = snapshot.facts.data.as_ref().map(|d| d.value.clone()) else {
+    let facts = snapshot.facts.data.as_ref().map(|d| d.value.clone());
+    // Releases are the filings' own: without the figures their dates and documents still show.
+    if state.page == Page::Earnings {
+        if facts.is_none() {
+            caption(ui, &waiting_words(&snapshot.facts));
+            ui.add_space(8.0);
+        }
+        earnings::show(ui, &company, facts.as_deref());
+        return;
+    }
+    let Some(facts) = facts else {
         waiting(ui, snapshot.facts.loading, snapshot.facts.error.as_ref());
         return;
     };
@@ -230,7 +240,6 @@ pub fn show(ui: &mut Ui, state: &mut FinancialsState, input: &Input) {
         .map_or_else(Industry::default, |(code, _)| Industry::from_sic(code));
     match state.page {
         Page::Overview => overview::show(ui, input, &company, &facts, industry),
-        Page::Earnings => earnings::show(ui, &company, &facts),
         Page::Statistics => statement(ui, state, &facts, Statement::Ratios, industry),
         _ => {
             let options: Vec<(usize, &str)> = STATEMENTS
@@ -312,6 +321,14 @@ fn statement(
     grid::chart(ui, table, kind, *chosen);
     ui.add_space(8.0);
     grid::grid(ui, table, kind, chosen, folded, scroll_to_newest);
+}
+
+/// What a table that shows without `slot` says about it.
+fn waiting_words<T>(slot: &Slot<T>) -> String {
+    match &slot.error {
+        Some(error) if !slot.loading => message::error(error),
+        _ => tr!("Loading filings…").to_owned(),
+    }
 }
 
 fn caption(ui: &mut Ui, words: &str) {

@@ -11,9 +11,25 @@ use degenview_market_core::InstrumentId;
 use degenview_market_core::lock::lock;
 use eframe::egui;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 /// The quote-demand owner of this window, clear of the tabs', sidebars' and alerts'.
 const QUOTE_OWNER: u64 = 1 << 59;
+
+/// How often the open window draws, as a workspace does. Nothing else wakes it for a quote (the
+/// coordinator asks the root window), and its quote lease lapses unless it keeps drawing.
+const FRAME_EVERY: Duration = Duration::from_millis(250);
+
+/// Asks for `instrument`'s quote while the window draws, and for its next frame.
+fn follow_quote(
+    ctx: &egui::Context,
+    coordinator: &WatchlistQuoteCoordinator,
+    instrument: &InstrumentId,
+) {
+    // Leased: the demand lapses by itself once the window stops drawing.
+    coordinator.set_sidebar_demand(QUOTE_OWNER, vec![instrument.clone()], true);
+    ctx.request_repaint_after(FRAME_EVERY);
+}
 
 /// Where the window gets what it shows.
 #[derive(Clone)]
@@ -95,10 +111,7 @@ impl FinancialsWindow {
             &[Part::Actions, Part::Filings, Part::Facts],
             Priority::Interactive,
         );
-        // Leased: the demand lapses by itself once the window stops drawing.
-        sources
-            .coordinator
-            .set_sidebar_demand(QUOTE_OWNER, vec![instrument.clone()], true);
+        follow_quote(ui.ctx(), &sources.coordinator, instrument);
         let price = sources
             .quotes
             .get(instrument)
@@ -123,3 +136,6 @@ impl FinancialsWindow {
             });
     }
 }
+
+#[cfg(test)]
+mod tests;

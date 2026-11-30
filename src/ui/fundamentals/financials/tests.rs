@@ -9,10 +9,17 @@ fn day(text: &str) -> Day {
 }
 
 fn draw(screen: &mut Screen, state: &mut FinancialsState) -> egui::FullOutput {
-    let snapshot = snapshot();
+    draw_of(screen, state, &snapshot())
+}
+
+fn draw_of(
+    screen: &mut Screen,
+    state: &mut FinancialsState,
+    snapshot: &degenview_fundamentals::Snapshot,
+) -> egui::FullOutput {
     let input = Input {
         symbol: "AAPL",
-        snapshot: &snapshot,
+        snapshot,
         price: Some((232.5, "USD")),
         today: day("2026-02-02"),
     };
@@ -143,4 +150,26 @@ fn a_filing_description_that_only_names_the_form_is_not_repeated() {
     assert_eq!(description("", "8-K"), None);
     assert_eq!(description("ANNUAL REPORT", "10-K"), Some("ANNUAL REPORT"));
     assert_eq!(description("FORMER AUDITOR", "8-K"), Some("FORMER AUDITOR"));
+}
+
+#[test]
+fn earnings_releases_show_though_the_figures_could_not_be_loaded() {
+    let mut snapshot = snapshot();
+    snapshot.facts.data = None;
+    snapshot.facts.loading = false;
+    snapshot.facts.error = Some(degenview_fundamentals::Error::Cache("full".into()));
+    let mut screen = Screen::new(vec2(920.0, 700.0));
+    let mut state = FinancialsState {
+        page: Page::Earnings,
+        ..FinancialsState::default()
+    };
+    let words = Screen::words(&draw_of(&mut screen, &mut state, &snapshot));
+    for expected in [
+        "Jan 29, 2026",
+        "Announcement",
+        "10-K",
+        "Could not use the local cache: full",
+    ] {
+        assert!(words.iter().any(|word| word == expected), "{expected}");
+    }
 }

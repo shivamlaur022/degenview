@@ -29,14 +29,14 @@ pub struct Known<'a> {
     pub results: &'a [ResultsRelease],
 }
 
-/// The body for a marker's `events`. `newest_bar` is the New York date of the chart's last bar:
-/// an event after it is still to come. Only a `pinned` popover can be clicked, so only it offers
+/// The body for a marker's `events`. `today` is the New York date the chart stands at (a replay's
+/// own): an event after it is still to come. Only a `pinned` popover can be clicked, so only it offers
 /// links and the buttons into the Financials window. Returns the place there one asked for.
 pub fn body(
     ui: &mut Ui,
     known: &Known,
     events: &[EventRef],
-    newest_bar: Day,
+    today: Day,
     pinned: bool,
 ) -> Option<Place> {
     for (at, event) in events.iter().rev().take(MAX_SHOWN).enumerate() {
@@ -45,7 +45,7 @@ pub fn body(
             kit::divider(ui);
             ui.add_space(8.0);
         }
-        let upcoming = event.day > newest_bar;
+        let upcoming = event.day > today;
         match event.kind {
             EventKind::Earnings => {
                 if let Some(release) = known.results.get(event.index) {

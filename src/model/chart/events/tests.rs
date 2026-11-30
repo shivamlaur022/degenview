@@ -205,3 +205,22 @@ fn a_release_after_the_close_marks_the_next_session_only_on_bars_shorter_than_a_
         );
     }
 }
+
+/// A folded length opens its bars at UTC midnight, which is the evening before in New York.
+#[test]
+fn a_quarter_end_event_stays_in_its_quarter_on_folded_bars() {
+    let bar = |month| {
+        let open_time = days_from_civil(2026, month, 1) * DAY_MS;
+        Kline {
+            open_time,
+            ..candle((2026, month, 1), 0)
+        }
+    };
+    let bars = [bar(1), bar(4)];
+    let quarters = calendar(Timeframe::MONTH_3);
+    assert_eq!(bar_of(day("2026-03-31"), &bars, quarters, true), Some(0));
+    assert_eq!(bar_of(day("2026-04-01"), &bars, quarters, true), Some(1));
+    // The same on the date the newest bar's period ends, and the day after.
+    assert_eq!(bar_of(day("2026-06-30"), &bars, quarters, true), Some(1));
+    assert_eq!(bar_of(day("2026-07-01"), &bars, quarters, true), Some(2));
+}

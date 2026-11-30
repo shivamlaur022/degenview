@@ -9,11 +9,12 @@
 //! images/<aa>/<sha256>     one file per icon URL
 //! lookups/<namespace>.json persisted keyed lookups (`cache::lookup`)
 //! fx/<name>.json           FX and BTC history (`service::fx`)
+//! fundamentals/            the fundamentals service's database, which it deletes itself
 //! ```
 //!
 //! File names are always generated (a hash or a constant), never taken from a URL or a ticker, so
 //! nothing a provider returns can name a path. Writes are atomic (temporary file + rename).
-//! Clearing removes only the three directories above, so pointing `DEGENVIEW_CACHE_DIR` at a
+//! Clearing removes only the four directories above, so pointing `DEGENVIEW_CACHE_DIR` at a
 //! shared folder can never delete anything else.
 
 use std::fs;
@@ -291,8 +292,9 @@ impl DiskCache {
     }
 
     /// Removes every cached file and invalidates in-flight writes. Only the cache's own
-    /// directories are touched.
-    pub fn clear(&self) -> ClearOutcome {
+    /// directories are touched. The folder of `owned` is left: its owner holds files in it open,
+    /// may create them again at any moment, and so is the only one that may delete them.
+    pub fn clear(&self, owned: Option<Kind>) -> ClearOutcome {
         let Some(root) = &self.root else {
             return ClearOutcome::default();
         };
@@ -300,7 +302,7 @@ impl DiskCache {
             return ClearOutcome::default();
         };
         let mut outcome = ClearOutcome::default();
-        for kind in Kind::ALL {
+        for kind in Kind::ALL.into_iter().filter(|&kind| Some(kind) != owned) {
             let directory = root.join(kind.directory());
             // `symlink_metadata`: a link planted at one of our paths is removed, never followed.
             let Ok(metadata) = fs::symlink_metadata(&directory) else {
@@ -501,7 +503,7 @@ mod tests {
         assert!(!cache.write(Kind::Images, "abcd", b"x", cache.generation()));
         assert!(cache.read(Kind::Images, "abcd").is_none());
         assert_eq!(cache.stats(), CacheStats::default());
-        assert_eq!(cache.clear(), ClearOutcome::default());
+        assert_eq!(cache.clear(None), ClearOutcome::default());
         // Tests never see the real cache.
         assert!(!global().is_enabled());
     }
@@ -606,7 +608,7 @@ mod tests {
         // Something that is not ours must survive.
         fs::write(temp.path().join("notes.txt"), b"keep").unwrap();
 
-        let outcome = cache.clear();
+        let outcome = cache.clear(None);
         assert_eq!(
             outcome,
             ClearOutcome {
@@ -624,7 +626,26 @@ mod tests {
         // …but a fresh one can.
         assert!(cache.write(Kind::Images, "aa11", b"new", cache.generation()));
         // Clearing an empty or never-created cache is fine.
-        cache.clear();
-        assert_eq!(cache.clear(), ClearOutcome::default());
+        cache.clear(None);
+        assert_eq!(cache.clear(None), ClearOutcome::default());
+    }
+
+    /// The service that holds a database open may reopen it between its own delete and the
+    /// sweep, which must not unlink it again.
+    #[test]
+    fn clearing_leaves_a_folder_its_owner_deletes_itself() {
+        let temp = TempCache::new();
+        let cache = &temp.cache;
+        cache.write(Kind::Lookups, "icon_url.json", &[0; 10], cache.generation());
+        let owned = temp.path().join("fundamentals");
+        fs::create_dir_all(&owned).unwrap();
+        fs::write(owned.join("fundamentals.sqlite"), [0; 7]).unwrap();
+
+        let outcome = cache.clear(Some(Kind::Fundamentals));
+        assert_eq!(outcome.freed_bytes, 10);
+        assert!(owned.join("fundamentals.sqlite").exists());
+        // With no owner the folder goes with the rest.
+        assert_eq!(cache.clear(None).freed_bytes, 7);
+        assert!(!owned.exists());
     }
 }

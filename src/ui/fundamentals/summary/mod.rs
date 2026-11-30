@@ -123,11 +123,12 @@ pub fn show(ui: &mut Ui, state: &mut SummaryState, input: &Input) -> Option<Aske
             if let Some(behind) = &model.behind {
                 caption(ui, behind);
             }
-            if !unset && model.stats.is_empty() {
-                waiting(ui, &snapshot.facts, &snapshot.filings);
-            }
             for stat in &model.stats {
                 row(ui, stat);
+            }
+            // The release date comes from the filings alone; the rest waits for the figures.
+            if !unset && (snapshot.filings.data.is_none() || snapshot.facts.data.is_none()) {
+                waiting(ui, &snapshot.facts, &snapshot.filings);
             }
 
             if !model.earnings.labels.is_empty() {

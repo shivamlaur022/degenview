@@ -73,10 +73,8 @@ pub fn keys_changed() {
     }
 }
 
-/// Deletes the service's cache and forgets what it holds. A service never started has neither.
-/// Returns whether anything could not be deleted.
-pub fn clear() -> bool {
-    RUNNING
-        .get()
-        .is_some_and(|service| service.clear().is_err())
+/// Has the running service delete its cache and forget what it holds, and says whether anything
+/// could not be deleted. `None` while none was started: nobody holds the folder then.
+pub fn clear() -> Option<bool> {
+    RUNNING.get().map(|service| service.clear().is_err())
 }

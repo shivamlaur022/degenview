@@ -43,7 +43,8 @@ its page) or the watchlist summary's buttons.
 Statements and statistics are the same grid: a chart of the chosen row over sticky names and
 period headings; parts fold under their row; hovering a figure shows its concept, filing and
 whether it was derived or restated. The last price is the Alpaca quote, leased while the window
-draws. A figure that cannot be given soundly shows why (`labels::unavailable`).
+draws; the open window draws four times a second, since a quote wakes only the root and tab
+windows. A figure that cannot be given soundly shows why (`labels::unavailable`).
 
 What the figures are is the crate's: which metrics and periods exist (`MetricId`,
 `Statement::rows` by industry), a statement's table with its change from a year before
@@ -52,6 +53,9 @@ latest figures (`CompanyFacts::latest`: twelve months or a year, never one quart
 a release reported (`by_period_end`) and the dividend totals
 (`CorporateActions::dividend_summary`). Only periods with figures are offered. A figure not
 reported is a dash, never zero.
+
+The releases are the filings' own: the Earnings page and the watchlist panel's last report show
+them when the figures could not be loaded.
 
 ## Figures behind the filings
 
@@ -95,9 +99,12 @@ seasonals, technicals, analyst ratings, bonds and options.
   source's symbol to a company.
 - **Markers never touch prices or the scale.** Candles are already adjusted
   (`adjustment=all`); showing a split or dividend changes no data.
-- **Dates are New York calendar dates.** A bar of a day or less takes the first bar trading on or
-  after the date; a longer bar takes the one whose period holds it. Past the newest bar, the slot
-  comes from `degenview_market_core::market::bucket::Calendar` (weekends skipped, holidays not known).
+- **Dates are New York calendar dates.** A candle's date is its stamp's UTC date
+  (`session::bar_day`): a folded bar opens at UTC midnight, which read as an instant is the
+  evening before. "Upcoming" is measured from today, a replay's from the close of its newest bar.
+  A bar of a day or less takes the first bar trading on or after the date; a longer bar takes the
+  one whose period holds it. Past the newest bar, the slot comes from
+  `degenview_market_core::market::bucket::Calendar` (weekends skipped, holidays not known).
 - **A replay shows nothing past its newest bar**: Alpaca states no announcement date, so an
   upcoming action cannot be shown as known then.
 - **Earnings**: an `E` is dated by the 8-K item 2.02 that announced the results, else by the
@@ -108,7 +115,9 @@ seasonals, technicals, analyst ratings, bonds and options.
   bar closed after it.
 - Price-based chart types place a marker on the constructed bar its candle went into.
 - The cache is the crate's own SQLite file under the cache folder (`disk::Kind::Fundamentals`),
-  never the app's store, never synced. Settings ▸ Storage counts and clears it.
+  never the app's store, never synced. Settings ▸ Storage counts and clears it. While the service
+  runs it alone deletes that folder (`DiskCache::clear`): a chart on screen reopens the
+  database as soon as it is cleared.
 
 ## Pointer
 

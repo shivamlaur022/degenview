@@ -175,7 +175,7 @@ impl Overlays for LiveOverlays<'_> {
                 plot,
                 markers,
                 &self.card.known_events(data.symbol),
-                events::newest_bar(data),
+                self.card.today(data),
                 self.card.event_pin,
                 !self.replay.selecting
                     && !self

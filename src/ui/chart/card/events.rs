@@ -5,6 +5,7 @@
 use super::ChartCard;
 use super::frame::FrameData;
 use super::view::View;
+use crate::clock::now_ms;
 use crate::model::chart::events::{self, EventKind, Marker, MarkerKey};
 use crate::ui::fundamentals::event_popover;
 use crate::ui::fundamentals::financials::Place;
@@ -12,7 +13,6 @@ use crate::ui::kit::popover;
 use crate::ui::{accessibility, kit, theme};
 use degenview_fundamentals::{CompanyFilings, CorporateActions, Day};
 use degenview_market_core::market::bucket::Calendar;
-use degenview_market_core::market::session;
 use eframe::egui::{self, Id, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Vec2, pos2};
 use std::sync::Arc;
 
@@ -89,10 +89,7 @@ impl ChartCard {
         // no time slots to put it in.
         let future = self.series_cutoff.is_none() && data.constructed.is_none();
         // A replay knows a release only once the bar it is at has closed after it.
-        let known_ms = self
-            .series_cutoff
-            .and_then(|_| data.candles.last())
-            .map(|candle| candle.close_time);
+        let known_ms = self.replay_clock(data);
         let positioned = events::events(
             self.actions.as_deref(),
             &self.results,
@@ -128,6 +125,19 @@ impl ChartCard {
                 }
             })
             .collect()
+    }
+
+    /// The moment a replay has reached: the close of the newest bar it shows. `None` when live.
+    fn replay_clock(&self, data: &FrameData) -> Option<i64> {
+        self.series_cutoff
+            .and_then(|_| data.candles.last())
+            .map(|candle| candle.close_time)
+    }
+
+    /// The New York date the chart stands at, a replay's own: events after it are still to come.
+    /// Not the newest candle's date, which is days behind on a weekly or longer chart.
+    pub(super) fn today(&self, data: &FrameData) -> Day {
+        events::new_york(self.replay_clock(data).unwrap_or_else(now_ms)).0
     }
 
     pub(super) fn paint_event_markers(
@@ -208,7 +218,7 @@ pub(super) fn pointer(
     plot: Rect,
     markers: &[Placed],
     known: &event_popover::Known,
-    newest_bar: Day,
+    today: Day,
     pinned: Option<MarkerKey>,
     enabled: bool,
 ) -> PointerOutcome {
@@ -262,7 +272,7 @@ pub(super) fn pointer(
     let pinned = open.is_some();
     let mut more = None;
     let body = |ui: &mut egui::Ui| {
-        more = event_popover::body(ui, known, &shown.marker.events, newest_bar, pinned);
+        more = event_popover::body(ui, known, &shown.marker.events, today, pinned);
     };
     if open.is_none() {
         popover::preview(
@@ -298,10 +308,4 @@ fn name(kind: EventKind) -> &'static str {
         EventKind::Dividend => crate::i18n::tr!("Dividend"),
         EventKind::Split => crate::i18n::tr!("Split"),
     }
-}
-
-/// The New York date of the newest candle: events after it are still to come.
-pub(super) fn newest_bar(data: &FrameData) -> Day {
-    let at = data.candles.last().map_or(0, |candle| candle.open_time);
-    Day::from_epoch_days(session::local_day(at) as i32)
 }

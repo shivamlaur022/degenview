@@ -15,12 +15,15 @@ use std::collections::HashMap;
 const CHART_HEIGHT: f32 = 150.0;
 const CHART_QUARTERS: usize = 12;
 
-pub(super) fn show(ui: &mut Ui, company: &CompanyFilings, facts: &CompanyFacts) {
+/// Without `facts` the releases are listed with no figures.
+pub(super) fn show(ui: &mut Ui, company: &CompanyFilings, facts: Option<&CompanyFacts>) {
     let releases = company.results();
-    let eps = facts.by_period_end(MetricId::EpsDiluted);
-    let revenue = facts.by_period_end(MetricId::Revenue);
+    let by_end = |metric| facts.map(|facts| facts.by_period_end(metric));
+    let eps = by_end(MetricId::EpsDiluted).unwrap_or_default();
+    let revenue = by_end(MetricId::Revenue).unwrap_or_default();
 
-    let quarters = facts.series(MetricId::EpsDiluted, PeriodKind::Quarter);
+    let quarters = facts.map(|facts| facts.series(MetricId::EpsDiluted, PeriodKind::Quarter));
+    let quarters = quarters.as_deref().unwrap_or_default();
     let recent = &quarters[quarters.len().saturating_sub(CHART_QUARTERS)..];
     if !recent.is_empty() {
         ui.label(kit::text(

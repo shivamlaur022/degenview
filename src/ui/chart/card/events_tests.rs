@@ -467,3 +467,18 @@ fn a_pinned_popover_leads_to_its_page_of_the_financials() {
         Some(Place::page(Page::Earnings))
     );
 }
+
+/// The bars of this chart end long before today, as a weekly or longer chart's newest bar opens
+/// before the events of its own period: a date past the newest bar is not thereby still to come.
+#[test]
+fn an_event_after_the_newest_bar_but_before_today_is_not_upcoming() {
+    let (mut harness, actions) = stock(ChartCanvas::default());
+    harness
+        .card
+        .set_corporate_events(Some(Arc::new(actions)), None);
+    let (drawn, _) = shapes_of(&mut harness);
+    harness.pointer = Some(letters(&drawn, "D")[1]);
+    let shown = frames(&mut harness, 3);
+    assert!(says(&shown, "Dividend"));
+    assert!(!says(&shown, "Upcoming"));
+}
