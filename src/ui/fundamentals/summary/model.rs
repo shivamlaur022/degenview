@@ -64,8 +64,7 @@ impl Model {
         Self {
             behind: facts
                 .zip(company)
-                .and_then(|(facts, company)| facts.missing_report(company))
-                .map(message::behind),
+                .and_then(|(facts, company)| message::behind(facts, company)),
             stats: company
                 .zip(facts)
                 .map_or_else(Vec::new, |(company, facts)| {

@@ -21864,3 +21864,7 @@ msgstr "Configurar SEC EDGAR"
 #: src/ui/fundamentals/message.rs
 msgid "The SEC's figures do not include the {form} filed {date} yet."
 msgstr "Las cifras de la SEC aún no incluyen el {form} presentado el {date}."
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC's figures reach {reached}. The {form} filed {date} is not in them yet."
+msgstr "Las cifras de la SEC llegan hasta el {reached}. Aún no incluyen el {form} presentado el {date}."

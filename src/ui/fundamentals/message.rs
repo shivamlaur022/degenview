@@ -2,15 +2,26 @@
 
 use crate::i18n::tr;
 use crate::ui::fundamentals::date;
-use degenview_fundamentals::{Error, Filing, NoCompany};
+use degenview_fundamentals::{CompanyFacts, CompanyFilings, Error, NoCompany};
 
-/// That the figures shown stop short of the company's newest report.
-pub fn behind(report: &Filing) -> String {
-    tr!(
-        "The SEC's figures do not include the {form} filed {date} yet.",
-        form = report.form,
-        date = date(report.filed)
-    )
+/// That the figures shown stop short of the company's newest report: how far they reach, when
+/// any period is known, and which report they lack.
+pub fn behind(facts: &CompanyFacts, filings: &CompanyFilings) -> Option<String> {
+    let report = facts.missing_report(filings)?;
+    let filed = date(report.filed);
+    Some(match facts.newest_period() {
+        Some(reached) => tr!(
+            "The SEC's figures reach {reached}. The {form} filed {date} is not in them yet.",
+            reached = date(reached),
+            form = report.form,
+            date = filed
+        ),
+        None => tr!(
+            "The SEC's figures do not include the {form} filed {date} yet.",
+            form = report.form,
+            date = filed
+        ),
+    })
 }
 
 pub fn error(error: &Error) -> String {

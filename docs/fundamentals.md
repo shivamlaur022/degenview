@@ -56,8 +56,11 @@ reported is a dash, never zero.
 ## Figures behind the filings
 
 The SEC's facts can trail its filings by weeks or a year (on 2026-11-29: NextEra by two quarters,
-Toyota and TSMC by a year). The Financials window and the watchlist summary then say which report
-is not in them (`CompanyFacts::missing_report`).
+Toyota and TSMC by a year). The Financials window and the watchlist summary then say how far the
+figures reach and which report is not in them (`ui::fundamentals::message::behind`).
+
+A price tick costs the sidebar and the overview almost nothing: the crate works each series out
+once for the facts it holds.
 
 ## Watchlist summary
 
@@ -94,7 +97,7 @@ seasonals, technicals, analyst ratings, bonds and options.
   (`adjustment=all`); showing a split or dividend changes no data.
 - **Dates are New York calendar dates.** A bar of a day or less takes the first bar trading on or
   after the date; a longer bar takes the one whose period holds it. Past the newest bar, the slot
-  comes from `model::market::bucket::Calendar` (weekends skipped, holidays not known).
+  comes from `degenview_market_core::market::bucket::Calendar` (weekends skipped, holidays not known).
 - **A replay shows nothing past its newest bar**: Alpaca states no announcement date, so an
   upcoming action cannot be shown as known then.
 - **Earnings**: an `E` is dated by the 8-K item 2.02 that announced the results, else by the

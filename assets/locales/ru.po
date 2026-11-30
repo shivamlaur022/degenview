@@ -23614,3 +23614,7 @@ msgstr "Настроить SEC EDGAR"
 #: src/ui/fundamentals/message.rs
 msgid "The SEC's figures do not include the {form} filed {date} yet."
 msgstr "В данных SEC пока нет отчёта {form}, поданного {date}."
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC's figures reach {reached}. The {form} filed {date} is not in them yet."
+msgstr "Данные SEC доходят до {reached}. Отчёта {form}, поданного {date}, в них пока нет."

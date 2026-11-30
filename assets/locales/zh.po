@@ -21664,3 +21664,7 @@ msgstr "设置 SEC EDGAR"
 #: src/ui/fundamentals/message.rs
 msgid "The SEC's figures do not include the {form} filed {date} yet."
 msgstr "SEC 的数据尚未包含 {date} 提交的 {form}。"
+
+#: src/ui/fundamentals/message.rs
+msgid "The SEC's figures reach {reached}. The {form} filed {date} is not in them yet."
+msgstr "SEC 的数据截至 {reached}。{date} 提交的 {form} 尚未包含在内。"

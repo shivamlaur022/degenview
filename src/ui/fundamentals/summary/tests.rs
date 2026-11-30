@@ -193,7 +193,8 @@ fn it_says_when_the_figures_stop_short_of_the_newest_report() {
         &snapshot,
         vec![],
     );
-    let said = "The SEC's figures do not include the 10-Q filed May 1, 2026 yet.";
+    let said =
+        "The SEC's figures reach Dec 31, 2025. The 10-Q filed May 1, 2026 is not in them yet.";
     assert!(Screen::words(&output).iter().any(|word| word == said));
 }
 
