@@ -126,13 +126,7 @@ impl ChartCard {
         let surface = match pane {
             Some(index) => {
                 let rect = *layout.pane_rects.get(index)?;
-                let shown = view.end.saturating_sub(view.start);
-                if !scripts::shows_values(rect)
-                    || !crate::ui::pine::geometry::pane_has_scale(
-                        layout.pane_outputs[index].1,
-                        shown,
-                    )
-                {
+                if !scripts::shows_values(rect) {
                     return None;
                 }
                 let plot = scripts::pane_plot(layout.plot, rect);
@@ -146,6 +140,21 @@ impl ChartCard {
             },
             None => return None,
         };
+        // On a pane with no values there is no price scale: only the times stand on it.
+        let priced = pane.is_none_or(|index| {
+            let shown = view.end.saturating_sub(view.start);
+            crate::ui::pine::geometry::pane_has_scale(layout.pane_outputs[index].1, shown)
+        });
+        let points = points
+            .into_iter()
+            .map(|point| match point.price {
+                Some(_) if !priced => PointValue {
+                    time_ms: None,
+                    price: None,
+                },
+                _ => point,
+            })
+            .collect();
         Some(Marked {
             instance: id,
             surface,

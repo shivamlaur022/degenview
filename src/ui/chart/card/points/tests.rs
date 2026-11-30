@@ -587,3 +587,35 @@ fn a_time_is_picked_on_a_pane_that_has_no_price_scale() {
     );
     assert_eq!(picked(&mut harness).len(), 1);
 }
+
+#[test]
+fn a_time_on_a_pane_with_no_price_scale_is_still_there_to_drag() {
+    let mut harness = Harness::new(ChartCanvas::default());
+    let source = "//@version=6\nindicator(\"Shade\")\n\
+        from = input.time(0, \"From\")\nbgcolor(close > open ? color.green : na)";
+    let id = harness.card.add_pine_instance(None, "Shade", source);
+    let at = harness.candles[harness.candles.len() - 20].open_time;
+    harness.card.set_pine_instance_inputs(
+        id,
+        &std::collections::HashMap::from([(
+            "from".to_owned(),
+            crate::pine::compiler::program::InputValue::Int(at),
+        )]),
+    );
+    harness.card.set_marked_script(Some(id));
+    for _ in 0..200 {
+        harness.draw();
+        if harness.card.pane_ids.len() == 1
+            && !harness.card.pine_busy(id, std::time::Instant::now())
+        {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    let probe = harness.card.probe.expect("a plot");
+    let slot = (harness.candles.len() - 20 - probe.start) as f32;
+    let x = probe.plot.left() + probe.slot_width * (slot + 0.5 + probe.lead);
+    let from = Pos2::new(x, probe.plot.bottom() + 60.0);
+    drag(&mut harness, from, Vec2::new(-5.0 * probe.slot_width, 0.0));
+    assert_eq!(harness.card.take_point_moves().len(), 1);
+}
