@@ -50,6 +50,7 @@ Probed live on TradingView; "manual" marks what comes from the Pine manual alone
 - Reset points shows a hidden script (an undo step of its own) and opens its folded pane first. A
   click is read only on the scale the point is asked on: hide that pane meanwhile, or shrink it
   to its title strip (folded, or beside a maximized one), and clicks do nothing until it is back.
+  Nor is a price read off a pane whose run has drawn no value yet.
 - Taking up a drawing tool suspends picking until it is put down.
 - Markers and tags are neutral, not TradingView's blue.
 

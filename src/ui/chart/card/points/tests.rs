@@ -343,3 +343,27 @@ fn a_pane_squeezed_beside_a_maximized_one_takes_no_click() {
         assert_eq!(picked(&mut harness), [], "at {y}");
     }
 }
+
+#[test]
+fn a_pane_with_nothing_drawn_gives_no_price() {
+    let mut harness = Harness::new(ChartCanvas::default());
+    let source = "//@version=6\nindicator(\"Nothing\")\nplot(na)";
+    let asked = harness.card.add_pine_instance(None, "Nothing", source);
+    harness.card.set_setup_view(asking(Some(asked)));
+    for _ in 0..200 {
+        harness.draw();
+        if harness.card.pane_ids.len() == 1
+            && !harness.card.pine_busy(asked, std::time::Instant::now())
+        {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(harness.card.pane_ids, [asked]);
+    let plot = harness.card.probe.expect("a plot").plot;
+    click(
+        &mut harness,
+        Pos2::new(plot.center().x, plot.bottom() + 60.0),
+    );
+    assert_eq!(picked(&mut harness), []);
+}

@@ -828,13 +828,25 @@ pub fn drawing_values(pine: &VisualOutput, candle_count: usize, future_bars: usi
     values
 }
 
-/// Vertical domain for a script pane: every value-anchored output in view, padded so nothing
-/// touches the frame (`padding` is a share of the range, as for the chart's price range).
-pub fn pane_value_range(pine: &VisualOutput, candle_count: usize, padding: f64) -> (f64, f64) {
+/// Every value a script pane's scale has to hold.
+fn pane_values(pine: &VisualOutput, candle_count: usize) -> Vec<f64> {
     let mut values = series_values(pine, candle_count);
     values.extend(drawing_values(pine, candle_count, 0));
     values.extend(pine.hlines.iter().map(|line| line.value));
     values.retain(|value| value.is_finite());
+    values
+}
+
+/// Whether the pane's output stands for any value. Without one its scale is a placeholder, and
+/// nothing may be read off it.
+pub fn pane_has_scale(pine: &VisualOutput, candle_count: usize) -> bool {
+    !pane_values(pine, candle_count).is_empty()
+}
+
+/// Vertical domain for a script pane: every value-anchored output in view, padded so nothing
+/// touches the frame (`padding` is a share of the range, as for the chart's price range).
+pub fn pane_value_range(pine: &VisualOutput, candle_count: usize, padding: f64) -> (f64, f64) {
+    let values = pane_values(pine, candle_count);
     let (Some(low), Some(high)) = (
         values.iter().copied().reduce(f64::min),
         values.iter().copied().reduce(f64::max),

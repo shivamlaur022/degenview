@@ -80,7 +80,10 @@ impl ChartCard {
                     .iter()
                     .position(|(pane, _)| *pane == id)?;
                 let rect = *layout.pane_rects.get(index)?;
-                if !scripts::shows_values(rect) {
+                let output = layout.pane_outputs[index].1;
+                if !scripts::shows_values(rect)
+                    || !crate::ui::pine::geometry::pane_has_scale(output, shown)
+                {
                     return None;
                 }
                 let plot = scripts::pane_plot(layout.plot, rect);
