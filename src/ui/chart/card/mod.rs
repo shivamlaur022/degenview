@@ -39,7 +39,7 @@ use crate::ui::drawing::render::TimeIndex;
 use crate::ui::icons::{self, Icon};
 use crate::ui::paper::chart_trading::{self, PaperCardState};
 use crate::ui::pine::chart_render::{self, HoverTarget, PineLayer};
-use crate::ui::pine::geometry::{OverlayExtent, overlay_extent};
+use crate::ui::pine::geometry::{OverlayExtent, VisibleBars, overlay_extent, overlay_future_bars};
 use crate::ui::replay::overlay::{self, ReplayChartFrame};
 use crate::ui::theme;
 use degenview_market::error::ProviderError;
@@ -137,7 +137,7 @@ use live_overlays::LiveOverlays;
 use overlays::TagBand;
 use price_scale::tick_step;
 pub(in crate::ui) use price_scale::{AxisTicks, PriceScale};
-use scripts::{draw_script_pane, pane_labels};
+use scripts::{draw_script_pane, own_scale, pane_labels};
 pub use snapshot::{FrozenOutputs, SnapshotError, SnapshotFrame, SnapshotGeometry, SnapshotInput};
 #[cfg(test)]
 use view::Probe;
